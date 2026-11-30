@@ -1,0 +1,5 @@
+{
+  "name": "Urai.Runtime",
+  "references": ["Unity.TextMeshPro", "Unity.UGUI"],
+  "autoReferenced": true
+}

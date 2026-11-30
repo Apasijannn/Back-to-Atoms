@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <style>
+    html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f4f6f5; }
+    #unity-container { width: 100vw; height: 100dvh; display: flex; align-items: center; justify-content: center; }
+    #unity-canvas { width: 100%; height: 100%; display: block; }
+    #unity-loading { position: absolute; color: #2f3a40; font: 18px sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="unity-container">
+    <canvas id="unity-canvas" width="1920" height="1080" tabindex="-1"></canvas>
+    <div id="unity-loading">Memuat Urai…</div>
+  </div>
+  <script>
+    const buildUrl = "Build";
+    const loaderUrl = buildUrl + "/{{{ LOADER_FILENAME }}}";
+    const config = {
+      dataUrl: buildUrl + "/{{{ DATA_FILENAME }}}",
+      frameworkUrl: buildUrl + "/{{{ FRAMEWORK_FILENAME }}}",
+      codeUrl: buildUrl + "/{{{ CODE_FILENAME }}}",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+      productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+      productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+    };
+    const script = document.createElement("script");
+    script.src = loaderUrl;
+    script.onload = () => createUnityInstance(document.querySelector("#unity-canvas"), config,
+      () => {}).then(() => document.querySelector("#unity-loading").remove())
+      .catch(message => { document.querySelector("#unity-loading").textContent = message; });
+    document.body.appendChild(script);
+  </script>
+</body>
+</html>

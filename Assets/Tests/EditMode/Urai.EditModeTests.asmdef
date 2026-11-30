@@ -1,0 +1,10 @@
+{
+  "name": "Urai.EditModeTests",
+  "rootNamespace": "Urai.Tests",
+  "references": ["Urai.Runtime", "Unity.TextMeshPro"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false
+}

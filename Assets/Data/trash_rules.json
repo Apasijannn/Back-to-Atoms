@@ -1,0 +1,120 @@
+{
+  "toolRules": [
+    {
+      "tool": "knife",
+      "category": "food",
+      "output": "trash_cacahan",
+      "consume": true
+    },
+    {
+      "tool": "knife",
+      "category": "hard",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "knife",
+      "category": "liquid",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "knife",
+      "category": "gas",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "knife",
+      "category": "metal",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "blender",
+      "category": "food",
+      "output": "trash_bubur",
+      "consume": true
+    },
+    {
+      "tool": "blender",
+      "category": "hard",
+      "output": "trash_serpihan",
+      "consume": true
+    },
+    {
+      "tool": "blender",
+      "category": "metal",
+      "output": "trash_serpihan",
+      "consume": true
+    },
+    {
+      "tool": "blender",
+      "category": "liquid",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "blender",
+      "category": "gas",
+      "output": null,
+      "consume": true
+    },
+    {
+      "tool": "torch",
+      "category": "food",
+      "output": "trash_abu",
+      "consume": true
+    },
+    {
+      "tool": "torch",
+      "category": "hard",
+      "output": "trash_hangus",
+      "consume": true
+    },
+    {
+      "tool": "torch",
+      "category": "metal",
+      "output": "trash_hangus",
+      "consume": true
+    },
+    {
+      "tool": "torch",
+      "category": "liquid",
+      "output": null,
+      "consume": true
+    },
+    {
+      "tool": "battery",
+      "category": "food",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "battery",
+      "category": "hard",
+      "output": null,
+      "consume": false
+    },
+    {
+      "tool": "battery",
+      "category": "metal",
+      "output": "trash_logam",
+      "consume": true
+    },
+    {
+      "tool": "battery",
+      "category": "liquid",
+      "output": "trash_buih",
+      "consume": true
+    }
+  ],
+  "combineWithoutRecipe": {
+    "output": "trash_campuran",
+    "consume": true
+  },
+  "unchangedCategories": [
+    "trash",
+    "effect"
+  ]
+}
