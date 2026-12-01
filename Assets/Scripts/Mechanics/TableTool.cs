@@ -1,0 +1,104 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+public enum ToolType { Hand, Knife, Torch }
+
+// Alat di meja. Pivot-nya ada di gagang, sedangkan Tip adalah ujung yang mengikuti kursor.
+public class TableTool : MonoBehaviour
+{
+    static readonly int HighlightId=Shader.PropertyToID("_Highlight");
+    // Alat yang dipegang digeser mendekati kamera supaya selalu terlihat di depan barang.
+    const float CameraOffset=4f;
+
+    public ToolType type;
+    public Transform tip;
+    public ParticleSystem flame;
+    [Tooltip("Kemiringan alat saat dipegang.")]
+    public float heldAngle;
+    [Tooltip("Jarak ujung alat dari kursor: kanan dan atas.")]
+    public Vector2 tipOffset;
+
+    public bool Held { get; private set; }
+
+    Vector3 restPosition;
+    Quaternion restRotation;
+    Vector3 lastTarget;
+    float tilt;
+    float swing;
+    Coroutine swingRoutine;
+
+    void Awake()
+    {
+        restPosition=transform.position;
+        restRotation=transform.rotation;
+        SetFlame(false);
+    }
+
+    public void PickUp()
+    {
+        lastTarget=transform.position;
+        SetHeld(true);
+    }
+
+    public void PutDown()
+    {
+        SetFlame(false);
+        SetHeld(false);
+        transform.SetPositionAndRotation(restPosition,restRotation);
+    }
+
+    void SetHeld(bool held)
+    {
+        Held=held;
+        tilt=0f;
+        foreach (var part in GetComponentsInChildren<Collider>()) part.enabled=!held;
+        foreach (var part in GetComponentsInChildren<MeshRenderer>())
+        {
+            part.shadowCastingMode=held ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            part.material.SetFloat(HighlightId,held ? 1f : 0f);
+        }
+    }
+
+    public void Follow(Vector3 target,Transform view)
+    {
+        float speed=Time.deltaTime>0f ? Vector3.Dot(target-lastTarget,view.right)/Time.deltaTime : 0f;
+        lastTarget=target;
+        tilt=Mathf.Lerp(tilt,Mathf.Clamp(-speed*1.2f,-10f,10f),1f-Mathf.Exp(-12f*Time.deltaTime));
+        var rotation=view.rotation*Quaternion.Euler(0f,0f,heldAngle+tilt);
+        var tipPosition=target+view.right*tipOffset.x+view.up*tipOffset.y-view.forward*CameraOffset;
+        var tipLocal=Vector3.Scale(transform.InverseTransformPoint(tip.position),transform.lossyScale);
+        // Ayunan ditambahkan terakhir supaya porosnya tetap di gagang.
+        transform.SetPositionAndRotation(tipPosition-rotation*tipLocal,rotation*Quaternion.Euler(0f,0f,swing));
+    }
+
+    public void Swing()
+    {
+        if (swingRoutine!=null) StopCoroutine(swingRoutine);
+        swingRoutine=StartCoroutine(SwingRoutine());
+    }
+
+    IEnumerator SwingRoutine()
+    {
+        for (float t=0f;t<1f;t+=Time.deltaTime/.2f)
+        {
+            swing=12f*Mathf.Sin(t*Mathf.PI);
+            yield return null;
+        }
+        swing=0f;
+        swingRoutine=null;
+    }
+
+    public void SetFlame(bool on)
+    {
+        if (!flame) return;
+        var emission=flame.emission;
+        emission.enabled=on;
+        if (on && !flame.isPlaying) flame.Play();
+    }
+
+    void OnDestroy()
+    {
+        foreach (var part in GetComponentsInChildren<MeshRenderer>()) Destroy(part.material);
+    }
+}
