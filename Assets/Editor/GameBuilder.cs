@@ -14,7 +14,6 @@ using Object=UnityEngine.Object;
 public static partial class GameBuilder
 {
     public const string TeamPath="Assets/Art/Models/Team/";
-    public const string ModelPath="Assets/Art/Models/";
     public const string MaterialFolder="Assets/Art/Materials/";
     public const string GeneratedMaterials="Assets/Art/Materials/Generated/";
     public const string ItemFolder="Assets/Prefabs/Items/";
@@ -248,7 +247,8 @@ public static partial class GameBuilder
     static readonly string[] TeamModels=
     {
         "Pisang.fbx","Pisau.fbx","Blowtorch.fbx","GlassCup.fbx","Emerald.fbx","Korek.fbx","Pupuk.fbx","balloon_toon.fbx",
-        "abu_lelehan_butiran_fragmen.fbx","Serbuk_Bubur_lelehan_kerak.fbx",
+        "abu_lelehan_butiran_fragmen.fbx","Serbuk_Bubur_lelehan_kerak.fbx","setrum.fbx",
+        "salt.fbx","egg.fbx","bohlam.fbx","camera.fbx","can.fbx","kembang_api.fbx","soap.fbx","Toothpaste.fbx",
     };
 
     // Kamera dan lampu dari file Blender tidak dipakai. Read/Write dibutuhkan untuk membelah mesh.
@@ -268,9 +268,10 @@ public static partial class GameBuilder
     static void PrepareTeamModels()
     {
         EnsureFolders();
+        ColorBattery();
         foreach (var file in TeamModels)
         {
-            string path=TeamPath+file;
+            string path=TeamFile(file);
             var importer=AssetImporter.GetAtPath(path) as ModelImporter;
             if (!importer)
             {
@@ -316,7 +317,8 @@ public static partial class GameBuilder
         else if (lower.Contains("ice") || lower.Contains("frost")) result=Glass(name,new Color(.86f,.95f,1f,.85f));
         else if (lower.Contains("clear") || lower.StartsWith("kaca") || lower.Contains("glass")) result=Glass(name,new Color(.9f,.97f,1f,lower.Contains("bibir") ? .55f : .3f));
         else result=Toon(name,new Color(color.r,color.g,color.b,1f));
-        if (lower.Contains("logo") && source.HasProperty("_BaseMap") && source.GetTexture("_BaseMap"))
+        // Tekstur dari Blender (logo, label kaleng) ikut dipakai kalau file gambarnya ada di project.
+        if (source.HasProperty("_BaseMap") && source.GetTexture("_BaseMap"))
         {
             result.SetTexture("_BaseMap",source.GetTexture("_BaseMap"));
             EditorUtility.SetDirty(result);
@@ -324,10 +326,18 @@ public static partial class GameBuilder
         return result;
     }
 
+    // Model tim boleh ditaruh di subfolder mana pun di dalam Team (Alat, Barang, Hasil), jadi dicari lewat nama file.
+    public static string TeamFile(string file)
+    {
+        foreach (var path in Directory.GetFiles(TeamPath,file,SearchOption.AllDirectories))
+            if (string.Equals(Path.GetFileName(path),file,StringComparison.OrdinalIgnoreCase)) return path.Replace('\\','/');
+        return TeamPath+file;
+    }
+
     // Mengambil bagian model tim berdasarkan nama. Hasilnya objek biasa, bukan prefab FBX.
     public static GameObject TeamNode(string file,params string[] names)
     {
-        var asset=AssetDatabase.LoadAssetAtPath<GameObject>(TeamPath+file);
+        var asset=AssetDatabase.LoadAssetAtPath<GameObject>(TeamFile(file));
         if (!asset) throw new Exception("Model tim tidak ditemukan: "+file);
         var copy=Object.Instantiate(asset);
         var root=new GameObject("model");

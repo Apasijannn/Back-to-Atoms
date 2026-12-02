@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using Object=UnityEngine.Object;
 
-// Alat di meja: pisau dan blowtorch dari model tim, baterai setrum dari bentuk dasar, serta blender dan kardus.
+// Alat di meja: pisau dan blowtorch dari model tim, baterai setrum, serta blender dan kardus.
 public static partial class GameBuilder
 {
     public class ToolSet
@@ -16,8 +16,8 @@ public static partial class GameBuilder
         public BlenderMachine blender;
     }
 
-    const string BlenderPath=ModelPath+"blender.fbx";
-    const string BoxPath=ModelPath+"box.fbx";
+    static string BlenderPath => TeamFile("blender.fbx");
+    static string BoxPath => TeamFile("box.fbx");
     const float BlenderHeight=2.2f;
     const float GlassFloor=.54f;
     const float GlassWidth=.87f;
@@ -153,45 +153,85 @@ public static partial class GameBuilder
         color.color=gradient;
     }
 
-    // Baterai kotak besar seperti mainan dengan capit merah (+) dan hitam (−).
+    const string BatteryFile="setrum.fbx";
+    const float BatteryHeight=.84f;
+
+    // Semua warna baterai diatur di sini, bukan dari Blender. Slot material di setrum.fbx hanya menandai bagiannya.
+    // Warna hanya diisi saat material dibuat pertama kali, jadi boleh diubah lewat Inspector di Unity.
+    static readonly (string slot,string color)[] BatteryColors=
+    {
+        ("badan","#F3D58A"),("hitam","#3A4146"),("logam","#C9D2D6"),("merah","#E5544B"),
+    };
+
+    static void ColorBattery()
+    {
+        var importer=AssetImporter.GetAtPath(TeamFile(BatteryFile)) as ModelImporter;
+        if (!importer) return;
+        bool changed=false;
+        foreach (var (slot,color) in BatteryColors)
+        {
+            var id=new AssetImporter.SourceAssetIdentifier(typeof(Material),slot);
+            var material=Toon("setrum_"+slot,color);
+            if (importer.GetExternalObjectMap().TryGetValue(id,out var current) && current==material) continue;
+            importer.RemoveRemap(id);
+            importer.AddRemap(id,material);
+            changed=true;
+        }
+        if (changed) importer.SaveAndReimport();
+    }
+
+    // Baterai setrum dari model tim, dengan capit merah (+) dan hitam (−).
+    // Capit dipisah dari badan supaya bisa mengikuti kursor sendiri-sendiri.
     static GameObject Battery()
     {
         var root=new GameObject("baterai");
-        var body=Toon("baterai_badan","#2F3A40");
-        var band=Toon("baterai_pita","#F3D58A");
-        var red=Toon("capit_merah","#E5544B");
-        var black=Toon("capit_hitam","#3A4146");
-        var metal=Toon("capit_logam","#C9D2D6");
-        Part(root,PrimitiveType.Cube,"Badan",new Vector3(0f,.42f,0f),Vector3.zero,new Vector3(1.05f,.84f,.72f),body,true);
-        Part(root,PrimitiveType.Cube,"Pita",new Vector3(0f,.5f,0f),Vector3.zero,new Vector3(1.07f,.34f,.74f),band);
-        Label3D(root,"9V",new Vector3(0f,.5f,-.372f),Vector3.zero,3.2f,Ink);
-        var plus=Part(root,PrimitiveType.Cylinder,"Kutub plus",new Vector3(.27f,.9f,0f),Vector3.zero,new Vector3(.18f,.06f,.18f),red);
-        var minus=Part(root,PrimitiveType.Cylinder,"Kutub minus",new Vector3(-.27f,.9f,0f),Vector3.zero,new Vector3(.2f,.06f,.2f),black);
-        Label3D(root,"+",new Vector3(.27f,.97f,0f),new Vector3(90f,0f,0f),4f,Color.white);
-        Label3D(root,"−",new Vector3(-.27f,.97f,0f),new Vector3(90f,0f,0f),4f,Color.white);
+        var model=TeamNode(BatteryFile,"Badan","Kutub_plus","Kutub_minus");
+        model.transform.SetParent(root.transform,false);
+        var body=FindDeep(model.transform,"Badan").GetComponent<Renderer>();
+        var plus=FindDeep(model.transform,"Kutub_plus");
+        var minus=FindDeep(model.transform,"Kutub_minus");
+        // Kutub plus diputar ke kanan layar.
+        var across=plus.position-minus.position;
+        across.y=0f;
+        model.transform.rotation=Quaternion.AngleAxis(Vector3.SignedAngle(across,Vector3.right,Vector3.up),Vector3.up)*model.transform.rotation;
+        float scale=BatteryHeight/body.bounds.size.y;
+        model.transform.localScale*=scale;
+        var bounds=body.bounds;
+        model.transform.position-=new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
+        bounds=body.bounds;
+        AddColliders(model);
+
+        // Origin kutub ada di atasnya, jadi kabel berangkat dari situ.
+        foreach (var (terminal,sign) in new[] { (plus,"+"),(minus,"−") })
+            Label3D(root,sign,terminal.position+Vector3.up*.005f,new Vector3(90f,0f,0f),4f,Color.white);
+        var bodyColor=body.sharedMaterial.HasProperty("_BaseColor") ? body.sharedMaterial.GetColor("_BaseColor") : Color.gray;
+        Label3D(root,"9V",new Vector3(0f,bounds.center.y,bounds.min.z-.005f),Vector3.zero,3.2f,bodyColor.grayscale>.5f ? Ink : Color.white);
 
         var rig=root.AddComponent<BatteryRig>();
-        rig.redTerminal=plus.transform;
-        rig.blackTerminal=minus.transform;
-        rig.red=Clamp(root,"Capit merah",red,metal,new Vector3(.35f,.08f,-.75f));
-        rig.black=Clamp(root,"Capit hitam",black,metal,new Vector3(-.35f,.08f,-.75f));
+        rig.redTerminal=plus;
+        rig.blackTerminal=minus;
+        rig.red=Clamp(root,"Capit merah","capit_merah",scale,plus.position.x,bounds.min.z);
+        rig.black=Clamp(root,"Capit hitam","capit_hitam",scale,minus.position.x,bounds.min.z);
         rig.redCable=Line(root,"Kabel merah",LineMaterial("kabel_merah",Hex("#C8453D")),.05f);
         rig.blackCable=Line(root,"Kabel hitam",LineMaterial("kabel_hitam",Hex("#2B3135")),.05f);
         rig.zap=Line(root,"Zap",LineMaterial("zap",new Color(1f,.95f,.6f)),.05f);
         root.transform.position=new Vector3(6.7f,0f,-2.7f);
-        var tool=Tool(root,ToolType.Battery,new Vector3(0f,1f,0f),0f,Vector2.zero);
+        var tool=Tool(root,ToolType.Battery,new Vector3(0f,bounds.max.y+.16f,0f),0f,Vector2.zero);
         return tool.gameObject;
     }
 
-    // Model capit menghadap ke bawah (−Y). Saat diam, capit tidur di depan baterai.
-    static Transform Clamp(GameObject root,string name,Material grip,Material metal,Vector3 rest)
+    // Pivot capit ada di ujung rahang, yaitu origin objeknya di Blender. Tanpa rotasi, rahangnya mengarah ke bawah (−Y).
+    // Saat diam, capit tidur di depan baterai dengan ujung rahang menghadap kamera.
+    static Transform Clamp(GameObject root,string name,string node,float scale,float x,float front)
     {
         var clamp=new GameObject(name);
         clamp.transform.SetParent(root.transform,false);
-        Part(clamp,PrimitiveType.Cube,"Gagang",new Vector3(0f,.14f,0f),Vector3.zero,new Vector3(.13f,.26f,.11f),grip);
-        Part(clamp,PrimitiveType.Cube,"Rahang kiri",new Vector3(-.035f,-.06f,0f),new Vector3(0f,0f,-8f),new Vector3(.035f,.18f,.08f),metal);
-        Part(clamp,PrimitiveType.Cube,"Rahang kanan",new Vector3(.035f,-.06f,0f),new Vector3(0f,0f,8f),new Vector3(.035f,.18f,.08f),metal);
-        clamp.transform.localPosition=rest;
+        var model=TeamNode(BatteryFile,node);
+        model.transform.SetParent(clamp.transform,false);
+        model.transform.localScale*=scale;
+        model.transform.position-=FindDeep(model.transform,node).position;
+        var bounds=BoundsOf(model);
+        clamp.transform.localPosition=new Vector3(x,bounds.extents.x+.01f,front-bounds.size.y-.05f);
         clamp.transform.localRotation=Quaternion.Euler(90f,0f,0f);
         return clamp.transform;
     }
