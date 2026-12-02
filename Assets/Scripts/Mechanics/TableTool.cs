@@ -2,8 +2,6 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public enum ToolType { Hand, Knife, Torch }
-
 // Alat di meja. Pivot-nya ada di gagang, sedangkan Tip adalah ujung yang mengikuti kursor.
 public class TableTool : MonoBehaviour
 {
@@ -20,6 +18,7 @@ public class TableTool : MonoBehaviour
     public Vector2 tipOffset;
 
     public bool Held { get; private set; }
+    public BatteryRig Battery { get; private set; }
 
     Vector3 restPosition;
     Quaternion restRotation;
@@ -30,6 +29,7 @@ public class TableTool : MonoBehaviour
 
     void Awake()
     {
+        Battery=GetComponent<BatteryRig>();
         restPosition=transform.position;
         restRotation=transform.rotation;
         SetFlame(false);
@@ -48,20 +48,34 @@ public class TableTool : MonoBehaviour
         transform.SetPositionAndRotation(restPosition,restRotation);
     }
 
+    // Tempat alat di meja, misalnya saat alat baru dimunculkan dari tombolnya.
+    public void SetRest(Vector3 position)
+    {
+        restPosition=position;
+        if (!Held) transform.position=position;
+    }
+
     void SetHeld(bool held)
     {
         Held=held;
         tilt=0f;
-        foreach (var part in GetComponentsInChildren<Collider>()) part.enabled=!held;
+        if (Battery) Battery.SetHeld(held);
+        // Badan baterai tetap di meja, jadi collider-nya tidak perlu dimatikan.
+        else foreach (var part in GetComponentsInChildren<Collider>()) part.enabled=!held;
         foreach (var part in GetComponentsInChildren<MeshRenderer>())
         {
-            part.shadowCastingMode=held ? ShadowCastingMode.Off : ShadowCastingMode.On;
-            part.material.SetFloat(HighlightId,held ? 1f : 0f);
+            if (!Battery) part.shadowCastingMode=held ? ShadowCastingMode.Off : ShadowCastingMode.On;
+            if (part.sharedMaterial && part.sharedMaterial.HasProperty(HighlightId)) part.material.SetFloat(HighlightId,held ? 1f : 0f);
         }
     }
 
     public void Follow(Vector3 target,Transform view)
     {
+        if (Battery)
+        {
+            Battery.Hover(target,view);
+            return;
+        }
         float speed=Time.deltaTime>0f ? Vector3.Dot(target-lastTarget,view.right)/Time.deltaTime : 0f;
         lastTarget=target;
         tilt=Mathf.Lerp(tilt,Mathf.Clamp(-speed*1.2f,-10f,10f),1f-Mathf.Exp(-12f*Time.deltaTime));
@@ -95,10 +109,11 @@ public class TableTool : MonoBehaviour
         var emission=flame.emission;
         emission.enabled=on;
         if (on && !flame.isPlaying) flame.Play();
+        Sfx.Loop(Sfx.Kind.Torch,on);
     }
 
     void OnDestroy()
     {
-        foreach (var part in GetComponentsInChildren<MeshRenderer>()) Destroy(part.material);
+        if (flame) Sfx.Loop(Sfx.Kind.Torch,false);
     }
 }

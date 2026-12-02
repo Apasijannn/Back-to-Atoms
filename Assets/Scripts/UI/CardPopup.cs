@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Kartu unsur (DESIGN_SYSTEM 3.4). Kartu baru masuk antrean dan ditutup oleh pemain.
+public class CardPopup : MonoBehaviour
+{
+    public CanvasGroup overlay;
+    public RectTransform card;
+    public Image header;
+    public Image symbolBack;
+    public TMP_Text number;
+    public TMP_Text symbol;
+    public TMP_Text elementName;
+    public TMP_Text group;
+    public TMP_Text found;
+    public TMP_Text note;
+    public TMP_Text badge;
+    public TMP_Text buttonLabel;
+    public Button close;
+    public ToolController tools;
+
+    readonly Queue<ElementInfo> queue=new Queue<ElementInfo>();
+
+    public bool Showing => overlay.gameObject.activeSelf;
+
+    void Awake()
+    {
+        close.onClick.AddListener(Next);
+        // Panel ada di objek overlay yang awalnya mati, jadi Awake baru jalan saat panel pertama dibuka.
+    }
+
+    public void Enqueue(ElementInfo info)
+    {
+        queue.Enqueue(info);
+        if (!Showing) Next();
+    }
+
+    void Next()
+    {
+        if (queue.Count==0)
+        {
+            Hide();
+            return;
+        }
+        Display(queue.Dequeue(),true);
+    }
+
+    // Kartu dari koleksi: tanpa label baru dan tanpa antrean.
+    public void Show(ElementInfo info) => Display(info,false);
+
+    void Display(ElementInfo info,bool isNew)
+    {
+        overlay.gameObject.SetActive(true);
+        overlay.transform.SetAsLastSibling();
+        if (tools) tools.Locked=true;
+        var light=Color.Lerp(info.color,Color.white,.55f);
+        header.color=light;
+        symbolBack.color=info.color;
+        number.text=info.number.ToString();
+        number.color=UiKit.InkOn(light);
+        symbol.text=info.symbol;
+        symbol.color=UiKit.InkOn(info.color);
+        elementName.text=info.name;
+        group.text=info.group.ToUpperInvariant();
+        group.color=UiKit.InkOn(light);
+        found.text=info.found;
+        note.text="Catatan: "+info.note;
+        badge.gameObject.SetActive(isNew);
+        buttonLabel.text=isNew && queue.Count>0 ? "Kartu berikutnya" : isNew ? "Simpan ke koleksi" : "Tutup";
+        if (isNew) Sfx.Play(Sfx.Kind.Discover);
+        StopAllCoroutines();
+        StartCoroutine(UiKit.Fade(overlay,1f,.18f));
+        StartCoroutine(UiKit.Pop(card,.4f,.6f));
+    }
+
+    void Hide()
+    {
+        Sfx.Play(Sfx.Kind.Click);
+        overlay.gameObject.SetActive(false);
+        if (tools) tools.Locked=false;
+    }
+}

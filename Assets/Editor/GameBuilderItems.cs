@@ -1,0 +1,592 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using Object=UnityEngine.Object;
+
+// Prefab untuk setiap id di Catalog. Model tim dipakai kalau ada, sisanya dari bentuk dasar Unity.
+public static partial class GameBuilder
+{
+    const string Dishes="Serbuk_Bubur_lelehan_kerak.fbx";
+    const string Bits="abu_lelehan_butiran_fragmen.fbx";
+
+    // Bentuk kaca arloji buatan tim untuk serbuk, bubur, dan lelehan.
+    static readonly Dictionary<string,string> DishNode=new Dictionary<string,string>
+    {
+        {"serbuk_arang","01"},{"serbuk_merah","02"},{"serbuk_kaca","03"},{"serbuk_sabun","04"},{"serbuk_zamrud","05"},
+        {"butiran_pupuk","06"},{"bubur_pisang","07"},{"bubur_telur","08"},{"kaca_cair","09"},{"lelehan_hijau","10"},{"kerak_putih","11"},
+        {"serbuk","03"},{"serbuk_garam","03"},{"serbuk_pasta","03"},{"serbuk_pupuk","06"},{"bubur","07"},{"pasta","08"},
+        {"garam_leleh_wadah","09"},{"pasta_leleh_wadah","09"},
+    };
+    // Isi yang warnanya sama dengan model tim. Sisanya memakai warna dari Catalog.
+    static readonly HashSet<string> TeamColors=new HashSet<string>
+    {
+        "serbuk_arang","serbuk_merah","serbuk_kaca","serbuk_sabun","serbuk_zamrud","butiran_pupuk","bubur_pisang","bubur_telur","kaca_cair","lelehan_hijau","kerak_putih",
+    };
+    static readonly Dictionary<string,float> DishGlow=new Dictionary<string,float>
+    {
+        {"kaca_cair",.55f},{"lelehan_hijau",.45f},{"garam_leleh_wadah",.4f},{"pasta_leleh_wadah",.2f},
+    };
+
+    static ItemLibrary BuildItems()
+    {
+        var library=AssetDatabase.LoadAssetAtPath<ItemLibrary>(LibraryPath);
+        if (!library)
+        {
+            library=ScriptableObject.CreateInstance<ItemLibrary>();
+            AssetDatabase.CreateAsset(library,LibraryPath);
+        }
+        // Prefab final buatan tim di Prefabs/Final tidak ditimpa.
+        var keep=library.items.Where(e => e.prefab && AssetDatabase.GetAssetPath(e.prefab).StartsWith("Assets/Prefabs/Final/")).ToList();
+        library.items.Clear();
+        library.items.AddRange(keep);
+        foreach (var def in Catalog.All)
+        {
+            if (keep.Exists(e => e.id==def.id)) continue;
+            GameObject source;
+            try { source=BuildItem(def); }
+            catch (Exception error)
+            {
+                Debug.LogError($"GameBuilder: gagal membuat {def.id}: {error}");
+                continue;
+            }
+            var prefab=SavePrefab(source,ItemFolder+def.id+".prefab");
+            library.items.Add(new ItemLibrary.Entry { id=def.id,prefab=prefab.GetComponent<Item>() });
+        }
+        library.box=SavePrefab(Box(),ToolFolder+"kardus.prefab").GetComponent<TableItem>();
+        EditorUtility.SetDirty(library);
+        return library;
+    }
+
+    static GameObject BuildItem(ItemDef def)
+    {
+        var root=new GameObject(def.id);
+        var model=Model(def,root);
+        if (model && model.transform.parent!=root.transform) model.transform.SetParent(root.transform,true);
+        // GasCloud sudah menambahkan Item lewat RequireComponent, jadi jangan dobel.
+        if (!root.TryGetComponent<Item>(out var item)) item=root.AddComponent<Item>();
+        item.id=def.id;
+        if (def.kind==Kind.Makanan && def.form==Form.Solid)
+        {
+            var cut=root.AddComponent<Cuttable>();
+            cut.cutsLeft=2;
+            cut.minWidth=.35f;
+        }
+        return root;
+    }
+
+    static GameObject Model(ItemDef def,GameObject root)
+    {
+        if (DishNode.TryGetValue(def.id,out var dish)) return Dish(def,root,dish);
+        if (def.form==Form.Gas || def.form==Form.Flame) return GasModel(def,root);
+        switch (def.id)
+        {
+            // ---------- Package 1 ----------
+            case "pisang": return Fitted(TeamNode("Pisang.fbx","Pisang_Utuh"),1.3f,true);
+            case "daging_pisang": return Laid(TeamNode("Pisang.fbx","Pisang_Daging"),1.05f);
+            case "kulit_pisang": return Fitted(TeamNode("Pisang.fbx","Pisang_KulitBawah","Pisang_Kulit_1","Pisang_Kulit_2","Pisang_Kulit_3","Pisang_Kulit_4"),1f);
+            case "arang_pisang": return Burnt(Fitted(TeamNode("Pisang.fbx","Pisang_Utuh"),1.3f,true));
+            case "arang_daging": return Burnt(Laid(TeamNode("Pisang.fbx","Pisang_Daging"),1.05f));
+            case "arang_kulit": return Burnt(Fitted(TeamNode("Pisang.fbx","Pisang_KulitBawah","Pisang_Kulit_1","Pisang_Kulit_2","Pisang_Kulit_3","Pisang_Kulit_4"),1f));
+            case "segelas_es": return GlassCup(root,0f,0f);
+            case "segelas_air": return GlassCup(root,1f,1f);
+            case "gelas_kosong": return GlassCup(root,1f,0f);
+            case "garam": return SaltCube();
+            case "garam_leleh": return Puddle(def,"04",.4f);
+            case "pasta_leleh": return Puddle(def,"05",.2f);
+            case "butiran_natrium": return Fitted(TeamNode(Bits,"06"),.75f);
+            case "natrium_mengilap": return Shiny(Fitted(TeamNode(Bits,"06"),.8f),"#EEF3F6");
+            case "butiran_silikon": return Fitted(TeamNode(Bits,"07"),.75f);
+            case "butiran_berilium": return Fitted(TeamNode(Bits,"08"),.75f);
+            case "abu": return Fitted(TeamNode(Bits,"01"),.9f);
+            case "fragmen": return Fragments(def,root,"13",true);
+            case "fragmen_aluminium": return Fragments(def,root,"09",false);
+            case "fragmen_kaleng_cat": return Fragments(def,root,"09",true);
+            case "fragmen_sabun": return Fragments(def,root,"12",true);
+
+            // ---------- Package 2 ----------
+            case "telur": return Egg(def,"#E9CDA6");
+            case "telur_matang": return Egg(def,"#E2C297");
+            case "telur_kupas": return Egg(def,"#FBF8F0");
+            case "telur_gosong": return Burnt(Egg(def,"#FBF8F0"));
+            case "putih_telur": return EggWhite(def);
+            case "putih_telur_gosong": return Burnt(EggWhite(def));
+            case "kuning_telur": return Simple(PrimitiveType.Sphere,"#F6C343",new Vector3(.42f,.34f,.42f),def.id);
+            case "cangkang": return Shell();
+            case "korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong","Korek_Laci"),.95f);
+            case "bungkus_korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong"),.9f);
+            case "batang_korek": return Fitted(TeamNode("Korek.fbx","Korek_Laci"),.85f);
+            case "kertas_gosok": return Laid(TeamNode("Korek.fbx","Korek_KertasGosok"),.75f);
+            case "kertas_bungkus": return Wrapper();
+            case "kembang_api": return Sparkler(true);
+            case "kawat_sisa": return Sparkler(false);
+            case "pasta_gigi": return Tube(false);
+            case "tube_kosong": return Tube(true);
+            case "pasta_kering": return Lumps("#E9EEF0");
+            case "kaleng_soda": return Can("#D9635B",1f);
+            case "kaleng_tanpa_cat": return Can("#C9D2D6",1f);
+            case "potongan_kaleng": return Can("#D9635B",.45f);
+            case "potongan_tanpa_cat": return Can("#C9D2D6",.45f);
+            case "sabun": return Soap();
+
+            // ---------- Package 3 ----------
+            case "lampu_meja": return Lamp(true);
+            case "rangka_lampu": return Lamp(false);
+            case "bohlam": return Bulb(true,true);
+            case "kaca_bohlam": return Bulb(true,false);
+            case "filamen": return Bulb(false,true);
+            case "lampu_indikator": return Indicator(false);
+            case "indikator_menyala": return Indicator(true);
+            case "baterai_kancing": return Coin(true);
+            case "cangkang_baterai": return Coin(false);
+            case "lembaran_litium": return Shiny(Simple(PrimitiveType.Cube,"#D7DDE0",new Vector3(.62f,.035f,.46f),def.id),"#E3E8EB");
+            case "balon": return Fitted(TeamNode("balloon_toon.fbx","Balloon"),1.55f);
+            case "karet_balon": return Deflated();
+            case "pupuk": return Fitted(TeamNode("Pupuk.fbx","Pupuk"),1.6f);
+            case "karung_kosong": return Fitted(TeamNode("Pupuk.fbx","Pupuk_KarungKosong"),1.4f);
+            case "zamrud": return Fitted(TeamNode("Emerald.fbx","Object_43"),.95f);
+        }
+        Debug.LogWarning("GameBuilder: belum ada model khusus untuk "+def.id);
+        return Simple(PrimitiveType.Sphere,"#"+ColorUtility.ToHtmlStringRGB(def.color),Vector3.one*.6f,def.id);
+    }
+
+    static GameObject Fitted(GameObject model,float size,bool horizontal=false)
+    {
+        Fit(model,size,horizontal);
+        return model;
+    }
+
+    static GameObject Laid(GameObject model,float size)
+    {
+        LayDown(model);
+        Fit(model,size);
+        return model;
+    }
+
+    static GameObject Burnt(GameObject model)
+    {
+        Recolor(model,material => material.HasProperty("_Char") ? Charred(material) : material);
+        return model;
+    }
+
+    static GameObject Shiny(GameObject model,string color)
+    {
+        var material=Toon("logam_mengilap",color);
+        material.SetFloat("_Shade",.55f);
+        material.SetFloat("_Highlight",.35f);
+        Recolor(model,_ => material);
+        return model;
+    }
+
+    static GameObject Simple(PrimitiveType type,string color,Vector3 scale,string name)
+    {
+        var model=new GameObject("model");
+        Part(model,type,name,Vector3.up*scale.y*(type==PrimitiveType.Cylinder || type==PrimitiveType.Capsule ? 1f : .5f),Vector3.zero,scale,Toon("bentuk_"+name,color));
+        return model;
+    }
+
+    // ---------- Kaca arloji ----------
+    static GameObject Dish(ItemDef def,GameObject root,string node)
+    {
+        var model=TeamNode(Dishes,node+" • Arloji");
+        Fit(model,1.05f,true);
+        var container=model.transform.GetChild(0);
+        var fill=container.GetComponentsInChildren<Renderer>(true).First(r => r.transform!=container).transform;
+        // Isi dilepas dari wadahnya supaya wadah bisa disembunyikan saat isinya ada di dalam blender.
+        fill.SetParent(model.transform,true);
+        if (!TeamColors.Contains(def.id) || DishGlow.ContainsKey(def.id))
+        {
+            float glow=DishGlow.TryGetValue(def.id,out var value) ? value : 0f;
+            var material=glow>0f ? Glowing("isi_"+def.id,def.color,glow) : Toon("isi_"+def.id,def.color);
+            fill.GetComponent<Renderer>().sharedMaterial=material;
+        }
+        // Isi dibuat lebih tebal supaya terlihat dari kamera.
+        fill.localScale=Vector3.Scale(fill.localScale,new Vector3(1f,def.form==Form.Powder ? 1.6f : 2.2f,1f));
+        var result=root.AddComponent<BlendResult>();
+        result.container=container.gameObject;
+        result.parts=new[] { fill.GetComponent<Renderer>() };
+        return model;
+    }
+
+    static GameObject Puddle(ItemDef def,string node,float glow)
+    {
+        var model=TeamNode(Bits,node);
+        Fit(model,1.15f,true);
+        var renderer=model.GetComponentInChildren<Renderer>();
+        renderer.transform.localScale=Vector3.Scale(renderer.transform.localScale,new Vector3(1f,3f,1f));
+        renderer.sharedMaterial=Glowing("genangan_"+def.id,def.color,glow);
+        return model;
+    }
+
+    // ---------- Fragmen ----------
+    // Satu barang dengan banyak potongan kecil (DESIGN_SYSTEM 7.2). Mesh tim dipisah per pulau.
+    static GameObject Fragments(ItemDef def,GameObject root,string node,bool tint)
+    {
+        var model=TeamNode(Bits,node);
+        Fit(model,1.05f,true);
+        var source=model.GetComponentInChildren<MeshFilter>();
+        var renderer=source.GetComponent<MeshRenderer>();
+        var material=tint ? Toon("fragmen_"+def.id,def.color) : renderer.sharedMaterial;
+        var pieces=SplitIslands(source.sharedMesh,def.id);
+        var list=new List<Transform>();
+        foreach (var mesh in pieces)
+        {
+            var piece=new GameObject("potongan",typeof(MeshFilter),typeof(MeshRenderer));
+            piece.transform.SetParent(source.transform,false);
+            piece.GetComponent<MeshFilter>().sharedMesh=mesh;
+            piece.GetComponent<MeshRenderer>().sharedMaterial=material;
+            // Pivot potongan dipindah ke tengahnya supaya bisa berputar di tempat.
+            var center=mesh.bounds.center;
+            var offset=new GameObject("titik");
+            offset.transform.SetParent(source.transform,false);
+            offset.transform.localPosition=center;
+            piece.transform.SetParent(offset.transform,true);
+            piece.transform.localPosition=-center;
+            offset.transform.localScale=new Vector3(1f,2.5f,1f);
+            list.Add(offset.transform);
+        }
+        Object.DestroyImmediate(renderer);
+        Object.DestroyImmediate(source);
+        var bounds=BoundsOf(model);
+        var box=root.AddComponent<BoxCollider>();
+        box.center=new Vector3(0f,Mathf.Max(.08f,bounds.size.y*.5f),0f);
+        box.size=new Vector3(bounds.size.x,Mathf.Max(.16f,bounds.size.y),bounds.size.z);
+        root.AddComponent<FragmentGroup>().pieces=list.ToArray();
+        return model;
+    }
+
+    // Segitiga yang berbagi titik dikelompokkan. Hasilnya maksimal 12 mesh.
+    static List<Mesh> SplitIslands(Mesh mesh,string name)
+    {
+        var vertices=mesh.vertices;
+        var triangles=mesh.triangles;
+        var parent=Enumerable.Range(0,vertices.Length).ToArray();
+        int Find(int x) { while (parent[x]!=x) x=parent[x]=parent[parent[x]]; return x; }
+        void Union(int a,int b) { a=Find(a); b=Find(b); if (a!=b) parent[a]=b; }
+        var weld=new Dictionary<Vector3Int,int>();
+        for (int i=0;i<vertices.Length;i++)
+        {
+            var key=Vector3Int.RoundToInt(vertices[i]*100000f);
+            if (weld.TryGetValue(key,out var other)) Union(i,other);
+            else weld[key]=i;
+        }
+        for (int i=0;i<triangles.Length;i+=3)
+        {
+            Union(triangles[i],triangles[i+1]);
+            Union(triangles[i],triangles[i+2]);
+        }
+        var groups=new Dictionary<int,List<int>>();
+        for (int i=0;i<triangles.Length;i+=3)
+        {
+            int key=Find(triangles[i]);
+            if (!groups.TryGetValue(key,out var list)) groups[key]=list=new List<int>();
+            list.Add(i);
+        }
+        var buckets=groups.Values.OrderByDescending(g => g.Count).ToList();
+        while (buckets.Count>12)
+        {
+            buckets[buckets.Count-2].AddRange(buckets[buckets.Count-1]);
+            buckets.RemoveAt(buckets.Count-1);
+        }
+        var normals=mesh.normals;
+        var result=new List<Mesh>();
+        int index=0;
+        foreach (var bucket in buckets)
+        {
+            var map=new Dictionary<int,int>();
+            var v=new List<Vector3>();
+            var n=new List<Vector3>();
+            var t=new List<int>();
+            foreach (int start in bucket)
+                for (int k=0;k<3;k++)
+                {
+                    int old=triangles[start+k];
+                    if (!map.TryGetValue(old,out var fresh))
+                    {
+                        fresh=map[old]=v.Count;
+                        v.Add(vertices[old]);
+                        n.Add(normals.Length>0 ? normals[old] : Vector3.up);
+                    }
+                    t.Add(fresh);
+                }
+            var piece=new Mesh { name=$"{name}_{index++}" };
+            piece.SetVertices(v);
+            piece.SetNormals(n);
+            piece.SetTriangles(t,0);
+            piece.RecalculateBounds();
+            result.Add(SaveMesh(piece,"fragmen_"+piece.name));
+        }
+        return result;
+    }
+
+    public static Mesh SaveMesh(Mesh mesh,string name)
+    {
+        System.IO.Directory.CreateDirectory("Assets/Art/Models/Generated");
+        string path="Assets/Art/Models/Generated/"+name+".asset";
+        var existing=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (!existing)
+        {
+            AssetDatabase.CreateAsset(mesh,path);
+            return mesh;
+        }
+        EditorUtility.CopySerialized(mesh,existing);
+        Object.DestroyImmediate(mesh);
+        return existing;
+    }
+
+    // ---------- Gelas ----------
+    // Gelas tim berisi tiga es. Air dipindahkan dari gelas kedua di file yang sama.
+    static GameObject GlassCup(GameObject root,float melt,float water)
+    {
+        var model=TeamNode("GlassCup.fbx","GlassCup_Ice","GlassCup_Water");
+        var glass=model.transform.Find("GlassCup_Ice");
+        var other=model.transform.Find("GlassCup_Water");
+        var fill=FindDeep(other,"WaterFill");
+        fill.SetParent(glass,true);
+        fill.position+=glass.position-other.position;
+        Object.DestroyImmediate(other.gameObject);
+        Fit(model,1.15f);
+        var waterBounds=fill.GetComponent<Renderer>().bounds;
+        var pivot=new GameObject("air");
+        pivot.transform.SetParent(glass,false);
+        pivot.transform.position=new Vector3(waterBounds.center.x,waterBounds.min.y,waterBounds.center.z);
+        fill.SetParent(pivot.transform,true);
+        var contents=root.AddComponent<GlassContents>();
+        contents.ice=Enumerable.Range(0,glass.childCount).Select(glass.GetChild).Where(c => c.name.StartsWith("IceCube")).ToArray();
+        contents.water=pivot.transform;
+        contents.startMelt=melt;
+        contents.startWater=water;
+        return model;
+    }
+
+    // ---------- Package 1 ----------
+    static GameObject SaltCube()
+    {
+        var model=new GameObject("model");
+        var salt=Toon("garam_kubus","#FAFAF7");
+        salt.SetFloat("_Shade",.22f);
+        Part(model,PrimitiveType.Cube,"Kubus",new Vector3(0f,.36f,0f),Vector3.zero,Vector3.one*.72f,salt);
+        Label3D(model,"GARAM",new Vector3(0f,.725f,0f),new Vector3(90f,0f,0f),1.45f,Hex("#8FA9B3"));
+        Label3D(model,"NaCl",new Vector3(0f,.36f,-.365f),Vector3.zero,1.6f,Hex("#B4C7CE"));
+        return model;
+    }
+
+    // ---------- Package 2 ----------
+    static GameObject Egg(ItemDef def,string color)
+    {
+        var model=new GameObject("model");
+        var material=Toon("telur_"+def.id,color);
+        Part(model,PrimitiveType.Sphere,"Badan",new Vector3(0f,.38f,0f),new Vector3(0f,0f,0f),new Vector3(.58f,.76f,.58f),material);
+        Part(model,PrimitiveType.Sphere,"Puncak",new Vector3(0f,.56f,0f),Vector3.zero,new Vector3(.46f,.44f,.46f),material);
+        return model;
+    }
+
+    static GameObject EggWhite(ItemDef def)
+    {
+        var model=new GameObject("model");
+        Part(model,PrimitiveType.Sphere,"Putih",new Vector3(0f,.12f,0f),Vector3.zero,new Vector3(.66f,.3f,.8f),Toon("putih_telur","#FBF8F0"));
+        Part(model,PrimitiveType.Sphere,"Cekungan",new Vector3(0f,.2f,0f),Vector3.zero,new Vector3(.3f,.16f,.34f),Toon("cekungan_telur","#EFE9DC"));
+        return model;
+    }
+
+    static GameObject Shell()
+    {
+        var model=new GameObject("model");
+        var material=Toon("cangkang","#EBD9BD");
+        Part(model,PrimitiveType.Sphere,"Pecahan 1",new Vector3(-.15f,.08f,0f),new Vector3(0f,20f,15f),new Vector3(.4f,.16f,.32f),material);
+        Part(model,PrimitiveType.Sphere,"Pecahan 2",new Vector3(.18f,.07f,.1f),new Vector3(0f,-35f,-10f),new Vector3(.34f,.14f,.28f),material);
+        Part(model,PrimitiveType.Sphere,"Pecahan 3",new Vector3(.05f,.06f,-.2f),new Vector3(0f,60f,8f),new Vector3(.26f,.12f,.22f),material);
+        return model;
+    }
+
+    static GameObject Wrapper()
+    {
+        var model=TeamNode("Korek.fbx","Korek_Selongsong");
+        var gosok=FindDeep(model.transform,"Korek_KertasGosok");
+        if (gosok) Object.DestroyImmediate(gosok.gameObject);
+        Fit(model,.85f);
+        return model;
+    }
+
+    static GameObject Sparkler(bool coated)
+    {
+        var model=new GameObject("model");
+        var wire=Toon("kawat","#5C6266");
+        Part(model,PrimitiveType.Cylinder,"Kawat",new Vector3(0f,.06f,0f),new Vector3(0f,0f,90f),new Vector3(.035f,.8f,.035f),wire);
+        if (coated) Part(model,PrimitiveType.Cylinder,"Lapisan",new Vector3(.22f,.06f,0f),new Vector3(0f,0f,90f),new Vector3(.09f,.52f,.09f),Toon("lapisan_kembang_api","#8F969B"));
+        return model;
+    }
+
+    static GameObject Tube(bool empty)
+    {
+        var model=new GameObject("model");
+        float flat=empty ? .35f : 1f;
+        Part(model,PrimitiveType.Capsule,"Badan",new Vector3(0f,.16f*flat,0f),new Vector3(0f,0f,90f),new Vector3(.32f*flat+.04f,.55f,.38f),Toon("tube_pasta","#F4FBFF"));
+        Part(model,PrimitiveType.Capsule,"Garis",new Vector3(.05f,.16f*flat+.002f,0f),new Vector3(0f,0f,90f),new Vector3(.33f*flat+.04f,.32f,.39f),Toon("tube_garis","#7FC8E8"));
+        Part(model,PrimitiveType.Cylinder,"Tutup",new Vector3(-.6f,.16f*flat,0f),new Vector3(0f,0f,90f),new Vector3(.16f,.08f,.16f),Toon("tutup_pasta","#FFFFFF"));
+        Part(model,PrimitiveType.Cube,"Ujung",new Vector3(.58f,.16f*flat,0f),Vector3.zero,new Vector3(.1f,.06f,.42f),Toon("tube_garis","#7FC8E8"));
+        return model;
+    }
+
+    static GameObject Lumps(string color)
+    {
+        var model=new GameObject("model");
+        var material=Toon("gumpalan_"+color.Trim('#'),color);
+        Part(model,PrimitiveType.Sphere,"Gumpal 1",new Vector3(-.12f,.12f,0f),Vector3.zero,new Vector3(.42f,.24f,.36f),material);
+        Part(model,PrimitiveType.Sphere,"Gumpal 2",new Vector3(.16f,.1f,.08f),Vector3.zero,new Vector3(.34f,.2f,.3f),material);
+        Part(model,PrimitiveType.Sphere,"Gumpal 3",new Vector3(.02f,.09f,-.16f),Vector3.zero,new Vector3(.28f,.18f,.26f),material);
+        return model;
+    }
+
+    static GameObject Can(string color,float height)
+    {
+        var model=new GameObject("model");
+        var metal=Toon("kaleng_logam","#C9D2D6");
+        float h=1.05f*height;
+        Part(model,PrimitiveType.Cylinder,"Badan",new Vector3(0f,h*.5f,0f),Vector3.zero,new Vector3(.62f,h*.5f,.62f),Toon("kaleng_"+color.Trim('#'),color));
+        Part(model,PrimitiveType.Cylinder,"Tepi atas",new Vector3(0f,h,0f),Vector3.zero,new Vector3(.56f,.03f,.56f),metal);
+        Part(model,PrimitiveType.Cylinder,"Tepi bawah",new Vector3(0f,.02f,0f),Vector3.zero,new Vector3(.56f,.02f,.56f),metal);
+        if (height>.9f)
+        {
+            Part(model,PrimitiveType.Cylinder,"Pita",new Vector3(0f,h*.55f,0f),Vector3.zero,new Vector3(.625f,.08f,.625f),Toon("kaleng_pita","#FFFFFF"));
+            Part(model,PrimitiveType.Cube,"Pembuka",new Vector3(.06f,h+.03f,0f),Vector3.zero,new Vector3(.16f,.02f,.1f),metal);
+        }
+        return model;
+    }
+
+    static GameObject Soap()
+    {
+        var model=new GameObject("model");
+        Part(model,PrimitiveType.Cube,"Sabun",new Vector3(0f,.2f,0f),Vector3.zero,new Vector3(.95f,.4f,.6f),Toon("sabun","#9ED9C3"));
+        Part(model,PrimitiveType.Capsule,"Sudut",new Vector3(0f,.2f,0f),new Vector3(0f,0f,90f),new Vector3(.4f,.52f,.6f),Toon("sabun","#9ED9C3"));
+        Label3D(model,"SABUN",new Vector3(0f,.405f,0f),new Vector3(90f,0f,0f),2.6f,Hex("#D9F2E8"));
+        return model;
+    }
+
+    // ---------- Package 3 ----------
+    static GameObject Lamp(bool full)
+    {
+        var model=new GameObject("model");
+        var body=Toon("lampu_badan","#F3D58A");
+        var dark=Toon("lampu_gelap","#5C6266");
+        Part(model,PrimitiveType.Cylinder,"Alas",new Vector3(0f,.06f,0f),Vector3.zero,new Vector3(.9f,.06f,.9f),body);
+        Part(model,PrimitiveType.Cylinder,"Tiang",new Vector3(-.1f,.62f,0f),new Vector3(0f,0f,-12f),new Vector3(.08f,.56f,.08f),dark);
+        Part(model,PrimitiveType.Cylinder,"Lengan",new Vector3(.18f,1.18f,0f),new Vector3(0f,0f,-70f),new Vector3(.07f,.32f,.07f),dark);
+        var shade=Part(model,PrimitiveType.Cylinder,"Kap",new Vector3(.48f,1.02f,0f),new Vector3(0f,0f,25f),new Vector3(.62f,.2f,.62f),body);
+        shade.GetComponent<MeshFilter>().sharedMesh=Cone();
+        if (!full) return model;
+        Part(model,PrimitiveType.Sphere,"Bohlam",new Vector3(.53f,.86f,0f),Vector3.zero,Vector3.one*.24f,Glass("bohlam_kaca",new Color(1f,.98f,.9f,.6f)));
+        Part(model,PrimitiveType.Capsule,"Lampu indikator",new Vector3(-.3f,.15f,-.3f),Vector3.zero,new Vector3(.09f,.07f,.09f),Toon("indikator","#F7C9A8"));
+        Part(model,PrimitiveType.Cylinder,"Baterai kancing",new Vector3(.25f,.14f,-.32f),new Vector3(0f,0f,0f),new Vector3(.2f,.02f,.2f),Toon("logam_kancing","#C9D2D6"));
+        return model;
+    }
+
+    static Mesh Cone()
+    {
+        const int sides=20;
+        var vertices=new List<Vector3>();
+        var triangles=new List<int>();
+        for (int i=0;i<=sides;i++)
+        {
+            float angle=i*Mathf.PI*2f/sides;
+            var direction=new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle));
+            vertices.Add(direction*.5f+Vector3.down);
+            vertices.Add(direction*.18f+Vector3.up);
+        }
+        for (int i=0;i<sides;i++)
+        {
+            int a=i*2;
+            triangles.AddRange(new[] { a,a+1,a+2,a+1,a+3,a+2 });
+        }
+        var mesh=new Mesh { name="kerucut" };
+        mesh.SetVertices(vertices);
+        mesh.SetTriangles(triangles,0);
+        mesh.RecalculateNormals();
+        mesh.RecalculateBounds();
+        return SaveMesh(mesh,"kerucut");
+    }
+
+    static GameObject Bulb(bool glass,bool socket)
+    {
+        var model=new GameObject("model");
+        if (socket)
+        {
+            Part(model,PrimitiveType.Cylinder,"Dudukan",new Vector3(0f,.14f,0f),Vector3.zero,new Vector3(.24f,.14f,.24f),Toon("dudukan_bohlam","#B8A16A"));
+            Part(model,PrimitiveType.Cube,"Filamen",new Vector3(0f,.42f,0f),new Vector3(0f,0f,0f),new Vector3(.1f,.18f,.012f),Glowing("filamen",Hex("#FFB25C"),.4f));
+        }
+        if (glass) Part(model,PrimitiveType.Sphere,"Kaca",new Vector3(0f,socket ? .52f : .3f,0f),Vector3.zero,Vector3.one*.58f,Glass("bohlam_kaca",new Color(1f,.98f,.9f,.45f)));
+        return model;
+    }
+
+    static GameObject Indicator(bool lit)
+    {
+        var model=new GameObject("model");
+        Part(model,PrimitiveType.Cylinder,"Kaki",new Vector3(0f,.06f,0f),Vector3.zero,new Vector3(.32f,.06f,.32f),Toon("lampu_gelap","#5C6266"));
+        var glass=lit ? Glowing("indikator_menyala",Hex("#FF7A2E"),.55f) : Toon("indikator","#F7C9A8");
+        Part(model,PrimitiveType.Capsule,"Kaca",new Vector3(0f,.34f,0f),Vector3.zero,new Vector3(.26f,.22f,.26f),glass);
+        return model;
+    }
+
+    static GameObject Coin(bool whole)
+    {
+        var model=new GameObject("model");
+        var metal=Toon("logam_kancing","#C9D2D6");
+        if (whole)
+        {
+            Part(model,PrimitiveType.Cylinder,"Kancing",new Vector3(0f,.07f,0f),Vector3.zero,new Vector3(.72f,.07f,.72f),metal);
+            Label3D(model,"+",new Vector3(0f,.145f,0f),new Vector3(90f,0f,0f),5f,Hex("#8C979C"));
+            return model;
+        }
+        Part(model,PrimitiveType.Cylinder,"Atas",new Vector3(-.22f,.03f,0f),new Vector3(0f,0f,8f),new Vector3(.62f,.03f,.62f),metal);
+        Part(model,PrimitiveType.Cylinder,"Bawah",new Vector3(.25f,.03f,.1f),Vector3.zero,new Vector3(.66f,.03f,.66f),Toon("logam_kancing_gelap","#9AA6AB"));
+        return model;
+    }
+
+    static GameObject Deflated()
+    {
+        var model=new GameObject("model");
+        var rubber=Toon("karet_balon","#E5544B");
+        Part(model,PrimitiveType.Sphere,"Karet",new Vector3(0f,.06f,0f),new Vector3(0f,25f,0f),new Vector3(.72f,.12f,.5f),rubber);
+        Part(model,PrimitiveType.Sphere,"Simpul",new Vector3(.38f,.06f,.15f),Vector3.zero,Vector3.one*.12f,rubber);
+        return model;
+    }
+
+    // ---------- Gas dan nyala ----------
+    static GameObject GasModel(ItemDef def,GameObject root)
+    {
+        var model=new GameObject("model");
+        bool flame=def.form==Form.Flame;
+        var material=flame ? Glowing("nyala_"+def.id,def.color,.6f) : Glowing("gas_"+def.id,def.color,.15f);
+        var puffs=new List<Transform>();
+        int count=flame ? 8 : 9;
+        for (int i=0;i<count;i++)
+        {
+            float t=i/(float)count;
+            float angle=i*137.5f*Mathf.Deg2Rad;
+            Vector3 position;
+            float size;
+            if (flame)
+            {
+                // Nyala berbentuk tetesan: lebar di bawah, runcing di atas.
+                float height=t*.7f;
+                float radius=.22f*(1f-t)+.03f;
+                position=new Vector3(Mathf.Cos(angle)*radius*.6f,height,Mathf.Sin(angle)*radius*.6f);
+                size=.42f*(1f-t*.75f);
+            }
+            else
+            {
+                float radius=.28f*Mathf.Sqrt(t+.1f);
+                position=new Vector3(Mathf.Cos(angle)*radius,.1f*Mathf.Sin(i*2.1f),Mathf.Sin(angle)*radius);
+                size=.34f+.12f*Mathf.Sin(i*1.7f);
+            }
+            var puff=Part(model,PrimitiveType.Sphere,"Gumpalan "+(i+1),position,Vector3.zero,Vector3.one*size,material);
+            puffs.Add(puff.transform);
+        }
+        var cloud=root.AddComponent<GasCloud>();
+        cloud.puffs=puffs.ToArray();
+        cloud.flame=flame;
+        cloud.hover=flame ? .25f : .55f;
+        return model;
+    }
+}

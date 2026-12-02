@@ -1,0 +1,208 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using NUnit.Framework;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+
+namespace Urai.Tests
+{
+    // Pemain otomatis: membuka kardus lalu memakai alat yang mendekatkan ke unsur yang belum ditemukan,
+    // lewat kode yang sama dengan klik pemain. Screenshot disimpan di Logs/shots.
+    public class PackagePlaythroughTests
+    {
+        const string GameScene="Assets/Scenes/Gameplay.unity";
+        const string MenuScene="Assets/Scenes/MainMenu.unity";
+        static readonly ToolType[] Order={ ToolType.Battery,ToolType.Hand,ToolType.Knife,ToolType.Blender,ToolType.Torch };
+
+        [UnityTest] public IEnumerator Package1() => Solve(0);
+        [UnityTest] public IEnumerator Package2() => Solve(1);
+        [UnityTest] public IEnumerator Package3() => Solve(2);
+
+        [UnityTest]
+        public IEnumerator MainMenuOpens()
+        {
+            Progress.ResetAll();
+            Progress.WarningSeen=false;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuScene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return new WaitForSeconds(1.2f);
+            Shot("menu_warning");
+            var menu=Object.FindFirstObjectByType<MainMenuController>();
+            menu.warningOk.onClick.Invoke();
+            yield return new WaitForSeconds(.6f);
+            Shot("menu_main");
+            menu.choose.onClick.Invoke();
+            yield return new WaitForSeconds(.6f);
+            Shot("menu_packages");
+            menu.packagesClose.onClick.Invoke();
+            Progress.Add("C");
+            Progress.Add("H");
+            menu.collection.onClick.Invoke();
+            yield return new WaitForSeconds(.6f);
+            Shot("menu_collection");
+            menu.collectionPanel.Close();
+            menu.settings.onClick.Invoke();
+            yield return new WaitForSeconds(.6f);
+            Shot("menu_settings");
+            Progress.ResetAll();
+        }
+
+        IEnumerator Solve(int package)
+        {
+            Progress.ResetAll();
+            Progress.WarningSeen=true;
+            Progress.SelectedPackage=package;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return new WaitForSeconds(1.5f);
+            var session=Object.FindFirstObjectByType<GameSession>();
+            var interactions=Interactions.Instance;
+            var tools=session.tools;
+            Assert.AreEqual(package,session.Package);
+            Shot($"p{package+1}_00_box");
+
+            // Kardus dibuka dengan Tangan.
+            var box=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).First(t => t.GetComponent<BoxOpener>());
+            box.UseHand();
+            yield return new WaitForSeconds(3.2f);
+            Shot($"p{package+1}_01_opened");
+            Assert.AreEqual(Catalog.Packages[package].Length,session.ItemsOnTable().Count,"Isi kardus harus keluar semua");
+
+            var targets=Elements.OfPackage(package).Select(e => e.symbol).ToList();
+            int step=0;
+            for (;step<90 && targets.Any(t => !session.IsFound(t));step++)
+            {
+                CloseCards(session);
+                var (item,tool,outcome)=Choose(session,targets);
+                if (!item)
+                {
+                    // Menunggu kiriman ulang atau transisi yang belum selesai.
+                    yield return new WaitForSeconds(1.5f);
+                    continue;
+                }
+                var point=item.Table.Bounds.center+Vector3.up*.2f;
+                Debug.Log($"[robot] p{package+1} step {step}: {item.id} + {tool} -> {outcome.change} | meja: {string.Join(",",session.ItemsOnTable().Select(i => i.id))}");
+                switch (tool)
+                {
+                    case ToolType.Hand:
+                        interactions.Hand(item,point);
+                        break;
+                    case ToolType.Knife:
+                        interactions.Knife(item,outcome,item.Table.Bounds.center.x,point);
+                        break;
+                    case ToolType.Torch:
+                        for (int frame=0;frame<400 && item && !interactions.Heat(item,point,Mathf.Max(Time.deltaTime,1f/30f));frame++)
+                        {
+                            if (frame==30 && step<12) Shot($"p{package+1}_heat_{item.id}");
+                            yield return null;
+                        }
+                        break;
+                    case ToolType.Battery:
+                        var rig=tools.ShowTool(ToolType.Battery).Battery;
+                        yield return new WaitForSeconds(.3f);
+                        yield return interactions.StartCoroutine(interactions.Zap(item,rig));
+                        break;
+                    case ToolType.Blender:
+                        if (!tools.Blender) tools.ShowBlender();
+                        yield return new WaitForSeconds(.3f);
+                        var contents=tools.Blender.Contents;
+                        Assert.IsNull(contents.RejectReason(item.Table),item.id+" ditolak blender");
+                        contents.Insert(item.Table);
+                        yield return WaitFor(() => contents.CanTakeOut,6f);
+                        tools.Blender.Toggle();
+                        yield return new WaitForSeconds(.9f);
+                        if (step<14) Shot($"p{package+1}_blend_{item.id}");
+                        yield return WaitFor(() => contents.IsEmpty,8f);
+                        break;
+                }
+                yield return new WaitForSeconds(1.3f);
+                if (step%3==0) Shot($"p{package+1}_step{step:00}");
+            }
+            Shot($"p{package+1}_end");
+            var missing=targets.Where(t => !session.IsFound(t)).ToList();
+            Assert.IsEmpty(missing,$"Unsur belum ditemukan setelah {step} langkah: {string.Join(",",missing)}");
+            yield return new WaitForSeconds(2.5f);
+            CloseCards(session);
+            yield return new WaitForSeconds(1.5f);
+            Shot($"p{package+1}_complete");
+            Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"Panel kiriman selesai harus muncul");
+        }
+
+        static void CloseCards(GameSession session)
+        {
+            for (int i=0;i<10 && session.cards.Showing;i++)
+            {
+                if (i==0) Shot($"card_{session.Package+1}_{Time.frameCount}");
+                session.cards.close.onClick.Invoke();
+            }
+        }
+
+        // Memilih barang dan alat yang paling banyak mendekatkan ke unsur yang belum ditemukan.
+        static (Item,ToolType,Outcome) Choose(GameSession session,List<string> targets)
+        {
+            var open=targets.Where(t => !session.IsFound(t)).ToHashSet();
+            Item best=null;
+            ToolType bestTool=ToolType.Hand;
+            Outcome bestOutcome=null;
+            int bestScore=0;
+            foreach (var item in session.ItemsOnTable())
+            {
+                var def=item.Def;
+                if (def==null || def.fleeting || item.Table.Busy || item.transform.parent!=session.interactions.itemsRoot) continue;
+                foreach (var tool in Order)
+                {
+                    var rule=Catalog.Rule(def,tool);
+                    if (!rule.Transforms) continue;
+                    var reach=new HashSet<string>();
+                    foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
+                    int score=reach.Count(open.Contains);
+                    if (score<=bestScore) continue;
+                    bestScore=score;
+                    best=item;
+                    bestTool=tool;
+                    bestOutcome=rule;
+                }
+            }
+            return (best,bestTool,bestOutcome);
+        }
+
+        static IEnumerator WaitFor(System.Func<bool> condition,float timeout)
+        {
+            for (float t=0f;t<timeout && !condition();t+=Time.deltaTime) yield return null;
+        }
+
+        // UI overlay dipindah ke kamera sebentar supaya ikut terekam.
+        public static void Shot(string name)
+        {
+            var camera=Camera.main;
+            if (!camera) return;
+            Directory.CreateDirectory("Logs/shots");
+            var canvases=Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None).Where(c => c.isRootCanvas && c.renderMode==RenderMode.ScreenSpaceOverlay).ToList();
+            foreach (var canvas in canvases)
+            {
+                canvas.renderMode=RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera=camera;
+                canvas.planeDistance=1f;
+            }
+            var target=new RenderTexture(1600,900,24,RenderTextureFormat.ARGB32) { antiAliasing=4 };
+            var previous=camera.targetTexture;
+            camera.targetTexture=target;
+            Canvas.ForceUpdateCanvases();
+            camera.Render();
+            RenderTexture.active=target;
+            var texture=new Texture2D(1600,900,TextureFormat.RGB24,false);
+            texture.ReadPixels(new Rect(0,0,1600,900),0,0);
+            texture.Apply();
+            RenderTexture.active=null;
+            camera.targetTexture=previous;
+            File.WriteAllBytes($"Logs/shots/{name}.png",texture.EncodeToPNG());
+            Object.Destroy(texture);
+            target.Release();
+            foreach (var canvas in canvases) canvas.renderMode=RenderMode.ScreenSpaceOverlay;
+        }
+    }
+}
+#endif

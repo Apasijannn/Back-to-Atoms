@@ -1,0 +1,59 @@
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+// Pengaturan suara dan progres.
+public class SettingsPanel : MonoBehaviour
+{
+    public CanvasGroup overlay;
+    public RectTransform card;
+    public Slider music;
+    public Slider effects;
+    public Button reset;
+    public TMP_Text resetLabel;
+    public Button close;
+
+    bool confirming;
+
+    void Awake()
+    {
+        // Panel ada di objek overlay yang awalnya mati, jadi Awake baru jalan saat panel pertama dibuka.
+        music.onValueChanged.AddListener(value => Sfx.MusicVolume=value);
+        effects.onValueChanged.AddListener(value => Sfx.EffectVolume=value);
+        close.onClick.AddListener(Close);
+        reset.onClick.AddListener(ResetProgress);
+    }
+
+    public void Open()
+    {
+        music.SetValueWithoutNotify(Sfx.MusicVolume);
+        effects.SetValueWithoutNotify(Sfx.EffectVolume);
+        confirming=false;
+        resetLabel.text="Hapus progres";
+        overlay.gameObject.SetActive(true);
+        overlay.transform.SetAsLastSibling();
+        StartCoroutine(UiKit.Fade(overlay,1f,.15f));
+        StartCoroutine(UiKit.Pop(card));
+    }
+
+    // Klik pertama meminta konfirmasi, klik kedua menghapus koleksi.
+    void ResetProgress()
+    {
+        Sfx.Play(Sfx.Kind.Click);
+        if (!confirming)
+        {
+            confirming=true;
+            resetLabel.text="Yakin? Klik lagi";
+            return;
+        }
+        Progress.ResetAll();
+        confirming=false;
+        resetLabel.text="Progres dihapus";
+    }
+
+    public void Close()
+    {
+        Sfx.Play(Sfx.Kind.Click);
+        overlay.gameObject.SetActive(false);
+    }
+}

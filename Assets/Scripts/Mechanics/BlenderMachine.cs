@@ -109,6 +109,7 @@ public class BlenderMachine : MonoBehaviour
     public void Toggle()
     {
         IsOn=!IsOn;
+        Sfx.Play(Sfx.Kind.Click);
         // Saat dinyalakan, tutup otomatis menutup dan terkunci.
         if (IsOn)
         {
@@ -155,7 +156,10 @@ public class BlenderMachine : MonoBehaviour
         SpinSpeed=Mathf.MoveTowards(SpinSpeed,targetSpeed,Mathf.Abs(spinSpeed)*Time.deltaTime/spinUpTime);
         angle=Mathf.Repeat(angle+SpinSpeed*Time.deltaTime,360f);
         blade.rotation=transform.rotation*Quaternion.AngleAxis(angle,Vector3.up)*bladeStart;
+        Sfx.Loop(Sfx.Kind.Blender,SpinPower>.3f);
     }
+
+    void OnDestroy() { Sfx.Loop(Sfx.Kind.Blender,false); }
 
     void UpdateStatus()
     {

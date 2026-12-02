@@ -1,4 +1,4 @@
-# Design System: Back to Atoms
+n# Design System: Back to Atoms
 
 Acuan tim untuk aturan main, isi package, tools, dan teknik. Daftar model Blender ada di [Daftar_Aset_Blender.xlsx](Daftar_Aset_Blender.xlsx). Judul yang tampil di game saat ini masih "Urai".
 
@@ -713,7 +713,7 @@ Jalur **F, B, Be, dan Si** perlu dicek guru atau dosen kimia kalau game akan dip
 
 ## 12. Penyesuaian kode
 
-Kode game **belum diubah**.
+**Status 2 Desember 2026:** semua baris di tabel ini sudah dikerjakan di sistem baru (`Scripts/Game`, `Scripts/Mechanics`, `Scripts/UI`). Script lama yang disebut di tabel dipindah ke folder `Legacy/`. Rinciannya ada di [PROGRESS.md](PROGRESS.md).
 
 | Bagian | Kondisi sekarang | Yang diperlukan |
 |---|---|---|

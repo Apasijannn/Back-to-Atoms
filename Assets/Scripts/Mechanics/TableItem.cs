@@ -15,6 +15,18 @@ public class TableItem : MonoBehaviour
     public bool Busy { get; set; }
     public bool Hovered { get; set; }
     public BoxOpener Opener { get; private set; }
+    public Openable Opening { get; private set; }
+    public Item Item { get; private set; }
+    // Skala tambahan untuk respons visual, misalnya memantul atau menggembung.
+    public Vector3 Squash { get; set; }=Vector3.one;
+    public bool CanOpen
+    {
+        get
+        {
+            if (Item) return !Busy && Item.Def!=null && Catalog.Rule(Item.Def,ToolType.Hand).change==Change.Open;
+            return Opening ? Opening.CanOpen : Opener && !Opener.IsOpening;
+        }
+    }
 
     Vector3 normalScale;
     float size=1f;
@@ -26,20 +38,23 @@ public class TableItem : MonoBehaviour
     Vector3 tablePosition;
 
     bool OnTable => !lifted && size>=1f;
+    // Gas hasil akhir tidak menghalangi barang lain.
+    public bool Solid { get; set; }=true;
 
     void Awake()
     {
         normalScale=transform.localScale;
         Opener=GetComponent<BoxOpener>();
+        Opening=GetComponent<Openable>();
+        Item=GetComponent<Item>();
         area=GetComponent<BoxCollider>();
         AddColliders();
     }
 
     void Update()
     {
-        bool canOpen=Opener && !Opener.IsOpening;
-        hover=Mathf.MoveTowards(hover,Hovered && canOpen && !Busy ? 1.04f : 1f,Time.deltaTime*.4f);
-        transform.localScale=normalScale*(size*hover);
+        hover=Mathf.MoveTowards(hover,Hovered && CanOpen && !Busy ? 1.05f : 1f,Time.deltaTime*.5f);
+        transform.localScale=Vector3.Scale(normalScale*(size*hover),Squash);
     }
 
     public Bounds Bounds
@@ -51,6 +66,7 @@ public class TableItem : MonoBehaviour
             bool first=true;
             foreach (var part in GetComponentsInChildren<MeshRenderer>())
             {
+                if (part.GetComponent<TMPro.TMP_Text>()) continue;
                 if (first) bounds=part.bounds;
                 else bounds.Encapsulate(part.bounds);
                 first=false;
@@ -68,6 +84,7 @@ public class TableItem : MonoBehaviour
             float largest=-1f;
             foreach (var part in GetComponentsInChildren<MeshRenderer>())
             {
+                if (part.GetComponent<TMPro.TMP_Text>()) continue;
                 var size=part.bounds.size;
                 float volume=size.x*size.y*size.z;
                 if (volume<=largest) continue;
@@ -81,7 +98,11 @@ public class TableItem : MonoBehaviour
     public void UseHand()
     {
         if (Busy) return;
-        if (Opener && !Opener.IsOpening) Opener.Open();
+        if (CanOpen)
+        {
+            if (Opening) Opening.Open();
+            else Opener.Open();
+        }
         else Shake();
     }
 
@@ -125,7 +146,7 @@ public class TableItem : MonoBehaviour
         foreach (Transform child in transform.parent)
         {
             var other=child.GetComponent<TableItem>();
-            if (other && other!=this && other.OnTable) items.Add(other);
+            if (other && other!=this && other.isActiveAndEnabled && other.OnTable && !(other.Item && other.Item.Leaving) && other.Solid) items.Add(other);
         }
         return items;
     }
@@ -135,6 +156,7 @@ public class TableItem : MonoBehaviour
     {
         const float step=.2f;
         var others=ItemsOnTable().ConvertAll(other => other.Bounds);
+        foreach (var pair in reserved) if (pair.Key && pair.Key!=this) others.Add(pair.Value);
         var box=Bounds;
         var offset=box.center-transform.position;
         box=Shift(box,wanted-transform.position);
@@ -173,22 +195,36 @@ public class TableItem : MonoBehaviour
         transform.position=tablePosition;
     }
 
-    public void HopTo(Vector3 from,Vector3 to,float startSize) { StartCoroutine(HopRoutine(from,to,startSize)); }
-    IEnumerator HopRoutine(Vector3 from,Vector3 to,float startSize)
+    // Tempat tujuan barang yang sedang melompat dipesan, supaya dua barang tidak mendarat di tempat yang sama.
+    static readonly Dictionary<TableItem,Bounds> reserved=new Dictionary<TableItem,Bounds>();
+
+    public void HopTo(Vector3 from,Vector3 to,float startSize,float height=.7f,System.Action onLanded=null)
+    {
+        to=FreeSpot(to);
+        reserved[this]=Shift(Bounds,to-transform.position);
+        StartCoroutine(HopRoutine(from,to,startSize,height,onLanded));
+    }
+
+    void OnDisable() { reserved.Remove(this); }
+
+    IEnumerator HopRoutine(Vector3 from,Vector3 to,float startSize,float height,System.Action onLanded)
     {
         Busy=lifted=true;
         for (float t=0f;t<1f;)
         {
             t=Mathf.Min(1f,t+Time.deltaTime/.5f);
             size=Mathf.Lerp(startSize,1f,Mathf.SmoothStep(0f,1f,t));
-            transform.localScale=normalScale*(size*hover);
-            transform.position=Vector3.Lerp(from,to,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*.7f);
+            transform.localScale=Vector3.Scale(normalScale*(size*hover),Squash);
+            transform.position=Vector3.Lerp(from,to,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*height);
             yield return null;
         }
         // Tempatnya dicek lagi, karena barang lain bisa digeser ke sana saat barang ini melompat.
+        reserved.Remove(this);
         transform.position=FreeSpot(to);
         Busy=lifted=false;
         Shake();
+        Sfx.Play(Sfx.Kind.Soft,.6f);
+        onLanded?.Invoke();
     }
 
     // Barang yang digerakkan selalu ada di urutan pertama.
@@ -279,7 +315,7 @@ public class TableItem : MonoBehaviour
         {
             t=Mathf.Min(1f,t+Time.deltaTime/duration);
             size=Mathf.Lerp(from,to,Mathf.SmoothStep(0f,1f,t));
-            transform.localScale=normalScale*(size*hover);
+            transform.localScale=Vector3.Scale(normalScale*(size*hover),Squash);
             yield return null;
         }
     }
@@ -304,7 +340,7 @@ public class TableItem : MonoBehaviour
         if (area) return;
         foreach (var mesh in GetComponentsInChildren<MeshFilter>())
         {
-            if (!mesh.sharedMesh || mesh.GetComponent<Collider>()) continue;
+            if (!mesh.sharedMesh || mesh.GetComponent<Collider>() || mesh.GetComponent<TMPro.TMP_Text>()) continue;
             var box=mesh.gameObject.AddComponent<BoxCollider>();
             var scale=mesh.transform.lossyScale;
             var bounds=mesh.sharedMesh.bounds;

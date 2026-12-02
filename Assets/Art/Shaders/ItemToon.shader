@@ -14,6 +14,8 @@ Shader "Urai/Item Toon"
         _Heat("Panas", Range(0,1)) = 0
         _BurnCenter("Titik api (object space)", Vector) = (0,0,0,0)
         _BurnRadius("Radius bakar", Float) = 0
+        [HDR] _GlowColor("Warna nyala", Color) = (1,0.6,0.2,1)
+        _Glow("Nyala", Range(0,4)) = 0
         [Header(Mode permukaan)]
         [Enum(UnityEngine.Rendering.BlendMode)] _SrcBlend("Source Blend", Float) = 1
         [Enum(UnityEngine.Rendering.BlendMode)] _DstBlend("Destination Blend", Float) = 0
@@ -35,6 +37,7 @@ Shader "Urai/Item Toon"
             half4 _BaseColor;
             half4 _CharColor;
             half4 _HeatColor;
+            half4 _GlowColor;
             float4 _BurnCenter;
             float _BurnRadius;
             half _Shade;
@@ -42,6 +45,7 @@ Shader "Urai/Item Toon"
             half _Highlight;
             half _Char;
             half _Heat;
+            half _Glow;
             float _SrcBlend;
             float _DstBlend;
             float _ZWrite;
@@ -136,6 +140,8 @@ Shader "Urai/Item Toon"
                 color = lerp(color, _CharColor.rgb * (0.7 + 0.9 * noise) * shade, burned * _Char);
                 color += _HeatColor.rgb * _Heat * (edge + burned * 0.45 * smoothstep(0.45, 0.75, noise));
                 color = lerp(color, half3(1.0, 1.0, 1.0), _Highlight * 0.22);
+                // Nyala dari dalam: gas yang disetrum, kaca cair, lampu indikator.
+                color += _GlowColor.rgb * _Glow * (0.75 + 0.25 * band);
                 return half4(color, base.a);
             }
             ENDHLSL
