@@ -4,6 +4,8 @@ using UnityEngine;
 
 // Hanya untuk scene tes visual. Menampilkan sebagian objek dari satu model FBX,
 // misalnya kamera yang tinggal baterainya saja. Ganti state lewat dropdown di Inspector.
+// State diterapkan lagi tiap scene dibuka, supaya objek baru dari FBX yang diganti ikut diatur.
+[ExecuteAlways]
 public class StatePreview : MonoBehaviour
 {
     [Serializable]
@@ -23,6 +25,8 @@ public class StatePreview : MonoBehaviour
     public int current=-1;
 
     public string CurrentName => current>=0 && current<states.Count ? states[current].name : "Semua";
+
+    void OnEnable() => Apply();
 
     public void Apply()
     {

@@ -29,7 +29,7 @@ Transform:
   m_LocalScale: {x: 0.9999999, y: 0.9999999, z: 0.9999999}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7235472627819142890}
+  m_Father: {fileID: 5526271556486459441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1719943745376464440
 GameObject:
@@ -63,7 +63,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7235472627819142890}
+  m_Father: {fileID: 5526271556486459441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7356405008632570357
 MeshFilter:
@@ -226,42 +226,6 @@ MonoBehaviour:
   flame: {fileID: 3361371211186583228}
   heldAngle: 25
   tipOffset: {x: 0.55, y: 0.25}
---- !u!1 &3946226621666615630
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 7235472627819142890}
-  m_Layer: 0
-  m_Name: Blowtorch(Clone)
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &7235472627819142890
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3946226621666615630}
-  serializedVersion: 2
-  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071067}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children:
-  - {fileID: 5146926305601111997}
-  - {fileID: 4167224556192159886}
-  - {fileID: 8618158937408077605}
-  - {fileID: 5108949437504266145}
-  - {fileID: 7696288911386811795}
-  m_Father: {fileID: 709269915269481622}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4310770344415511148
 GameObject:
   m_ObjectHideFlags: 0
@@ -294,7 +258,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7235472627819142890}
+  m_Father: {fileID: 5526271556486459441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4539584015355174285
 MeshFilter:
@@ -377,6 +341,42 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.07205504, y: 0.065999985, z: 0.21313757}
   m_Center: {x: 0.001211008, y: -7.572169e-16, z: 0.10656878}
+--- !u!1 &5456684264728866515
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5526271556486459441}
+  m_Layer: 0
+  m_Name: Blowtorch
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &5526271556486459441
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5456684264728866515}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.7071068, y: -0, z: -0, w: 0.7071067}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 5146926305601111997}
+  - {fileID: 4167224556192159886}
+  - {fileID: 8618158937408077605}
+  - {fileID: 5108949437504266145}
+  - {fileID: 7696288911386811795}
+  m_Father: {fileID: 709269915269481622}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7068767054216177176
 GameObject:
   m_ObjectHideFlags: 0
@@ -409,7 +409,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7235472627819142890}
+  m_Father: {fileID: 5526271556486459441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &242653371849727841
 MeshFilter:
@@ -518,7 +518,7 @@ Transform:
   m_LocalScale: {x: 6.723407, y: 6.723407, z: 6.723407}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7235472627819142890}
+  - {fileID: 5526271556486459441}
   m_Father: {fileID: 3071648110236932641}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8865828800307947934
@@ -553,7 +553,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 7235472627819142890}
+  m_Father: {fileID: 5526271556486459441}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &5675478836638997809
 MeshFilter:

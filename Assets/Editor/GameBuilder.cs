@@ -19,6 +19,7 @@ public static partial class GameBuilder
     public const string ItemFolder="Assets/Prefabs/Items/";
     public const string ToolFolder="Assets/Prefabs/Tools/";
     public const string LibraryPath="Assets/Data/ItemLibrary.asset";
+    public const string ToonSettingsPath="Assets/Art/Shaders/ToonSettings.asset";
     public const string FontPath="Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset";
 
     public static readonly Color Ink=Hex("#2F3A40");
@@ -33,6 +34,8 @@ public static partial class GameBuilder
     // Dipakai juga lewat -executeMethod GameBuilder.BuildAll.
     public static void BuildAll()
     {
+        // Dipasang paling awal, supaya ikon alat juga digambar dengan pengaturan toon yang sama.
+        ToonSettingsAsset().Apply();
         PrepareTeamModels();
         BuildItems();
         BuildTools();
@@ -55,6 +58,17 @@ public static partial class GameBuilder
         BuildScenes(library,tools);
         AssetDatabase.SaveAssets();
         Debug.Log("GameBuilder: selesai.");
+    }
+
+    // Pengaturan toon untuk semua barang. Dibuat sekali, setelah itu nilainya tidak pernah ditimpa.
+    public static ToonSettings ToonSettingsAsset()
+    {
+        var settings=AssetDatabase.LoadAssetAtPath<ToonSettings>(ToonSettingsPath);
+        if (settings) return settings;
+        settings=ScriptableObject.CreateInstance<ToonSettings>();
+        AssetDatabase.CreateAsset(settings,ToonSettingsPath);
+        AssetDatabase.SaveAssets();
+        return settings;
     }
 
     // ---------- Material ----------
@@ -87,7 +101,6 @@ public static partial class GameBuilder
         material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
         material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
         material.SetFloat("_ZWrite",0f);
-        material.SetFloat("_Shade",.2f);
         material.SetOverrideTag("RenderType","Transparent");
         material.renderQueue=(int)RenderQueue.Transparent;
         material.SetShaderPassEnabled("ShadowCaster",false);
@@ -350,7 +363,8 @@ public static partial class GameBuilder
             if (node==copy.transform) keepCopy=true;
             node.SetParent(root.transform,true);
         }
-        if (!keepCopy) Object.DestroyImmediate(copy);
+        if (keepCopy) copy.name=copy.name.Replace("(Clone)","");
+        else Object.DestroyImmediate(copy);
         return root;
     }
 

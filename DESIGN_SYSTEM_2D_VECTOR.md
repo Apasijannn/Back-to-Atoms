@@ -63,7 +63,7 @@ Package hanya diberi nomor, tanpa nama tema. Setiap barang datang satu buah.
 |---|---|---|---|
 | **Package 1** | Pisang, segelas es batu, garam kubus | C, H, O, Si, Na, Cl | Fix |
 | **Package 2** | Telur, korek api kayu, kembang api kawat, pasta gigi, kaleng soda, sabun cuci | S, P, Mg, F, Al, B | Usulan |
-| **Package 3** | Lampu meja, balon, pupuk, batu zamrud | Li, Ne, Ar, He, N, Be | Usulan |
+| **Package 3** | Kamera sekali pakai, bohlam, balon, pupuk, batu zamrud | Li, Ne, Ar, He, N, Be | Usulan |
 
 Jumlah package sudah diputuskan, yaitu **tiga dengan 6 unsur di tiap package**. Al dan B masuk ke Package 2, sedangkan Be digabung dengan isi Package 4 sebelumnya menjadi Package 3.
 
@@ -73,9 +73,9 @@ Jumlah package sudah diputuskan, yaitu **tiga dengan 6 unsur di tiap package**. 
 |---|---|
 | Segelas es batu | H dan O dari airnya, lalu Si dari gelas kosongnya |
 | Garam kubus | Na dan Cl |
-| Lampu meja | Li dari baterai, Ne dari lampu indikator, Ar dari bohlam |
+| Kamera sekali pakai | Li dari baterai, Ne dari lampu indikator |
 
-Segelas air tidak datang terpisah, karena berasal dari es batu yang mencair. Lampu meja dengan ketiga komponen itu adalah produk fiktif.
+Segelas air tidak datang terpisah, karena berasal dari es batu yang mencair. Bohlam datang terpisah sebagai sumber Ar.
 
 ### 2.2 Alur package
 
@@ -95,7 +95,7 @@ Kalau unsur yang belum ditemukan tidak bisa didapat lagi, barangnya otomatis dik
 |---|---|
 | H, O, Si | Segelas es batu |
 | Na, Cl | Garam kubus |
-| Li | Baterai kancing |
+| Li | Baterai kamera |
 | Ne | Lampu indikator |
 | Ar | Bohlam |
 | Unsur lain | Barang asalnya |
@@ -126,7 +126,7 @@ Arti simbol: **→** berubah menjadi barang lain, **~** hanya respons visual.
 | `gas` | ~ menyebar sedikit | ~ terbelah, lalu menyatu | ~ tidak bisa masuk | ~ bergerak karena panas | ~ kilau kecil |
 | `sisa`: abu dan fragmen | ~ bergeser | ~ bergeser | ~ berputar | ~ membara, lalu padam | ~ percikan kecil |
 
-- **Barang besar tidak muat di blender:** lampu meja, balon, kaleng soda utuh, dan karung pupuk.
+- **Barang besar tidak muat di blender:** kamera sekali pakai, rangka kamera, balon, kaleng soda utuh, dan karung pupuk.
 - Gelas yang masih berisi es atau air juga ditolak blender supaya H dan O tidak hilang.
 - **Barang komponen harus dibuka dengan Tangan atau Pisau.** Kalau diblender, barangnya hancur menjadi fragmen. Unsur di dalamnya hilang, lalu barangnya dikirim ulang.
 - Abu dan fragmen tidak punya kelanjutan, kecuali ada resep khusus. Contohnya, fragmen kaleng bercat.
@@ -217,11 +217,11 @@ Dengan aturan ini, **semua 18 unsur tetap bisa didapat**. Reaksi berikut dihapus
 
 ### 4.3 Package 3 | Usulan
 
-**Langkah pembuka:** lampu meja + Klik → rangka lampu + bohlam + lampu indikator + baterai kancing. Langkah ini cukup dilakukan sekali.
+**Langkah pembuka:** kamera sekali pakai + Klik → rangka kamera + lampu indikator + baterai kamera. Langkah ini cukup dilakukan sekali. Bohlam datang sendiri, jadi jalur Ar tidak perlu membuka kamera.
 
 | Unsur | Step | Kartu muncul saat |
 |---|---|---|
-| **Li** | Baterai kancing + Klik → cangkang baterai + lembaran litium | Lembaran litium muncul |
+| **Li** | Baterai kamera + Klik → cangkang baterai + lembaran litium | Lembaran litium muncul |
 | **Ne** | Lampu indikator + Baterai Setrum → menyala jingga | Lampu menyala |
 | **Ar** | Bohlam + Klik → kaca + dudukan dan filamen + gas bohlam. Gas bohlam + Baterai Setrum → nyala ungu | Gas menyala |
 | **He** | Balon + Pisau → karet balon + gas balon. Gas balon + Baterai Setrum → nyala merah muda keoranyean | Gas menyala |
@@ -241,16 +241,16 @@ Dengan aturan ini, **semua 18 unsur tetap bisa didapat**. Reaksi berikut dihapus
 | **F** | T → pasta kering; B → serbuk putih; S → gas kuning pucat | Cangkang telur yang dipanaskan + pasta gigi | K → pasta; T → kering; T → leleh; S → gas | Memakai hasil akhir versi teman. Pasta dilelehkan dulu supaya aturannya sama dengan garam |
 | **Al** | P → kaleng + soda; T → tanpa cat; B → serbuk; T → percikan putih | P → potongan; B → serpihan; T → aluminium | P → potongan; T → tanpa cat; B → fragmen | Mengikuti versi teman, tetapi kartu muncul dari fragmen aluminium. Percikannya opsional |
 | **B** | B → serbuk; air → air sabun; T → kerak; T → nyala hijau | Serbuk + air; T → kristal; T → nyala hijau | B → serbuk; T → kerak; T → nyala hijau | Sama dengan versi teman, tetapi tanpa air |
-| **Li** | Baterai HP: S → menggembung; P → lembaran logam; air → desis; T → nyala merah tua | Baterai kancing: K → litium; P → litium mengilap | Baterai kancing: K → lembaran litium | **Baterai HP biasanya tidak berisi logam litium**, dan adegannya berbahaya. Nyala merah tua dari versi teman menjadi opsional |
+| **Li** | Baterai HP: S → menggembung; P → lembaran logam; air → desis; T → nyala merah tua | Baterai kancing: K → litium; P → litium mengilap | Baterai dari kamera sekali pakai: K → lembaran litium | **Baterai HP biasanya tidak berisi logam litium**, dan adegannya berbahaya. Nyala merah tua dari versi teman menjadi opsional |
 | **Be** | B → serbuk; T → lelehan; S → butiran + kerak kaca | B → serbuk; T → lelehan; air → pecahan | B → serbuk; T → lelehan; S → butiran | Memakai versi teman tanpa kerak kaca. Hasilnya lebih jelas dan bisa memakai aset yang sama dengan Si |
 | **He** | P → gas; T → tidak terbakar; gelembung sabun → melayang | K → gas; S → menyala | P → gas; S → menyala | Cara membukanya dari versi teman, dan nyalanya dari versi sebelumnya |
 | **Ne** | S → menyala; P → gas; S → cahaya merah jingga | K → lampu indikator; S → menyala | K → lampu indikator; S → menyala | Lampu yang menyala sudah menunjukkan neon, jadi tidak perlu dipecahkan |
 | **Ar** | S → bohlam menyala; P → gas; gelembung sabun → tenggelam | K → bohlam; K → gas; S → nyala ungu | K → bohlam; K → gas; S → nyala ungu | Bohlam yang menyala tetap jadi respons saat belum dibuka |
 | **N** | B → serbuk; T → gas pesing; T → gas tak berbau + uap; T → api padam | Pupuk + air; S → nitrogen + hidrogen | K → butiran; T → gas pesing; S → nitrogen + hidrogen | Gas pesing dari versi teman digabung dengan Baterai Setrum. Membakar gas pesing bisa jadi jalur lain |
 
-Langkah K untuk membuka lampu meja pada Ne dan Ar cukup dilakukan sekali. Jalur Li juga membutuhkannya.
+Langkah K untuk membuka kamera sekali pakai cukup dilakukan sekali. Jalur Li dan Ne sama-sama membutuhkannya.
 
-**Hampir semua gambar bisa mulai dibuat sebelum jalur final dipilih**, karena perbedaan jalurnya bisa memakai aset bersama. Pengecualiannya adalah **baterai**, yang bentuknya bergantung pada versi Li yang dipilih.
+**Hampir semua gambar bisa mulai dibuat sebelum jalur final dipilih**, karena perbedaan jalurnya bisa memakai aset bersama. Baterai untuk Li sudah diputuskan, yaitu baterai dari kamera sekali pakai.
 
 ---
 
@@ -295,8 +295,9 @@ Langkah K untuk membuka lampu meja pada Ne dan Ar cukup dilakukan sekali. Jalur 
 | Fragmen sabun | ~ bergeser | ~ bergeser | **Serbuk sabun** | ~ mengilap, lalu kembali | ~ zap |
 | Serbuk sabun | ~ bergeser | ~ ada garis | ~ berputar | **Kerak putih** | ~ butiran bergetar |
 | Kerak putih | ~ bergeser | ~ ada garis | ~ berputar | **Nyala hijau** | ~ zap |
-| Lampu meja | **Komponen lampu** | **Komponen lampu** | ~ ditolak | ~ kap menghitam | ~ bohlam menyala sebentar |
-| Baterai kancing | **Cangkang + lembaran litium** | **Cangkang + lembaran litium** | Fragmen | ~ bagian luar menghitam | ~ percikan kecil |
+| Kamera sekali pakai | **Rangka + lampu indikator + baterai** | **Rangka + lampu indikator + baterai** | ~ ditolak | ~ bagian luar menghitam | ~ lampu kilat menyala sebentar |
+| Rangka kamera | ~ berdenting | ~ pisau memantul | ~ ditolak | ~ memanas, lalu dingin | ~ zap |
+| Baterai kamera | **Cangkang + lembaran litium** | **Cangkang + lembaran litium** | Fragmen | ~ bagian luar menghitam | ~ percikan kecil |
 | Lampu indikator | ~ berdenting | ~ pisau memantul | Fragmen | ~ kaca memanas, lalu dingin | **Menyala jingga** |
 | Bohlam | **Kaca + dudukan dan filamen + gas bohlam** | **Kaca + dudukan dan filamen + gas bohlam** | Fragmen | ~ kaca memanas, lalu dingin | ~ menyala sebentar |
 | Gas bohlam | ~ menyebar sedikit | ~ terbelah, lalu menyatu | ~ tidak bisa masuk | ~ bergerak | **Nyala ungu** |
@@ -699,7 +700,7 @@ Panduan ini dibuat **AI lewat kode**. Isinya hanya bentuk geometri dan garis ban
 
 ### 8.5 Layer dan bentuk terbuka
 
-- **Bentuk utuh dan terbuka biasanya butuh gambar terpisah**, karena sisi dalamnya baru terlihat setelah dibuka. Contohnya pisang, telur, kotak korek, baterai kancing, dan kardus. Kaleng bisa disusun dari dua bagiannya.
+- **Bentuk utuh dan terbuka biasanya butuh gambar terpisah**, karena sisi dalamnya baru terlihat setelah dibuka. Contohnya pisang, telur, kotak korek, kamera, dan kardus. Kaleng bisa disusun dari dua bagiannya.
 - **Barang kaca** memakai urutan belakang → isi → depan.
 - **Gambar yang dibalik atau diputar**, seperti cangkang, putih telur, natrium, dan fragmen, dibuat tanpa arah cahaya yang jelas. Kalau tidak, highlight-nya bisa pindah ke sisi yang salah.
 - **Bagian yang tertutup** tetap digambar kalau bisa terlihat saat dianimasikan ([bagian 7.11](#711-animasi-dari-gambar-vektor)).
@@ -754,18 +755,18 @@ Sumber_Vektor/           file vektor asli kalau tidak disimpan di Figma, di luar
 
 ### 9.1 Gambar
 
-Totalnya **83 gambar dalam 22 file sumber**. Setiap nama di kolom Gambar menjadi satu PNG. Aset untuk jalur opsional belum dihitung.
+Totalnya **83 gambar dalam 23 file sumber**. Setiap nama di kolom Gambar menjadi satu PNG. Aset untuk jalur opsional belum dihitung.
 
 | Kelompok | File | Gambar |
 |---|---:|---:|
 | Package 1 | 3 | 11 |
 | Package 2 | 6 | 21 |
-| Package 3 | 4 | 14 |
+| Package 3 | 5 | 14 |
 | Hasil bersama | 2 | 13 |
 | Tools | 4 | 13 |
 | Meja dan kardus | 2 | 3 |
 | Efek | 1 | 8 |
-| **Total** | **22** | **83** |
+| **Total** | **23** | **83** |
 
 **Package 1 membutuhkan 48 gambar**, termasuk semua hasil bersama, alat, meja, kardus, dan efek. Setelah itu, Package 2 menambah 21 gambar dan Package 3 menambah 14 gambar.
 
@@ -782,7 +783,8 @@ Totalnya **83 gambar dalam 22 file sumber**. Setiap nama di kolom Gambar menjadi
 | 2 | `pasta_gigi` | F | `tube_isi`, `tube_kosong`, `tutup_tube`, `pasta` | 512, `pasta` 256 | 4 |
 | 2 | `kaleng` | Al | `kaleng_atas`, `kaleng_bawah`, `cat_atas`, `cat_bawah` | 512 | 4 |
 | 2 | `sabun` | B | `sabun_batang` | 256 | 1 |
-| 3 | `lampu` | Li, Ne, Ar | `rangka_lampu`, `kaca_bohlam`, `dudukan_filamen`, `lampu_indikator`, `baterai_kancing`, `cangkang_atas`, `cangkang_bawah`, `lembaran_litium` | `rangka_lampu` 512, sisanya 256 | 8 |
+| 3 | `kamera` | Li, Ne | `kamera_utuh`, `rangka_kamera`, `lampu_indikator`, `baterai_kamera`, `cangkang_baterai`, `lembaran_litium` | `kamera_utuh` dan `rangka_kamera` 512, sisanya 256 | 6 |
+| 3 | `bohlam` | Ar | `kaca_bohlam`, `dudukan_filamen` | 256 | 2 |
 | 3 | `balon` | He | `balon`, `tali_pemberat`, `karet_balon` | 512 | 3 |
 | 3 | `pupuk` | N | `karung_tertutup`, `karung_kosong` | 512 | 2 |
 | 3 | `zamrud` | Be | `batu_zamrud` | 256 | 1 |
@@ -804,7 +806,6 @@ Totalnya **83 gambar dalam 22 file sumber**. Setiap nama di kolom Gambar menjadi
 - **Digambar putih sampai abu-abu muda, lalu diwarnai lewat kode:** semua isi beker, `genangan`, `butiran`, semua fragmen, dan semua efek. `kerak` langsung digambar putih.
 - **Dipakai berulang:** `es` 3 kali, `batang_korek` 6 kali, `butiran` 5 kali, dan 3 gambar fragmen untuk 10 potongan. `cangkang`, `putih_telur`, dan `natrium_terpotong` dibalik untuk bagian satunya.
 - **Tidak perlu gambar baru:** telur matang, arang, bagian gosong, kaca cair, dan perubahan warna lainnya.
-- **Tunggu keputusan Li** sebelum menggambar `baterai_kancing`, `cangkang_atas`, `cangkang_bawah`, dan `lembaran_litium`.
 
 **Frame tambahan | Opsional**
 
@@ -873,7 +874,7 @@ Gambar, ikon, dan audio juga tidak boleh dibuat dengan AI. Gambar UI juga dibuat
 | Al | Disederhanakan | Kaleng memakai paduan aluminium, jadi fragmennya bukan Al murni. | [13] |
 | B | Disederhanakan | Boron bisa memberi nyala hijau, tetapi natrium bisa menutupinya dengan warna kuning. Tidak semua sabun cuci mengandung boron. | [14], [15] |
 | Be | Disederhanakan | Zamrud mengandung berilium, tetapi menyetrum zamrud leleh bukan cara produksi yang ditemukan. Di industri, berilium dibuat lewat senyawa lain, misalnya dengan elektrolisis BeCl₂. | [16], [17] |
-| Li | Sesuai | Baterai ion litium umumnya **tidak berisi logam litium**. Baterai kancing Li/MnO₂ memakai logam litium sebagai anode. | [18], [19] |
+| Li | Disederhanakan | Baterai ion litium umumnya **tidak berisi logam litium**. Baterai litium primer, misalnya Li/MnO₂, memakai logam litium sebagai anode. Kamera sekali pakai biasanya memakai baterai alkalin, jadi di game baterainya dianggap baterai litium. | [18], [19] |
 | He, Ar | Disederhanakan | Warna nyalanya terlihat pada gas bertekanan rendah dengan tegangan tinggi. Bohlam pijar biasa dapat berisi campuran Ar dan N₂. | [20], [21] |
 | Ne | Disederhanakan | Lampu indikator neon menyala jingga, tetapi perlu tegangan jauh lebih tinggi daripada baterai biasa. | [22] |
 | N | Disederhanakan | Urea yang dipanaskan menghasilkan amonia dan asam isosianat. Percikan listrik bisa memecah amonia menjadi N₂ dan H₂. Hasil lain dari pemanasan urea tidak ditampilkan. | [23], [24] |
@@ -888,7 +889,7 @@ Gambar, ikon, dan audio juga tidak boleh dibuat dengan AI. Gambar UI juga dibuat
 
 - F₂ dari pasta gigi yang dilelehkan, B dari sabun batang, dan Be dari zamrud leleh yang disetrum.
 - Silikon dari **kaca gelas biasa** yang dilelehkan dan disetrum.
-- Lampu meja yang berisi bohlam, lampu neon, dan baterai kancing sekaligus.
+- Kamera sekali pakai yang memakai baterai litium.
 
 Jalur **F, B, Be, dan Si** perlu dicek guru atau dosen kimia kalau game akan dipakai untuk belajar.
 
@@ -1006,7 +1007,7 @@ Perubahan data juga perlu diterapkan pada prefab dan `LogicTests.cs`.
 |---:|---|---|
 | 1 | Setuju dengan isi Package 2 dan 3? | Ya. Tiap package tetap berisi 6 unsur. |
 | 2 | Jalur mana yang dipakai untuk 10 unsur di bagian 4.4? | Pakai usulan gabungan. |
-| 3 | Pakai baterai apa untuk Li? | Baterai kancing. Putuskan sebelum gambar baterai dibuat. |
+| 3 | Pakai baterai apa untuk Li? | **Sudah diputuskan:** baterai dari kamera sekali pakai. |
 | 4 | Pakai aturan gabungan per jenis barang di bagian 3.2? | Ya. Strukturnya mengikuti aturan teman. |
 | 5 | Kartu Na muncul saat butiran keluar atau setelah dipotong? | Setelah dipotong, sesuai alur saat ini. |
 | 6 | Bagaimana cara membersihkan abu, fragmen, dan barang sisa? | Tambahkan satu tombol untuk menghapus abu dan fragmen yang tidak bisa dilanjutkan. Tanpa campuran, sisa barang tetap bisa menumpuk di meja. |

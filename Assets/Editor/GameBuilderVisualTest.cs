@@ -19,7 +19,8 @@ public static partial class GameBuilder
     const float MinSlot=1.4f;
 
     // Objek tambahan dari file Blender yang bukan bagian model.
-    static readonly string[] JunkParts={ "Toon_Lantai","Toon_Sun" };
+    // Blade_knife dan Handle_knife: draft pisau yang ikut ter-export di Pisau.fbx. Ukurannya 8x pisau asli.
+    static readonly string[] JunkParts={ "Toon_Lantai","Toon_Sun","Blade_knife","Handle_knife" };
 
     class Preview
     {
@@ -283,7 +284,7 @@ public static partial class GameBuilder
         var samples=new (string caption,Material material,bool cone)[]
         {
             ("Dasar",TestMaterial("tes_dasar",material => { }),false),
-            ("Bayangan 0\n_Shade",TestMaterial("tes_bayangan_0",material => material.SetFloat("_Shade",0f)),false),
+            ("Bayangan 0.38\n_Shade",TestMaterial("tes_bayangan_038",material => material.SetFloat("_Shade",.38f)),false),
             ("Bayangan 0.8\n_Shade",TestMaterial("tes_bayangan_08",material => material.SetFloat("_Shade",.8f)),false),
             ("Highlight 1\n_Highlight",TestMaterial("tes_highlight",material => material.SetFloat("_Highlight",1f)),false),
             ("Gosong\n_Char",TestMaterial("tes_gosong",material => Burn(material,1f,0f)),false),
@@ -353,7 +354,6 @@ public static partial class GameBuilder
         material.SetFloat("_SrcBlend",(float)BlendMode.SrcAlpha);
         material.SetFloat("_DstBlend",(float)BlendMode.OneMinusSrcAlpha);
         material.SetFloat("_ZWrite",0f);
-        material.SetFloat("_Shade",.2f);
         material.SetOverrideTag("RenderType","Transparent");
         material.renderQueue=(int)RenderQueue.Transparent;
         material.SetShaderPassEnabled("ShadowCaster",false);

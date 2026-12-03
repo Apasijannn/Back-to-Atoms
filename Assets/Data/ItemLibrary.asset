@@ -143,12 +143,12 @@ MonoBehaviour:
     prefab: {fileID: 7829020460780028093, guid: fd9eb447e35252c40a3fdde24f988e6b, type: 3}
   - id: nyala_hijau
     prefab: {fileID: 505417291595020386, guid: a98c413bc7259b94e8d2bad8ad0e978e, type: 3}
-  - id: lampu_meja
-    prefab: {fileID: 4036797844310304129, guid: 1bb450b0eb28726449c9b2d0d0ca7828, type: 3}
-  - id: rangka_lampu
-    prefab: {fileID: 3392672774276552386, guid: 1b8012a43d8369c4292cd1d4f00b2193, type: 3}
-  - id: baterai_kancing
-    prefab: {fileID: 1573602803826741148, guid: dbdb614f5d263d944aa6e2c7b5cf4a89, type: 3}
+  - id: kamera
+    prefab: {fileID: 6738270245023282869, guid: 38e59c70787a5d946b9e74cfc05451d3, type: 3}
+  - id: rangka_kamera
+    prefab: {fileID: 5853047582371724678, guid: ad393630834aa3b4088ea29386774bd9, type: 3}
+  - id: baterai_kamera
+    prefab: {fileID: 8988842545244116682, guid: 227a506943ad85442b8c4ed4a3974a27, type: 3}
   - id: cangkang_baterai
     prefab: {fileID: 6256736296742311677, guid: a72d4a6603cee1f43a7b7c0205aa2846, type: 3}
   - id: lembaran_litium

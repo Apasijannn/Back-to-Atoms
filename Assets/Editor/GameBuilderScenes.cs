@@ -53,8 +53,6 @@ public static partial class GameBuilder
         camera.backgroundColor=background;
         camera.transform.SetPositionAndRotation(new Vector3(0f,10f,-12.8f),Quaternion.Euler(38f,0f,0f));
         var data=camera.GetUniversalAdditionalCameraData();
-        // Post-processing tidak dipakai: profil bawaan proyek membuat warna kusam, dan WebGL jadi lebih ringan.
-        data.renderPostProcessing=false;
         data.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
 
         var light=new GameObject("Cahaya",typeof(Light)).GetComponent<Light>();
@@ -65,6 +63,14 @@ public static partial class GameBuilder
         light.shadowStrength=.45f;
         light.transform.rotation=Quaternion.Euler(52f,-28f,0f);
 
+        // Pengaturan toon diubah di Assets/Art/Shaders/ToonSettings.asset. Objek ini hanya memasangnya saat scene dibuka.
+        var look=new GameObject("Pengaturan toon").AddComponent<ToonLook>();
+        look.settings=ToonSettingsAsset();
+        look.settings.Apply();
+
+        // Post-processing (Assets/Art/PostProcess/Suasana.asset), berkas cahaya, dan debu.
+        Atmosphere(camera);
+
         var wood=Toon("meja_kayu","#E8DCC8");
         var edge=Toon("meja_tepi","#D6C3A3");
         var table=new GameObject("Meja");
@@ -73,7 +79,6 @@ public static partial class GameBuilder
         var mat=Toon("alas_potong",Hex("#CFE8DF"),true);
         mat.SetTexture("_BaseMap",LoadSprite("ui_grid") ? LoadSprite("ui_grid").texture : null);
         mat.SetTextureScale("_BaseMap",new Vector2(5.2f,4.8f));
-        mat.SetFloat("_Shade",.25f);
         Part(table,PrimitiveType.Cube,"Alas potong",new Vector3(0f,.012f,-.25f),Vector3.zero,new Vector3(10.4f,.025f,9.6f),mat);
         // Tempat alat dan blender diberi alas kecil supaya terlihat sebagai rak.
         var tray=Toon("alas_rak","#DCCDB3");
@@ -82,6 +87,27 @@ public static partial class GameBuilder
             Part(table,PrimitiveType.Cylinder,"Alas alat",new Vector3(6.7f,.006f,z),Vector3.zero,new Vector3(1.9f,.006f,1.9f),tray);
 
         return camera;
+    }
+
+    // Percobaan tampilan, hanya di scene MechanicTest: lampu putih dan kamera perspective dari atas.
+    // Kalau sudah cocok, nilainya bisa dipindah ke Environment supaya scene Gameplay ikut.
+    const float TestPitch=60f;     // sudut kamera dari bidang meja, 50 sampai 75
+    const float TestFov=35f;       // field of view vertikal
+    const float TestFrame=11f;     // tinggi area yang terlihat di tengah meja. Besar = kamera mundur
+
+    static void TestView(Camera camera)
+    {
+        camera.orthographic=false;
+        camera.fieldOfView=TestFov;
+        camera.nearClipPlane=.3f;
+        camera.farClipPlane=60f;
+        var rotation=Quaternion.Euler(TestPitch,0f,0f);
+        float distance=TestFrame*.5f/Mathf.Tan(TestFov*.5f*Mathf.Deg2Rad);
+        camera.transform.SetPositionAndRotation(-(rotation*Vector3.forward)*distance,rotation);
+
+        var light=GameObject.Find("Cahaya").GetComponent<Light>();
+        light.color=Color.white;
+        light.intensity=1f;
     }
 
     static Sfx Audio()
@@ -111,6 +137,7 @@ public static partial class GameBuilder
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var camera=Environment(Hex("#DDEBE6"));
+        if (sandbox) TestView(camera);
         Audio();
         var systems=new GameObject("Sistem");
         var effects=systems.AddComponent<Effects>();
@@ -401,7 +428,7 @@ public static partial class GameBuilder
         {
             ("pisang",new Vector3(.6f,0f,1.9f),20f),("segelas_es",new Vector3(5.5f,0f,2.3f),0f),("garam",new Vector3(1.3f,0f,-.7f),-15f),
             ("telur",new Vector3(4.7f,0f,-1.1f),0f),("zamrud",new Vector3(6.4f,0f,.1f),30f),("kaleng_soda",new Vector3(2.5f,0f,3f),10f),
-            ("korek",new Vector3(.5f,0f,-2.7f),-25f),("balon",new Vector3(6.6f,0f,3.6f),0f),("baterai_kancing",new Vector3(3.3f,0f,-2.6f),0f),
+            ("korek",new Vector3(.5f,0f,-2.7f),-25f),("balon",new Vector3(6.6f,0f,3.6f),0f),("kamera",new Vector3(3.3f,0f,-2.6f),0f),
         };
         foreach (var (id,position,turn) in spots)
         {

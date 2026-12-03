@@ -115,11 +115,11 @@ public static partial class Catalog
         Flame("nyala_hijau","Nyala hijau","#62E08A","B");
 
         // ---------- Package 3: Li, Ne, Ar, He, N, Be ----------
-        D("lampu_meja","Lampu meja",Kind.Komponen,Form.Solid,"#F3D58A").Big()
-            .On(Hand,Open("rangka_lampu","bohlam","lampu_indikator","baterai_kancing"))
-            .On(Knife,Open("rangka_lampu","bohlam","lampu_indikator","baterai_kancing")).On(Battery,R(Fx.Flash));
-        D("rangka_lampu","Rangka lampu",Kind.Logam,Form.Solid,"#F3D58A").Big();
-        D("baterai_kancing","Baterai kancing",Kind.Komponen,Form.Solid,"#C9D2D6")
+        D("kamera","Kamera sekali pakai",Kind.Komponen,Form.Solid,"#E9E4DA").Big()
+            .On(Hand,Open("rangka_kamera","lampu_indikator","baterai_kamera"))
+            .On(Knife,Open("rangka_kamera","lampu_indikator","baterai_kamera")).On(Battery,R(Fx.Flash));
+        D("rangka_kamera","Rangka kamera",Kind.Keras,Form.Solid,"#E9E4DA").Big();
+        D("baterai_kamera","Baterai kamera",Kind.Komponen,Form.Solid,"#C9D2D6")
             .On(Hand,Open("cangkang_baterai","lembaran_litium")).On(Knife,Open("cangkang_baterai","lembaran_litium")).On(Battery,R(Fx.Sparks));
         D("cangkang_baterai","Cangkang baterai",Kind.Logam,Form.Solid,"#AEB9BD");
         D("lembaran_litium","Lembaran litium",Kind.Logam,Form.Solid,"#D7DDE0").Element("Li");

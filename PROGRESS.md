@@ -22,8 +22,8 @@ Game sekarang memakai mekanik 3D dari scene MechanicTest sebagai gameplay utama,
 
 PROGRESS lama mencatat bahwa ilustrasi barang, ikon alat, dan latar menu dibuat dengan image generation. **Semua aset itu sudah dikeluarkan dari build** dan dipindah ke `Legacy/` (di luar `Assets`). Aset di build sekarang:
 
-- Model buatan tim dari `GAMEVIDIA/ASSETS`: pisang, pisau, blowtorch, gelas dan es, zamrud, korek api, pupuk, balon, kaca arloji (serbuk, bubur, lelehan), abu, lelehan, butiran, fragmen, blender, kardus.
-- Bentuk dasar Unity yang disusun lewat kode untuk barang yang belum punya model (telur, kaleng, pasta gigi, sabun, lampu meja, bohlam, baterai, dan lainnya).
+- Model buatan tim dari `GAMEVIDIA/ASSETS`: pisang, pisau, blowtorch, gelas dan es, zamrud, korek api, pupuk, balon, kaca arloji (serbuk, bubur, lelehan), abu, lelehan, butiran, fragmen, blender, kardus, garam, telur, kembang api, pasta gigi, kaleng, sabun, kamera sekali pakai, bohlam, Baterai Setrum.
+- Bentuk dasar Unity yang disusun lewat kode untuk barang yang belum punya model (potongan kaleng, kawat sisa, pasta kering, karet balon, kertas bungkus, dan lainnya).
 - Sprite UI (panel, lingkaran, ikon garis, logo atom) digambar lewat kode di `GameBuilderSprites.cs`. Ikon alat di toolbar dirender dari model 3D tim.
 - Efek suara dan musik dibuat lewat sintesis kode: `Tools/generate_audio.py` dan `Tools/generate_sfx.py`.
 - Font: LiberationSans SDF bawaan TextMeshPro.

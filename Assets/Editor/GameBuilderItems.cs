@@ -10,6 +10,7 @@ public static partial class GameBuilder
 {
     const string Dishes="Serbuk_Bubur_lelehan_kerak.fbx";
     const string Bits="abu_lelehan_butiran_fragmen.fbx";
+    const string CameraModel="camera.fbx";
 
     // Bentuk kaca arloji buatan tim untuk serbuk, bubur, dan lelehan.
     static readonly Dictionary<string,string> DishNode=new Dictionary<string,string>
@@ -106,41 +107,41 @@ public static partial class GameBuilder
             case "fragmen_sabun": return Fragments(def,root,"12",true);
 
             // ---------- Package 2 ----------
-            case "telur": return Egg(def,"#E9CDA6");
-            case "telur_matang": return Egg(def,"#E2C297");
-            case "telur_kupas": return Egg(def,"#FBF8F0");
-            case "telur_gosong": return Burnt(Egg(def,"#FBF8F0"));
-            case "putih_telur": return EggWhite(def);
-            case "putih_telur_gosong": return Burnt(EggWhite(def));
-            case "kuning_telur": return Simple(PrimitiveType.Sphere,"#F6C343",new Vector3(.42f,.34f,.42f),def.id);
-            case "cangkang": return Shell();
+            case "telur": return Fitted(TeamNode("egg.fbx","telur"),.8f);
+            case "telur_matang": return Fitted(TeamNode("egg.fbx","telur"),.8f);
+            case "telur_kupas": return Fitted(TeamNode("egg.fbx","kupas"),.78f);
+            case "telur_gosong": return Burnt(Fitted(TeamNode("egg.fbx","kupas"),.78f));
+            case "putih_telur": return EggWhite();
+            case "putih_telur_gosong": return Burnt(EggWhite());
+            case "kuning_telur": return Fitted(TeamNode("egg.fbx","yellow"),.42f);
+            case "cangkang": return Fitted(TeamNode("egg.fbx","shell"),.75f);
             case "korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong","Korek_Laci"),.95f);
             case "bungkus_korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong"),.9f);
             case "batang_korek": return Fitted(TeamNode("Korek.fbx","Korek_Laci"),.85f);
             case "kertas_gosok": return Laid(TeamNode("Korek.fbx","Korek_KertasGosok"),.75f);
             case "kertas_bungkus": return Wrapper();
-            case "kembang_api": return Sparkler(true);
-            case "kawat_sisa": return Sparkler(false);
-            case "pasta_gigi": return Tube(false);
-            case "tube_kosong": return Tube(true);
+            case "kembang_api": return Laid(TeamNode("kembang_api.fbx","kembang_api"),1.6f);
+            case "kawat_sisa": return Sparkler();
+            case "pasta_gigi": return Fitted(TeamNode("Toothpaste.fbx","PastaGigi_Tube","PastaGigi_Tutup"),1.25f);
+            case "tube_kosong": return Fitted(TeamNode("Toothpaste.fbx","PastaGigi_TubeKosong"),1.15f);
             case "pasta_kering": return Lumps("#E9EEF0");
-            case "kaleng_soda": return Can("#D9635B",1f);
-            case "kaleng_tanpa_cat": return Can("#C9D2D6",1f);
+            case "kaleng_soda": return Fitted(TeamNode("can.fbx","can"),1.1f);
+            case "kaleng_tanpa_cat": return PlainCan(Fitted(TeamNode("can.fbx","can"),1.1f));
             case "potongan_kaleng": return Can("#D9635B",.45f);
             case "potongan_tanpa_cat": return Can("#C9D2D6",.45f);
             case "sabun": return Soap();
 
             // ---------- Package 3 ----------
-            case "lampu_meja": return Lamp(true);
-            case "rangka_lampu": return Lamp(false);
-            case "bohlam": return Bulb(true,true);
-            case "kaca_bohlam": return Bulb(true,false);
-            case "filamen": return Bulb(false,true);
+            case "kamera": return Fitted(Electrodes(TeamNode(CameraModel,"Cangkang_depan","Cangkang_belakang","Kaca_indikator","Elektroda_1","Elektroda_2","Tabung_baterai","Tutup_plus")),1.3f);
+            case "rangka_kamera": return OpenCamera();
+            case "baterai_kamera": return Laid(TeamNode(CameraModel,"Tabung_baterai","Tutup_plus"),.75f);
+            case "cangkang_baterai": return Laid(TeamNode(CameraModel,"Tabung_baterai"),.72f);
+            case "lembaran_litium": return Laid(TeamNode(CameraModel,"Lembaran_litium"),.7f);
             case "lampu_indikator": return Indicator(false);
             case "indikator_menyala": return Indicator(true);
-            case "baterai_kancing": return Coin(true);
-            case "cangkang_baterai": return Coin(false);
-            case "lembaran_litium": return Shiny(Simple(PrimitiveType.Cube,"#D7DDE0",new Vector3(.62f,.035f,.46f),def.id),"#E3E8EB");
+            case "bohlam": return Fitted(TeamNode("bohlam.fbx","Kaca_bohlam","Dudukan_bohlam","Filamen"),.85f);
+            case "kaca_bohlam": return Fitted(TeamNode("bohlam.fbx","Kaca_bohlam"),.72f);
+            case "filamen": return Fitted(TeamNode("bohlam.fbx","Dudukan_bohlam","Filamen"),.5f);
             case "balon": return Fitted(TeamNode("balloon_toon.fbx","Balloon"),1.55f);
             case "karet_balon": return Deflated();
             case "pupuk": return Fitted(TeamNode("Pupuk.fbx","Pupuk"),1.6f);
@@ -173,7 +174,6 @@ public static partial class GameBuilder
     static GameObject Shiny(GameObject model,string color)
     {
         var material=Toon("logam_mengilap",color);
-        material.SetFloat("_Shade",.55f);
         material.SetFloat("_Highlight",.35f);
         Recolor(model,_ => material);
         return model;
@@ -360,72 +360,33 @@ public static partial class GameBuilder
         return model;
     }
 
+    // Bagian model tim yang belum punya material di Blender diberi material dari kode.
+    // Namanya diawali prefix, misalnya "Elektroda" untuk Elektroda_1 dan Elektroda_2.
+    static GameObject Unpainted(GameObject model,string prefix,Material material)
+    {
+        foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+            if (renderer.name.StartsWith(prefix)) renderer.sharedMaterials=Enumerable.Repeat(material,Mathf.Max(1,renderer.sharedMaterials.Length)).ToArray();
+        return model;
+    }
+
     // ---------- Package 1 ----------
     static GameObject SaltCube()
     {
+        // Model tim sudah diperkecil, jadi tulisan ditaruh di induk baru supaya ukurannya tidak ikut mengecil.
         var model=new GameObject("model");
-        var salt=Toon("garam_kubus","#FAFAF7");
-        salt.SetFloat("_Shade",.22f);
-        Part(model,PrimitiveType.Cube,"Kubus",new Vector3(0f,.36f,0f),Vector3.zero,Vector3.one*.72f,salt);
-        Label3D(model,"GARAM",new Vector3(0f,.725f,0f),new Vector3(90f,0f,0f),1.45f,Hex("#8FA9B3"));
-        Label3D(model,"NaCl",new Vector3(0f,.36f,-.365f),Vector3.zero,1.6f,Hex("#B4C7CE"));
+        Fitted(TeamNode("salt.fbx","salt"),.72f).transform.SetParent(model.transform,true);
+        var bounds=BoundsOf(model);
+        Label3D(model,"GARAM",new Vector3(0f,bounds.max.y+.005f,0f),new Vector3(90f,0f,0f),1.45f,Hex("#8FA9B3"));
         return model;
     }
 
     // ---------- Package 2 ----------
-    static GameObject Egg(ItemDef def,string color)
-    {
-        var model=new GameObject("model");
-        var material=Toon("telur_"+def.id,color);
-        Part(model,PrimitiveType.Sphere,"Badan",new Vector3(0f,.38f,0f),new Vector3(0f,0f,0f),new Vector3(.58f,.76f,.58f),material);
-        Part(model,PrimitiveType.Sphere,"Puncak",new Vector3(0f,.56f,0f),Vector3.zero,new Vector3(.46f,.44f,.46f),material);
-        return model;
-    }
-
-    static GameObject EggWhite(ItemDef def)
-    {
-        var model=new GameObject("model");
-        Part(model,PrimitiveType.Sphere,"Putih",new Vector3(0f,.12f,0f),Vector3.zero,new Vector3(.66f,.3f,.8f),Toon("putih_telur","#FBF8F0"));
-        Part(model,PrimitiveType.Sphere,"Cekungan",new Vector3(0f,.2f,0f),Vector3.zero,new Vector3(.3f,.16f,.34f),Toon("cekungan_telur","#EFE9DC"));
-        return model;
-    }
-
-    static GameObject Shell()
-    {
-        var model=new GameObject("model");
-        var material=Toon("cangkang","#EBD9BD");
-        Part(model,PrimitiveType.Sphere,"Pecahan 1",new Vector3(-.15f,.08f,0f),new Vector3(0f,20f,15f),new Vector3(.4f,.16f,.32f),material);
-        Part(model,PrimitiveType.Sphere,"Pecahan 2",new Vector3(.18f,.07f,.1f),new Vector3(0f,-35f,-10f),new Vector3(.34f,.14f,.28f),material);
-        Part(model,PrimitiveType.Sphere,"Pecahan 3",new Vector3(.05f,.06f,-.2f),new Vector3(0f,60f,8f),new Vector3(.26f,.12f,.22f),material);
-        return model;
-    }
-
     static GameObject Wrapper()
     {
         var model=TeamNode("Korek.fbx","Korek_Selongsong");
         var gosok=FindDeep(model.transform,"Korek_KertasGosok");
         if (gosok) Object.DestroyImmediate(gosok.gameObject);
         Fit(model,.85f);
-        return model;
-    }
-
-    static GameObject Sparkler(bool coated)
-    {
-        var model=new GameObject("model");
-        var wire=Toon("kawat","#5C6266");
-        Part(model,PrimitiveType.Cylinder,"Kawat",new Vector3(0f,.06f,0f),new Vector3(0f,0f,90f),new Vector3(.035f,.8f,.035f),wire);
-        if (coated) Part(model,PrimitiveType.Cylinder,"Lapisan",new Vector3(.22f,.06f,0f),new Vector3(0f,0f,90f),new Vector3(.09f,.52f,.09f),Toon("lapisan_kembang_api","#8F969B"));
-        return model;
-    }
-
-    static GameObject Tube(bool empty)
-    {
-        var model=new GameObject("model");
-        float flat=empty ? .35f : 1f;
-        Part(model,PrimitiveType.Capsule,"Badan",new Vector3(0f,.16f*flat,0f),new Vector3(0f,0f,90f),new Vector3(.32f*flat+.04f,.55f,.38f),Toon("tube_pasta","#F4FBFF"));
-        Part(model,PrimitiveType.Capsule,"Garis",new Vector3(.05f,.16f*flat+.002f,0f),new Vector3(0f,0f,90f),new Vector3(.33f*flat+.04f,.32f,.39f),Toon("tube_garis","#7FC8E8"));
-        Part(model,PrimitiveType.Cylinder,"Tutup",new Vector3(-.6f,.16f*flat,0f),new Vector3(0f,0f,90f),new Vector3(.16f,.08f,.16f),Toon("tutup_pasta","#FFFFFF"));
-        Part(model,PrimitiveType.Cube,"Ujung",new Vector3(.58f,.16f*flat,0f),Vector3.zero,new Vector3(.1f,.06f,.42f),Toon("tube_garis","#7FC8E8"));
         return model;
     }
 
@@ -439,6 +400,7 @@ public static partial class GameBuilder
         return model;
     }
 
+    // Potongan kaleng. Kaleng utuh memakai model tim.
     static GameObject Can(string color,float height)
     {
         var model=new GameObject("model");
@@ -447,99 +409,68 @@ public static partial class GameBuilder
         Part(model,PrimitiveType.Cylinder,"Badan",new Vector3(0f,h*.5f,0f),Vector3.zero,new Vector3(.62f,h*.5f,.62f),Toon("kaleng_"+color.Trim('#'),color));
         Part(model,PrimitiveType.Cylinder,"Tepi atas",new Vector3(0f,h,0f),Vector3.zero,new Vector3(.56f,.03f,.56f),metal);
         Part(model,PrimitiveType.Cylinder,"Tepi bawah",new Vector3(0f,.02f,0f),Vector3.zero,new Vector3(.56f,.02f,.56f),metal);
-        if (height>.9f)
-        {
-            Part(model,PrimitiveType.Cylinder,"Pita",new Vector3(0f,h*.55f,0f),Vector3.zero,new Vector3(.625f,.08f,.625f),Toon("kaleng_pita","#FFFFFF"));
-            Part(model,PrimitiveType.Cube,"Pembuka",new Vector3(.06f,h+.03f,0f),Vector3.zero,new Vector3(.16f,.02f,.1f),metal);
-        }
         return model;
     }
 
-    static GameObject Soap()
+    // Bagian kuning di potongan putih telur jadi cekungan, karena kuning telurnya keluar sebagai barang sendiri.
+    static GameObject EggWhite()
+    {
+        var model=Fitted(TeamNode("egg.fbx","putih"),.8f);
+        var hollow=Toon("cekungan_telur","#EFE9DC");
+        Recolor(model,material => material.name.Contains("yellow") ? hollow : material);
+        return model;
+    }
+
+    // Sisa kawat setelah kembang api terbakar. Model tim hanya punya kembang api utuh.
+    static GameObject Sparkler()
     {
         var model=new GameObject("model");
-        Part(model,PrimitiveType.Cube,"Sabun",new Vector3(0f,.2f,0f),Vector3.zero,new Vector3(.95f,.4f,.6f),Toon("sabun","#9ED9C3"));
-        Part(model,PrimitiveType.Capsule,"Sudut",new Vector3(0f,.2f,0f),new Vector3(0f,0f,90f),new Vector3(.4f,.52f,.6f),Toon("sabun","#9ED9C3"));
-        Label3D(model,"SABUN",new Vector3(0f,.405f,0f),new Vector3(90f,0f,0f),2.6f,Hex("#D9F2E8"));
+        Part(model,PrimitiveType.Cylinder,"Kawat",new Vector3(0f,.06f,0f),new Vector3(0f,0f,90f),new Vector3(.035f,.8f,.035f),Toon("kawat","#5C6266"));
+        return model;
+    }
+
+    // Tulisan SOAP belum punya material, dan modelnya diputar supaya tulisan terbaca dari kamera.
+    static GameObject Soap()
+    {
+        var model=Unpainted(TeamNode("soap.fbx","Cube.001","Text"),"Text",Toon("sabun_tulisan","#E8F7F1"));
+        model.transform.Rotate(0f,180f,0f,Space.World);
+        return Fitted(model,.95f);
+    }
+
+    // Kaleng yang catnya sudah terbakar: label diganti aluminium polos.
+    static GameObject PlainCan(GameObject model)
+    {
+        var plain=Toon("team_aluminum","#C9D2D6");
+        Recolor(model,material => material.name.Contains("printed") ? plain : material);
         return model;
     }
 
     // ---------- Package 3 ----------
-    static GameObject Lamp(bool full)
+    static GameObject Electrodes(GameObject model) => Unpainted(model,"Elektroda",Toon("elektroda_logam","#B9C0C4"));
+
+    // Rangka kamera yang sudah dibuka: cangkang belakang digeser supaya terlihat terpisah.
+    static GameObject OpenCamera()
     {
-        var model=new GameObject("model");
-        var body=Toon("lampu_badan","#F3D58A");
-        var dark=Toon("lampu_gelap","#5C6266");
-        Part(model,PrimitiveType.Cylinder,"Alas",new Vector3(0f,.06f,0f),Vector3.zero,new Vector3(.9f,.06f,.9f),body);
-        Part(model,PrimitiveType.Cylinder,"Tiang",new Vector3(-.1f,.62f,0f),new Vector3(0f,0f,-12f),new Vector3(.08f,.56f,.08f),dark);
-        Part(model,PrimitiveType.Cylinder,"Lengan",new Vector3(.18f,1.18f,0f),new Vector3(0f,0f,-70f),new Vector3(.07f,.32f,.07f),dark);
-        var shade=Part(model,PrimitiveType.Cylinder,"Kap",new Vector3(.48f,1.02f,0f),new Vector3(0f,0f,25f),new Vector3(.62f,.2f,.62f),body);
-        shade.GetComponent<MeshFilter>().sharedMesh=Cone();
-        if (!full) return model;
-        Part(model,PrimitiveType.Sphere,"Bohlam",new Vector3(.53f,.86f,0f),Vector3.zero,Vector3.one*.24f,Glass("bohlam_kaca",new Color(1f,.98f,.9f,.6f)));
-        Part(model,PrimitiveType.Capsule,"Lampu indikator",new Vector3(-.3f,.15f,-.3f),Vector3.zero,new Vector3(.09f,.07f,.09f),Toon("indikator","#F7C9A8"));
-        Part(model,PrimitiveType.Cylinder,"Baterai kancing",new Vector3(.25f,.14f,-.32f),new Vector3(0f,0f,0f),new Vector3(.2f,.02f,.2f),Toon("logam_kancing","#C9D2D6"));
-        return model;
+        var model=Fitted(TeamNode(CameraModel,"Cangkang_depan","Cangkang_belakang"),1.3f);
+        var front=FindDeep(model.transform,"Cangkang_depan");
+        var back=FindDeep(model.transform,"Cangkang_belakang");
+        var frontCenter=front.GetComponent<Renderer>().bounds.center;
+        var backCenter=back.GetComponent<Renderer>().bounds.center;
+        float side=Mathf.Sign(backCenter.z-frontCenter.z);
+        back.position+=new Vector3(0f,0f,side*.45f);
+        return Fitted(model,1.3f,true);
     }
 
-    static Mesh Cone()
-    {
-        const int sides=20;
-        var vertices=new List<Vector3>();
-        var triangles=new List<int>();
-        for (int i=0;i<=sides;i++)
-        {
-            float angle=i*Mathf.PI*2f/sides;
-            var direction=new Vector3(Mathf.Cos(angle),0f,Mathf.Sin(angle));
-            vertices.Add(direction*.5f+Vector3.down);
-            vertices.Add(direction*.18f+Vector3.up);
-        }
-        for (int i=0;i<sides;i++)
-        {
-            int a=i*2;
-            triangles.AddRange(new[] { a,a+1,a+2,a+1,a+3,a+2 });
-        }
-        var mesh=new Mesh { name="kerucut" };
-        mesh.SetVertices(vertices);
-        mesh.SetTriangles(triangles,0);
-        mesh.RecalculateNormals();
-        mesh.RecalculateBounds();
-        return SaveMesh(mesh,"kerucut");
-    }
-
-    static GameObject Bulb(bool glass,bool socket)
-    {
-        var model=new GameObject("model");
-        if (socket)
-        {
-            Part(model,PrimitiveType.Cylinder,"Dudukan",new Vector3(0f,.14f,0f),Vector3.zero,new Vector3(.24f,.14f,.24f),Toon("dudukan_bohlam","#B8A16A"));
-            Part(model,PrimitiveType.Cube,"Filamen",new Vector3(0f,.42f,0f),new Vector3(0f,0f,0f),new Vector3(.1f,.18f,.012f),Glowing("filamen",Hex("#FFB25C"),.4f));
-        }
-        if (glass) Part(model,PrimitiveType.Sphere,"Kaca",new Vector3(0f,socket ? .52f : .3f,0f),Vector3.zero,Vector3.one*.58f,Glass("bohlam_kaca",new Color(1f,.98f,.9f,.45f)));
-        return model;
-    }
-
+    // Dibaringkan supaya lampu kecil ini tetap kelihatan dari kamera atas.
     static GameObject Indicator(bool lit)
     {
-        var model=new GameObject("model");
-        Part(model,PrimitiveType.Cylinder,"Kaki",new Vector3(0f,.06f,0f),Vector3.zero,new Vector3(.32f,.06f,.32f),Toon("lampu_gelap","#5C6266"));
-        var glass=lit ? Glowing("indikator_menyala",Hex("#FF7A2E"),.55f) : Toon("indikator","#F7C9A8");
-        Part(model,PrimitiveType.Capsule,"Kaca",new Vector3(0f,.34f,0f),Vector3.zero,new Vector3(.26f,.22f,.26f),glass);
-        return model;
-    }
-
-    static GameObject Coin(bool whole)
-    {
-        var model=new GameObject("model");
-        var metal=Toon("logam_kancing","#C9D2D6");
-        if (whole)
+        var model=Laid(Electrodes(TeamNode(CameraModel,"Kaca_indikator","Elektroda_1","Elektroda_2")),.6f);
+        if (lit)
         {
-            Part(model,PrimitiveType.Cylinder,"Kancing",new Vector3(0f,.07f,0f),Vector3.zero,new Vector3(.72f,.07f,.72f),metal);
-            Label3D(model,"+",new Vector3(0f,.145f,0f),new Vector3(90f,0f,0f),5f,Hex("#8C979C"));
-            return model;
+            var glow=Glowing("indikator_menyala",Hex("#FF7A2E"),.55f);
+            foreach (var renderer in model.GetComponentsInChildren<MeshRenderer>(true))
+                if (renderer.name.StartsWith("Kaca")) renderer.sharedMaterial=glow;
         }
-        Part(model,PrimitiveType.Cylinder,"Atas",new Vector3(-.22f,.03f,0f),new Vector3(0f,0f,8f),new Vector3(.62f,.03f,.62f),metal);
-        Part(model,PrimitiveType.Cylinder,"Bawah",new Vector3(.25f,.03f,.1f),Vector3.zero,new Vector3(.66f,.03f,.66f),Toon("logam_kancing_gelap","#9AA6AB"));
         return model;
     }
 

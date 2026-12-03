@@ -201,11 +201,18 @@ public static partial class GameBuilder
         bounds=body.bounds;
         AddColliders(model);
 
+        // Pita melingkar di tengah badan, dibuat dari kotak tipis. Warnanya di setrum_pita.mat.
+        const float bandOut=.015f;
+        var bandMaterial=Toon("setrum_pita","#3A4146");
+        Part(root,PrimitiveType.Cube,"Pita",bounds.center,Vector3.zero,
+            new Vector3(bounds.size.x+bandOut*2f,bounds.size.y*.32f,bounds.size.z+bandOut*2f),bandMaterial);
+
         // Origin kutub ada di atasnya, jadi kabel berangkat dari situ.
         foreach (var (terminal,sign) in new[] { (plus,"+"),(minus,"−") })
             Label3D(root,sign,terminal.position+Vector3.up*.005f,new Vector3(90f,0f,0f),4f,Color.white);
-        var bodyColor=body.sharedMaterial.HasProperty("_BaseColor") ? body.sharedMaterial.GetColor("_BaseColor") : Color.gray;
-        Label3D(root,"9V",new Vector3(0f,bounds.center.y,bounds.min.z-.005f),Vector3.zero,3.2f,bodyColor.grayscale>.5f ? Ink : Color.white);
+        // Tulisan 9V ada di depan pita, warnanya kontras dengan pita.
+        var bandColor=bandMaterial.GetColor("_BaseColor");
+        Label3D(root,"9V",new Vector3(0f,bounds.center.y,bounds.min.z-bandOut-.005f),Vector3.zero,3.2f,bandColor.grayscale>.5f ? Ink : Color.white);
 
         var rig=root.AddComponent<BatteryRig>();
         rig.redTerminal=plus;

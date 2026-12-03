@@ -95,13 +95,13 @@ public static partial class Catalog
     {
         new[] { "pisang","segelas_es","garam" },
         new[] { "telur","korek","kembang_api","pasta_gigi","kaleng_soda","sabun" },
-        new[] { "lampu_meja","balon","pupuk","zamrud" },
+        new[] { "kamera","bohlam","balon","pupuk","zamrud" },
     };
 
     // Barang yang dikirim ulang kalau unsurnya tidak bisa didapat lagi (bagian 2.3).
     static readonly Dictionary<string,string> resend=new Dictionary<string,string>
     {
-        {"Li","baterai_kancing"},{"Ne","lampu_indikator"},{"Ar","bohlam"},
+        {"Li","baterai_kamera"},{"Ne","lampu_indikator"},{"Ar","bohlam"},
     };
 
     public static ItemDef Get(string id)

@@ -27,29 +27,77 @@ Supaya Scene view ikut memakai lampu itu, pastikan tombol **lampu** di toolbar S
 
 File FBX baru yang ditaruh di folder `Team` tetap muncul kalau scene dibuat ulang, dengan state otomatis per bagian.
 
-## 2. Arti pengaturan shader
+## 2. Pengaturan untuk semua barang: ToonSettings
+
+Klik file **`Assets/Art/Shaders/ToonSettings.asset`**, lalu geser nilainya di Inspector.
+Semua barang di semua scene langsung berubah, tanpa Play dan tanpa Build Game. Build Game tidak menimpa nilainya.
+
+| Pengaturan | Fungsi |
+|---|---|
+| Shade Color | Dikalikan dengan Warna bayangan di tiap material. Putih = netral (bawaan). Pakai untuk menggeser semua bayangan sekaligus, misalnya sedikit lebih gelap. |
+| Light Color | Seberapa kuat warna dan intensity lampu memengaruhi barang. 0 = diabaikan, 1 = penuh. |
+| Cast Shadow | Seberapa gelap bayangan yang jatuh ke benda lain. 1 = sama gelap dengan sisi paling gelap barang. Shadow Strength di lampu diabaikan. |
+| Band Dark | Batas antara tingkat gelap dan tengah. |
+| Band Light | Batas antara tingkat tengah dan terang. Makin kecil, makin luas bagian terang. |
+| Softness | Lebar pinggiran antar tingkat. Kecil = tegas, besar = halus. |
+| Middle | Seberapa terang tingkat tengah. 0 = hanya dua tingkat warna. |
+| Char Color, Char Spot Color | Warna arang dan bercak di arang pada bagian yang gosong. |
+| Ember Color | Warna bara merah oranye di belakang garis api, dan bintik bara di dalam arang. |
+| Ember Core Color | Warna garis api yang paling terang (kuning). |
+| Pattern Size | Ukuran bercak. Kecil = bercak besar, besar = bercak kecil dan rapat. |
+| Ember Width | Lebar pita bara di belakang garis api. |
+| Char Spots, Ember Spots | Banyaknya bercak di arang dan bintik bara. |
+
+Pola gosong dibuat shader dari noise, bukan dari gambar. Semua batasnya tajam (fungsi `Sharp` di `ItemToon.shader`), jadi gayanya sama dengan bagian toon lain.
+Untuk melihat hasilnya, lihat bola **Gosong** dan **Panas** di scene tes, atau bakar barang di Gameplay.
+
+Cara kerjanya: `ToonSettings` mengirim nilainya ke shader sebagai variabel global (`Shader.SetGlobalVector`).
+Di `ItemToon.shader`, variabel itu (`_ToonShadeColor`, `_ToonBands`, `_ToonLight`) sengaja ditaruh di luar `Properties` dan CBUFFER.
+Kalau ditaruh di dalam, tiap material menyimpan nilainya sendiri dan pengaturan global tidak berlaku.
+
+Bedanya dengan pengaturan di material (bagian 3): ToonSettings untuk suasana keseluruhan, material untuk hal yang beda per barang.
+Gelap dan warna bayangan sekarang diatur di **tiap material** lewat `Warna bayangan`, dan `Kekuatan bayangan` dibiarkan 0.
+Rumusnya: terang di bayangan = (1 − Kekuatan bayangan) × Warna bayangan (material) × Shade Color (ToonSettings).
+Dengan Kekuatan bayangan 0, sisi gelap barang dan bayangan yang jatuh ke barang itu sama gelapnya, karena dua-duanya hanya dari Warna bayangan.
+Ingat: shader menghitung dalam ruang warna linear, jadi warna di color picker terlihat lebih terang daripada efeknya. Nilai 0,66 bekerja seperti 0,40.
+
+### Suasana: post-processing, berkas cahaya, dan debu
+
+Tiap scene punya grup **Suasana** di Hierarchy. Isinya:
+
+| Objek | Diatur di | Keterangan |
+|---|---|---|
+| Post processing | `Assets/Art/PostProcess/Suasana.asset` | Bloom (pendar), Vignette (pinggir gelap), Color Adjustments (kontras, saturasi), Tonemapping None. Build Game tidak menimpa nilainya. |
+| Berkas cahaya | Material `Assets/Art/Materials/berkas_cahaya.mat` | Warna, Kekuatan, Kehalusan pinggir, Kilau. Geser objek **Berkas** untuk memindah ujung bawahnya. Arahnya selalu mengikuti lampu. |
+| Debu | Komponen Particle System di objek **Debu**, material `debu.mat` | Jumlah (Max Particles), ukuran, dan kecepatan. |
+
+Semua efek dipilih yang ringan untuk WebGL. Bloom memakai Downscale Quarter tanpa High Quality Filtering.
+Hindari Depth of Field, Motion Blur, Film Grain, dan SSAO karena berat di browser.
+Untuk scene yang tidak dibuat Build Game, pakai **Tools > Back to Atoms > Pasang suasana ke scene ini**.
+Untuk melihat barang dari kamera game di scene tes: pilih barangnya, lalu tekan **Ctrl+Alt+F**.
+
+## 3. Arti pengaturan shader
 
 | Pengaturan | Nama di kode | Fungsi |
 |---|---|---|
 | Warna | `_BaseColor` | Warna dasar. Nilai alpha dipakai di mode transparan. |
 | Texture | `_BaseMap` | Gambar, misalnya logo atau label. Dikalikan dengan Warna. |
-| Kekuatan bayangan | `_Shade` | Seberapa gelap sisi yang tidak kena lampu. 0 = rata tanpa bayangan, 1 = hitam. Bawaan 0,38. |
+| Kekuatan bayangan | `_Shade` | Penggelap tambahan untuk sisi yang tidak kena lampu dan bayangan dari barang lain. Bawaan 0, sehingga bayangan hanya dari Warna bayangan. 1 = hitam. |
+| Warna bayangan | `_ShadeColor` | Warna dan gelap bayangan barang ini. Bawaan `#A9A6D6` (biru keunguan). Makin gelap, makin gelap bayangannya. Putih = tanpa bayangan. |
 | Kegelapan sisi dalam | `_Inside` | Seberapa gelap bagian dalam benda terbuka (kardus, kap, kaleng terpotong). |
 | Highlight | `_Highlight` | Membuat barang lebih terang. Dipakai saat barang disorot kursor. |
-| Warna gosong | `_CharColor` | Warna bagian yang terbakar. |
-| Warna panas | `_HeatColor` | Warna bara di pinggir bagian yang terbakar. |
 | Gosong | `_Char` | 0 sampai 1. Seberapa kuat warna gosong. |
 | Panas | `_Heat` | 0 sampai 1. Seberapa terang bara. |
 | Titik api | `_BurnCenter` | Pusat bagian yang terbakar, dalam koordinat model (object space). |
 | Radius bakar | `_BurnRadius` | Seberapa luas bagian yang terbakar dari titik api. |
 | Warna nyala | `_GlowColor` | Warna cahaya dari dalam (gas yang disetrum, lampu indikator). |
 | Nyala | `_Glow` | 0 sampai 4. Kekuatan cahaya dari dalam. |
-| Source/Destination Blend, ZWrite | `_SrcBlend` `_DstBlend` `_ZWrite` | Mode permukaan. Lihat bagian 4. |
+| Source/Destination Blend, ZWrite | `_SrcBlend` `_DstBlend` `_ZWrite` | Mode permukaan. Lihat bagian 5. |
 | Sisi yang disembunyikan | `_Cull` | Off = dua sisi (bawaan). Back = hanya sisi luar, dipakai kaca. |
 
 Gosong, Panas, dan Nyala biasanya diatur kode saat game berjalan. Mengubahnya di material hanya untuk mencoba.
 
-## 3. Memasang dan mengubah material
+## 4. Memasang dan mengubah material
 
 Model di scene tes memakai **material yang sama dengan game**.
 
@@ -73,7 +121,7 @@ Model di scene tes memakai **material yang sama dengan game**.
 3. Atur warnanya, lalu drag ke model di scene untuk dicoba.
 4. Kalau sudah cocok, pakai menu **Simpan material scene ke FBX** seperti di atas.
 
-## 4. Material transparan (kaca, air)
+## 5. Material transparan (kaca, air)
 
 Atur di Inspector material:
 
@@ -88,39 +136,42 @@ Atur di Inspector material:
 
 Contohnya ada di material `tes_transparan`.
 
-## 5. Mengubah kode shader
+## 6. Mengubah kode shader
 
 Buka `ItemToon.shader` dengan VS Code. Setiap kali file disimpan, Unity mengompilasi ulang shader.
 
 ### Mengubah batas terang dan gelap
 
-Gaya toon berasal dari baris ini di fungsi `Frag`:
+Batas terang dan gelap sekarang diatur di **ToonSettings** (bagian 2), jadi tidak perlu mengubah kode. Di fungsi `Frag`, barisnya:
 
 ```hlsl
-half band = 0.5 * smoothstep(0.0, 0.04, facing) + 0.5 * smoothstep(0.62, 0.66, facing);
+half band = bands.w * smoothstep(bands.x, bands.x + bands.z, facing) +
+    (1.0 - bands.w) * smoothstep(bands.y, bands.y + bands.z, facing);
 ```
 
 - `facing` bernilai 1 di bagian yang menghadap lampu, 0 di pinggir, dan negatif di bagian belakang.
-- Ada dua batas: di `0.0` (gelap ke tengah) dan di `0.62` (tengah ke terang). Jadi ada tiga tingkat warna.
-- **Menggeser batas**: ubah `0.62, 0.66` menjadi misalnya `0.4, 0.44`, maka bagian terang jadi lebih luas.
-- **Pinggiran lebih halus**: perlebar jarak dua angka di `smoothstep`, misalnya `0.0, 0.2`.
-- **Hanya dua tingkat warna**: ganti seluruh baris menjadi `half band = smoothstep(0.0, 0.04, facing);`.
+- `bands.x` adalah Band Dark, `bands.y` Band Light, `bands.z` Softness, dan `bands.w` Middle.
+- Ada dua batas, jadi ada tiga tingkat warna. `smoothstep(a, b, facing)` berubah dari 0 ke 1 antara `a` dan `b`.
 
 ### Menambah pengaturan baru
 
-Contoh: menambah warna untuk bagian bayangan.
+Contoh yang sudah ada di shader: `_ShadeColor` (Warna bayangan). Untuk menambah pengaturan per material yang lain,
+misalnya warna pinggiran (rim):
 
 1. Di blok `Properties`, tambahkan:
    ```hlsl
-   _ShadeColor("Warna bayangan", Color) = (0.6,0.65,0.8,1)
+   _RimColor("Warna pinggiran", Color) = (0,0,0,1)
    ```
-2. Di dalam `CBUFFER_START(UnityPerMaterial)`, tambahkan `half4 _ShadeColor;`.
-   Semua pengaturan harus didaftarkan di sini, kalau tidak, SRP Batcher akan mati.
-3. Pakai di `Frag`. Misalnya, ganti baris `half3 color = base.rgb * shade;` menjadi:
+2. Di dalam `CBUFFER_START(UnityPerMaterial)`, tambahkan `half4 _RimColor;`.
+   Semua pengaturan per material harus didaftarkan di sini, kalau tidak, SRP Batcher akan mati.
+3. Pakai di `Frag`, setelah baris `half3 color = ...`. Misalnya:
    ```hlsl
-   half3 color = lerp(base.rgb * _ShadeColor.rgb, base.rgb, band * light.shadowAttenuation);
+   color += _RimColor.rgb * pow(1.0 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS))), 3.0);
    ```
 4. Simpan. Pengaturan baru muncul di Inspector semua material toon.
+
+Kalau pengaturannya untuk **semua barang sekaligus**, jangan taruh di `Properties` dan CBUFFER.
+Tambahkan variabelnya di bawah `_ToonLight`, lalu tambahkan field-nya di `Assets/Scripts/Game/ToonSettings.cs` dan kirim lewat `Shader.SetGlobalFloat` di fungsi `Apply`.
 
 ### Latihan: outline
 
@@ -135,10 +186,12 @@ Outline biasanya dibuat dengan pass tambahan yang menggambar model sedikit lebih
 
 Model dengan normal yang terpisah (sudut tajam) bisa membuat outline terputus. Ini wajar untuk latihan.
 
-## 6. Kalau ada masalah
+## 7. Kalau ada masalah
 
 | Gejala | Penyebab dan solusi |
 |---|---|
+| Bayangan satu barang terlalu terang atau gelap | Ubah Warna bayangan di material barang itu. |
+| Bayangan semua barang terlalu terang atau gelap | Atur Shade Color dan Cast Shadow di `ToonSettings.asset`, atau pilih banyak material sekaligus lalu ubah Warna bayangan. |
 | Barang berwarna pink | Shader gagal dikompilasi. Lihat Console (Window > General > Console) untuk baris yang salah. |
 | Perubahan material tidak muncul di game | Jalankan Build Game. Material yang di-drag ke scene perlu disimpan dulu lewat menu Simpan material. |
 | Model di scene tes tidak terkena lampu | Nyalakan tombol lampu di toolbar Scene view. |
