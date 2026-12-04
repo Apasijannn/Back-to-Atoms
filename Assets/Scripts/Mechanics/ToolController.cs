@@ -25,7 +25,7 @@ public class ToolController : MonoBehaviour
     public TMP_Text status;
     public RectTransform hoverLabel;
     public Transform itemsRoot;
-    [Tooltip("Tempat alat di sisi kanan meja.")]
+    [Tooltip("Tool position on the right side of the table.")]
     public Vector3 knifeSpot=new Vector3(6.7f,.1f,2.3f);
     public Vector3 torchSpot=new Vector3(6.6f,.5f,-.2f);
     public Vector3 batterySpot=new Vector3(6.7f,0f,-2.7f);
@@ -140,7 +140,7 @@ public class ToolController : MonoBehaviour
     {
         if (Blender)
         {
-            if (Blender.IsOn || !Blender.Contents.IsEmpty) ShowMessage("Keluarkan isi blender dulu");
+            if (Blender.IsOn || !Blender.Contents.IsEmpty) ShowMessage("Empty the Blender first");
             else StoreBlender();
             return;
         }
@@ -152,7 +152,7 @@ public class ToolController : MonoBehaviour
         if (Blender) return;
         Blender=Instantiate(blenderPrefab);
         Sfx.Play(Sfx.Kind.Whoosh,.6f);
-        ShowMessage("Seret barang ke blender, lalu tekan tombolnya");
+        ShowMessage("Drag an item into the Blender and press its button");
         RefreshButtons();
     }
 
@@ -241,7 +241,7 @@ public class ToolController : MonoBehaviour
     {
         if (part==BlenderMachine.Part.Button)
         {
-            if (Blender.Contents.IsEmpty && !Blender.IsOn) ShowMessage("Blender masih kosong");
+            if (Blender.Contents.IsEmpty && !Blender.IsOn) ShowMessage("The Blender is empty");
             Blender.Toggle();
             return true;
         }
@@ -260,7 +260,7 @@ public class ToolController : MonoBehaviour
         {
             blenderClickTime=-1f;
             if (contents.CanTakeOut) contents.TakeOut();
-            else if (contents.Progress>0f && contents.Progress<1f) ShowMessage("Nyalakan blender lagi sampai selesai");
+            else if (contents.Progress>0f && contents.Progress<1f) ShowMessage("Turn the Blender back on to finish");
             return true;
         }
         // Klik dua kali pada badan mengembalikan blender ke tombolnya.
@@ -270,7 +270,7 @@ public class ToolController : MonoBehaviour
         blenderClickPosition=position;
         if (!doubleClick || Blender.IsOn) return true;
         if (contents.IsEmpty) StoreBlender();
-        else ShowMessage("Keluarkan isi blender dulu");
+        else ShowMessage("Empty the Blender first");
         return true;
     }
 
@@ -492,7 +492,7 @@ public class ToolController : MonoBehaviour
     {
         if (!hoverLabel) return;
         var def=item && item.Item ? item.Item.Def : null;
-        string text=def!=null ? def.name : item ? "Kardus" : null;
+        string text=def!=null ? def.name : item ? "Box" : null;
         bool show=text!=null && !dragging && !torching;
         if (hoverLabel.gameObject.activeSelf!=show) hoverLabel.gameObject.SetActive(show);
         if (!show) return;
@@ -519,7 +519,7 @@ public class ToolController : MonoBehaviour
     IEnumerator MessageRoutine(string text)
     {
         status.text=text;
-        yield return new WaitForSeconds(text.StartsWith("Petunjuk") ? 5f : 2.4f);
+        yield return new WaitForSeconds(text.StartsWith("Hint:") ? 5f : 2.4f);
         message=null;
         UpdateStatus();
     }
@@ -529,10 +529,10 @@ public class ToolController : MonoBehaviour
         if (!status || message!=null) return;
         status.text=ActiveType switch
         {
-            ToolType.Knife => "Pisau — klik barang untuk memotong. Klik kanan untuk menaruh.",
-            ToolType.Torch => "Blowtorch — tahan klik pada barang untuk memanaskan.",
-            ToolType.Battery => "Baterai Setrum — klik barang untuk menempelkan capit.",
-            _ => "Tangan — klik untuk membuka, seret untuk memindahkan.",
+            ToolType.Knife => "Knife · Click an item to cut it. Right-click to put the tool down.",
+            ToolType.Torch => "Blowtorch · Click and hold an item to heat it.",
+            ToolType.Battery => "Battery · Click an item to attach the clips.",
+            _ => "Hand · Click to open an item or drag to move it.",
         };
     }
 }

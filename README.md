@@ -1,38 +1,45 @@
 # Back to Atoms
 
-Game cozy untuk Gamevidia Arkavidia 11.0: urai benda sehari-hari dengan Tangan, Pisau, Blowtorch, Blender, dan Baterai Setrum sampai menemukan 18 unsur dalam 3 kiriman. Aturan main dan isi kiriman ada di [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). Status terbaru ada di [PROGRESS.md](PROGRESS.md).
+A cozy game for Gamevidia Arkavidia 11.0. Take everyday objects apart with the hand, knife, blowtorch, blender, and battery to discover 18 elements across three shipments. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the rules and shipment contents, and [PROGRESS.md](PROGRESS.md) for the latest status.
 
-## Jalankan proyek
+## Run the project
 
-1. Pasang **Unity 6000.3.23f1** lewat Unity Hub, lalu buka folder ini.
-2. Jalankan **Tools → Back to Atoms → Build Game** untuk membuat prefab, sprite UI, dan scene. Perintah ini aman dijalankan ulang.
-3. Buka [`MainMenu.unity`](Assets/Scenes/MainMenu.unity), lalu tekan **Play**. Untuk langsung ke meja, buka [`Gameplay.unity`](Assets/Scenes/Gameplay.unity). Untuk meja uji, buka [`MechanicTest.unity`](Assets/Scenes/MechanicTest.unity) dan tekan F1/F2/F3.
+1. Install **Unity 6000.3.23f1** through Unity Hub, then open this folder.
+2. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity) and press **Play**. New players start with a banana demo in [Gameplay.unity](Assets/Scenes/Gameplay.unity) when they open Shipment 1. Carbon from the demo counts toward Shipment 1. The ice and salt then arrive on the same workbench.
+3. Choose **Settings → Replay tutorial** to start the demo again with your existing collection. To test individual mechanics, open [MechanicTest.unity](Assets/Scenes/MechanicTest.unity) and press F1, F2, or F3.
 
-## Ubah isi game
+Run **Tools → Back to Atoms → Build Game** after changing layout generators, models, or prefabs. This regenerates the scenes, UI sprites, and generated prefabs. Make layout changes in the generator code so they survive regeneration.
 
-| Kalau mau mengubah… | Buka file ini |
+See the [tutorial guide](../GAMEVIDIA/tutorial.md) in the workspace's GAMEVIDIA folder.
+
+## Change the game content
+
+| To change | Edit |
 | --- | --- |
-| Barang, resep, dan hasil tiap alat | [`CatalogItems.cs`](Assets/Scripts/Game/CatalogItems.cs) |
-| Aturan per jenis barang (makanan, keras, logam, dan lainnya) | [`Catalog.cs`](Assets/Scripts/Game/Catalog.cs), fungsi `Rule` |
-| Kartu unsur dan catatannya | [`Elements.cs`](Assets/Scripts/Game/Elements.cs) |
-| Model atau prefab barang | [`GameBuilderItems.cs`](Assets/Editor/GameBuilderItems.cs). Prefab final disimpan di `Assets/Prefabs/Final/` lalu dipasang di `Assets/Data/ItemLibrary.asset` |
-| Cara alat bekerja | [`Interactions.cs`](Assets/Scripts/Game/Interactions.cs) dan [`ToolController.cs`](Assets/Scripts/Mechanics/ToolController.cs) |
-| Layout UI dan scene | [`GameBuilderScenes.cs`](Assets/Editor/GameBuilderScenes.cs), lalu jalankan Build Game lagi |
-| Suara dan musik | [`Tools/generate_audio.py`](Tools/generate_audio.py) |
+| Items, recipes, and tool results | [CatalogItems.cs](Assets/Scripts/Game/CatalogItems.cs) |
+| Default rules for item types such as food, hard objects, and metal | The `Rule` method in [Catalog.cs](Assets/Scripts/Game/Catalog.cs) |
+| Element cards and their notes | [Elements.cs](Assets/Scripts/Game/Elements.cs) |
+| Item models or prefabs | [GameBuilderItems.cs](Assets/Editor/GameBuilderItems.cs). Save final prefabs in `Assets/Prefabs/Final/` and assign them in `Assets/Data/ItemLibrary.asset`. |
+| Tool behavior | [Interactions.cs](Assets/Scripts/Game/Interactions.cs) and [ToolController.cs](Assets/Scripts/Mechanics/ToolController.cs) |
+| Tutorial copy, order, and step requirements | [TutorialDirector.cs](Assets/Scripts/Game/TutorialDirector.cs). Edit [GameBuilderTutorial.cs](Assets/Editor/GameBuilderTutorial.cs) for the tutorial layout. |
+| UI and scene layout | [GameBuilderScenes.cs](Assets/Editor/GameBuilderScenes.cs). Run Build Game afterward. |
+| Sound and music | [generate_audio.py](Tools/generate_audio.py) and [generate_sfx.py](Tools/generate_sfx.py) |
 
-Setelah mengubah resep, jalankan tes supaya ketiga kiriman tetap bisa diselesaikan.
+After changing a recipe, run the tests to verify that all three shipments remain solvable.
 
-## Jalankan tes
+## Run tests
 
-**Window → General → Test Runner**:
+Open **Window → General → Test Runner**.
 
-- **EditMode** mengecek katalog: semua hasil resep ada, keenam unsur tiap kiriman bisa dicapai, dan semua barang punya prefab.
-- **PlayMode** menjalankan pemain otomatis yang menyelesaikan ketiga kiriman. Screenshot disimpan di `Logs/shots`.
+- **EditMode** verifies that every recipe output exists, all six elements in each shipment are reachable, and every item has a prefab.
+- **PlayMode** covers the menu, all three shipments, and the tutorial. `TutorialTests` covers first-time play, skipping, and replaying with Carbon already in the collection. Screenshots are saved in `Logs/shots`.
 
-## Build untuk itch.io
+## Build for itch.io
 
-**Tools → Back to Atoms → Build WebGL** atau **Build Windows**. Hasilnya ada di `../Builds/`. Untuk WebGL, upload isi folder `Builds/WebGL` sebagai zip ke itch.io dan centang "This file will be played in the browser".
+Choose **Tools → Back to Atoms → Build WebGL** or **Build Windows**. The output is in `../Builds/`. For WebGL, zip the contents of `Builds/WebGL`, upload the zip to itch.io, and select **This file will be played in the browser**.
 
-## Aturan aset
+## Asset rules
 
-Lomba melarang aset dari Generative AI. Aset lama yang dibuat dengan AI ada di `Legacy/`, di luar `Assets`, jadi tidak ikut ter-build. **Jangan pindahkan kembali ke `Assets`.**
+The competition prohibits generative AI assets. Earlier AI-generated assets are archived in `Legacy/`, outside Unity's `Assets` folder. Keep them there so Unity excludes them from builds.
+
+See [CREDITS.md](CREDITS.md) for asset and font sources.

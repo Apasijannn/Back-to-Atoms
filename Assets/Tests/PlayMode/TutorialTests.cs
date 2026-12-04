@@ -9,11 +9,12 @@ using UnityEngine.TestTools;
 
 namespace Urai.Tests
 {
-    // Menjalankan tutorial dari panel pengenalan, tur UI, sampai demo pisang, dengan aksi yang sama seperti pemain.
-    // Screenshot tiap langkah disimpan di Logs/shots.
+    // Exercises the intro, UI tour, and banana demo through the same actions available to players.
+    // Step screenshots are saved in Logs/shots.
     public class TutorialTests
     {
-        const string Scene="Assets/Scenes/Tutorial.unity";
+        const string Scene="Assets/Scenes/Gameplay.unity";
+        const string Menu="Assets/Scenes/MainMenu.unity";
 
         TutorialDirector director;
         GameSession session;
@@ -24,24 +25,67 @@ namespace Urai.Tests
         public IEnumerator TutorialRunsFromStartToFinish()
         {
             Progress.ResetAll();
+            Progress.WarningSeen=false;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Menu,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu=Object.FindFirstObjectByType<MainMenuController>();
+            Assert.IsTrue(menu.warning.gameObject.activeSelf);
+            Assert.AreEqual("Start Game",menu.playLabel.text);
+            menu.warningOk.onClick.Invoke();
+            menu.play.onClick.Invoke();
+            yield return PlayThrough(false);
+        }
+
+        [UnityTest,Timeout(400000)]
+        public IEnumerator SettingsReplaysTutorialWithCarbonAlreadyCollected()
+        {
+            Progress.ResetAll();
             Progress.WarningSeen=true;
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Scene,new LoadSceneParameters(LoadSceneMode.Single));
+            Progress.TutorialDone=true;
+            Progress.Add("C");
+            Progress.Add("H");
+            Progress.SetDone(1);
+            Progress.SelectedPackage=2;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Menu,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu=Object.FindFirstObjectByType<MainMenuController>();
+            Assert.AreEqual("Continue",menu.playLabel.text);
+            menu.settings.onClick.Invoke();
+            Assert.IsTrue(menu.settingsPanel.overlay.gameObject.activeSelf);
+            Assert.AreEqual("Replay tutorial",menu.settingsPanel.tutorial.GetComponentInChildren<TMPro.TMP_Text>().text);
+            menu.settingsPanel.tutorial.onClick.Invoke();
+            yield return PlayThrough(true);
+            Assert.IsTrue(Progress.Has("H"));
+            Assert.IsTrue(Progress.Done(1));
+            Progress.ResetAll();
+        }
+
+        IEnumerator PlayThrough(bool carbonAlreadyCollected)
+        {
+            yield return Wait(() => SceneManager.GetActiveScene().path==Scene && Object.FindFirstObjectByType<TutorialDirector>());
+            Assert.AreEqual(Scene,SceneManager.GetActiveScene().path);
             yield return new WaitForSeconds(.6f);
             director=Object.FindFirstObjectByType<TutorialDirector>();
             session=director.session;
             tools=director.tools;
             interactions=director.interactions;
+            Assert.AreEqual(0,session.Package);
+            Assert.IsFalse(Progress.ReplayTutorial);
+            Assert.AreEqual("Shipment 1",session.hud.title.text);
+            Assert.AreEqual("0/6 elements",session.hud.counter.text);
+            Assert.AreEqual("Banana",Catalog.Get("pisang").name);
+            Assert.AreEqual("Carbon",Elements.Get("C").name);
 
-            // 1. Panel pengenalan.
+            // 1. Introduction.
             for (int page=1;page<=3;page++)
             {
                 yield return Wait(() => director.Step>=page);
                 if (page==2)
                 {
-                    Assert.Less(director.introBody.maxVisibleCharacters,int.MaxValue,"Narasi harus mulai dengan efek ketik");
+                    Assert.Less(director.introBody.maxVisibleCharacters,int.MaxValue,"The narration should begin typing");
                     director.introNext.onClick.Invoke();
                     yield return null;
-                    Assert.AreEqual(page,director.Step,"Klik saat mengetik menampilkan kalimat penuh di halaman yang sama");
+                    Assert.AreEqual(page,director.Step,"A click during typing reveals the full line on the same page");
                     Assert.AreEqual(int.MaxValue,director.introBody.maxVisibleCharacters);
                 }
                 yield return new WaitForSeconds(.5f);
@@ -51,7 +95,7 @@ namespace Urai.Tests
                 director.introNext.onClick.Invoke();
             }
 
-            // 2. Tur UI: klik di mana saja untuk lanjut.
+            // 2. UI tour: click anywhere to continue.
             int tour=0;
             yield return Wait(() => director.Current==TutorialDirector.Phase.Tour);
             while (director.Current==TutorialDirector.Phase.Tour)
@@ -60,44 +104,45 @@ namespace Urai.Tests
                 if (director.Current!=TutorialDirector.Phase.Tour) break;
                 yield return new WaitForSeconds(.5f);
                 yield return Wait(() => director.spotlight.body.maxVisibleCharacters==int.MaxValue);
-                Debug.Log($"[tutorial] tur {tour+1}: {director.Heading} t={Time.realtimeSinceStartup:F1}");
+                Debug.Log($"[tutorial] tour {tour+1}: {director.Heading} t={Time.realtimeSinceStartup:F1}");
                 Shot($"b_tour_{++tour:00}");
                 int before=director.Step;
                 director.spotlight.OnPointerClick(null);
                 yield return Wait(() => director.Step>before || director.Current!=TutorialDirector.Phase.Tour);
             }
-            Assert.GreaterOrEqual(tour,12,"Tur UI harus menyorot semua elemen");
+            Assert.AreEqual(13,tour,"The UI tour should highlight all planned controls");
 
-            // 3. Demo pisang.
+            // 3. Banana demo.
             yield return Click("c_demo_00");
             yield return Wait(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Any(t => t.GetComponent<BoxOpener>()));
             var box=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).First(t => t.GetComponent<BoxOpener>());
+            CollectionAssert.AreEqual(new[] { "pisang" },box.GetComponent<Openable>().contents);
             yield return Wait(() => !box.Busy);
             yield return Snap("c_demo_01_box");
             box.UseHand();
 
-            yield return Wait(() => director.Heading=="Kupas pisang");
+            yield return Wait(() => director.Heading=="Peel the banana");
             yield return Snap("c_demo_02_peel");
             interactions.Hand(Find("pisang"),Vector3.zero);
 
-            yield return Wait(() => director.Heading=="Ambil Blowtorch");
+            yield return Wait(() => director.Heading=="Pick up the Blowtorch");
             yield return Snap("c_demo_03_torch_button");
             tools.ToggleTool(ToolType.Torch);
 
-            yield return Wait(() => director.Heading=="Bakar kulitnya");
+            yield return Wait(() => director.Heading=="Char the peel");
             yield return Snap("c_demo_04_burn");
             var peel=Find("kulit_pisang");
             for (int frame=0;frame<600 && peel && !interactions.Heat(peel,peel.Table.Bounds.center,1f/30f);frame++) yield return null;
 
-            yield return Wait(() => director.Heading=="Kembali ke Tangan");
+            yield return Wait(() => director.Heading=="Return to Hand");
             yield return Snap("c_demo_05_release");
             tools.ReleaseTool();
 
-            yield return Wait(() => director.Heading=="Panggil Blender");
+            yield return Wait(() => director.Heading=="Bring out the Blender");
             yield return Snap("c_demo_06_blender_button");
             tools.ToggleBlender();
 
-            yield return Wait(() => director.Heading=="Haluskan arangnya");
+            yield return Wait(() => director.Heading=="Grind the charcoal");
             yield return Snap("c_demo_07_blend");
             var contents=tools.Blender.Contents;
             var charcoal=Find("arang_kulit");
@@ -109,33 +154,73 @@ namespace Urai.Tests
             Vector2 to=camera.WorldToScreenPoint(tools.Blender.glass.GetComponent<Renderer>().bounds.center);
             Vector2 between=Vector2.Lerp(from,to,.5f);
             var mask=director.spotlight.mask;
-            Assert.IsFalse(mask.Raycast(from,null),"Arang bisa diambil lewat sorotannya");
-            Assert.IsFalse(mask.Raycast(to,null),$"Gelas blender punya sorotan sendiri pada {to} di viewport {camera.pixelRect}");
-            Assert.IsTrue(mask.Raycast(between,null),"Ruang di antara kedua sorotan tetap redup dan menahan klik baru");
+            Assert.IsFalse(mask.Raycast(from,null),"The charcoal can be picked up in its spotlight");
+            Assert.IsFalse(mask.Raycast(to,null),$"The blender jar has its own spotlight at {to} in viewport {camera.pixelRect}");
+            Assert.IsTrue(mask.Raycast(between,null),"The gap between both spotlights is dimmed and blocks new clicks");
             tools.HandlePointer(from,true,true,false,false);
             var initial=charcoal.transform.position;
             tools.HandlePointer(between,false,true,false,true);
-            Assert.AreNotEqual(initial,charcoal.transform.position,"Arang tetap mengikuti drag ketika pointer melewati area redup");
+            Assert.AreNotEqual(initial,charcoal.transform.position,"Charcoal continues following a drag across the dimmed area");
             tools.HandlePointer(to,false,true,false,false);
             tools.HandlePointer(to,false,false,true,false);
-            Assert.AreEqual(charcoal.Table,contents.Item,"Arang dapat dilepas ke blender dari sorotan terpisah");
+            Assert.AreEqual(charcoal.Table,contents.Item,"Charcoal can be dropped into the blender from its own spotlight");
             yield return Wait(() => contents.CanTakeOut);
             tools.Blender.Toggle();
 
-            yield return Wait(() => director.cards.Showing);
-            yield return Snap("c_demo_08_card");
-            director.cards.close.onClick.Invoke();
-
-            yield return Wait(() => director.Heading=="Karbon ditemukan!");
-            yield return Click("c_demo_09_found");
+            yield return Wait(() => director.cards.Showing || director.Finished);
+            if (carbonAlreadyCollected)
+            {
+                Assert.IsFalse(director.cards.Showing,"Carbon already in the collection should not open a new card");
+            }
+            else
+            {
+                Assert.IsTrue(director.cards.Showing);
+                yield return Snap("c_demo_08_card");
+                director.cards.close.onClick.Invoke();
+            }
 
             yield return Wait(() => director.Finished);
-            yield return new WaitForSeconds(1f);
-            yield return Wait(() => director.finishBody.maxVisibleCharacters==int.MaxValue);
-            Shot("d_finish");
-            Assert.IsTrue(director.finish.gameObject.activeSelf,"Panel tutorial selesai harus muncul");
+            Assert.IsFalse(director.spotlight.gameObject.activeSelf);
+            Assert.IsFalse(director.skip.gameObject.activeSelf);
+            Assert.IsFalse(tools.Locked);
+            Assert.IsFalse(session.tutorial);
             Assert.IsTrue(Progress.TutorialDone);
-            Assert.IsTrue(Progress.Has("C"),"Karbon dari demo masuk koleksi");
+            Assert.IsTrue(Progress.Has("C"),"Carbon from the demo enters the collection");
+            Assert.IsTrue(session.IsFound("C"),"Carbon from the demo counts toward the current Shipment 1");
+            Assert.AreEqual("1/6 elements",session.hud.counter.text);
+            Assert.AreEqual(Scene,SceneManager.GetActiveScene().path);
+
+            yield return Wait(() => Object.FindFirstObjectByType<BoxOpener>());
+            var remainder=Object.FindFirstObjectByType<BoxOpener>().GetComponent<TableItem>();
+            CollectionAssert.AreEqual(new[] { "segelas_es","garam" },remainder.GetComponent<Openable>().contents);
+            yield return Wait(() => !remainder.Busy);
+            remainder.UseHand();
+            yield return Wait(() => session.ItemsOnTable().Any(item => item.id=="garam"));
+            Assert.IsNotNull(Find("segelas_es"));
+            Assert.IsNotNull(Find("garam"));
+            Assert.IsTrue(session.ItemsOnTable().All(item => item.id!="pisang"));
+            Assert.IsFalse(director.spotlight.gameObject.activeSelf);
+            Shot("d_shipment_1_free_play");
+            if (!carbonAlreadyCollected) Progress.ResetAll();
+        }
+
+        [UnityTest]
+        public IEnumerator SkipStartsNormalDeliveryInSameScene()
+        {
+            Progress.ResetAll();
+            Progress.SelectedPackage=0;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Scene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return Wait(() => Object.FindFirstObjectByType<TutorialDirector>().Step>0);
+            var guide=Object.FindFirstObjectByType<TutorialDirector>();
+            guide.skip.onClick.Invoke();
+            yield return Wait(() => Object.FindFirstObjectByType<BoxOpener>());
+            var crate=Object.FindFirstObjectByType<BoxOpener>();
+            Assert.IsNotNull(crate);
+            CollectionAssert.AreEqual(Catalog.Packages[0],crate.GetComponent<Openable>().contents);
+            Assert.AreEqual(Scene,SceneManager.GetActiveScene().path);
+            Assert.IsFalse(guide.tools.Locked);
+            Assert.IsFalse(guide.intro.gameObject.activeSelf);
+            Assert.IsTrue(Progress.TutorialDone);
             Progress.ResetAll();
         }
 
@@ -161,7 +246,7 @@ namespace Urai.Tests
         Item Find(string id)
         {
             var item=session.ItemsOnTable().FirstOrDefault(i => i.id==id && i.transform.parent==interactions.itemsRoot);
-            Assert.IsNotNull(item,id+" tidak ada di meja");
+            Assert.IsNotNull(item,id+" is missing from the table");
             return item;
         }
 

@@ -25,7 +25,7 @@ public class Hud : MonoBehaviour
     public void Setup(GameSession owner,int package,List<string> targets)
     {
         session=owner;
-        title.text="Kiriman "+(package+1);
+        title.text="Shipment "+(package+1);
         for (int i=0;i<slots.Length;i++)
         {
             bool used=i<targets.Count;
@@ -35,7 +35,7 @@ public class Hud : MonoBehaviour
             slots[i].Set(info,false);
             bySymbol[info.symbol]=slots[i];
         }
-        counter.text=$"0/{targets.Count} unsur";
+        counter.text=$"0/{targets.Count} elements";
         collectionButton.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); collection.Open(); });
         pauseButton.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); pause.Open(session); });
         cleanButton.onClick.AddListener(session.Clean);
@@ -46,7 +46,7 @@ public class Hud : MonoBehaviour
     {
         if (!bySymbol.TryGetValue(symbol,out var slot)) return;
         foundCount++;
-        counter.text=$"{foundCount}/{bySymbol.Count} unsur";
+        counter.text=$"{foundCount}/{bySymbol.Count} elements";
         StartCoroutine(Fly(slot,world));
     }
 

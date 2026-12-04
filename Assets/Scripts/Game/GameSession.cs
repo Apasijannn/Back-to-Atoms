@@ -12,11 +12,10 @@ public class GameSession : MonoBehaviour
     public Hud hud;
     public CardPopup cards;
     public CompletePanel complete;
-    [Tooltip("Kosongkan untuk memakai package dari menu. Isi untuk scene tes.")]
+    [Tooltip("Leave empty to use the shipment selected in the menu. Set for test scenes.")]
     public bool sandbox;
-    [Tooltip("Mode tutorial: kardus, kirim ulang, dan panel selesai diatur oleh TutorialDirector.")]
+    [Tooltip("Force the tutorial when the preview scene opens directly.")]
     public bool tutorial;
-    public string[] tutorialTargets={ "C","H","O" };
 
     public int Package { get; private set; }
 
@@ -26,17 +25,22 @@ public class GameSession : MonoBehaviour
     Coroutine check;
     TableItem firstBox;
     bool completed;
+    bool bananaDelivered;
 
     void Start()
     {
         Package=tutorial ? 0 : Mathf.Clamp(Progress.SelectedPackage,0,Catalog.Packages.Length-1);
-        if (tutorial) targets.AddRange(tutorialTargets);
-        else foreach (var info in Elements.OfPackage(Package)) targets.Add(info.symbol);
+        foreach (var info in Elements.OfPackage(Package)) targets.Add(info.symbol);
+        var guide=GetComponent<TutorialDirector>();
+        tutorial=guide && !sandbox && Package==0 && (tutorial || Progress.ReplayTutorial || !Progress.TutorialDone);
+        if (tutorial) Progress.ReplayTutorial=false;
         Item.Announced+=OnAnnounced;
         Item.Removed+=OnRemoved;
         if (hud) hud.Setup(this,Package,targets);
+        if (guide) guide.enabled=tutorial;
         if (sandbox) SpawnSandbox();
-        else if (!tutorial) StartCoroutine(FirstDelivery());
+        else if (tutorial) guide.Begin();
+        else StartCoroutine(FirstDelivery(Catalog.Packages[Package]));
     }
 
     void OnDestroy()
@@ -48,11 +52,27 @@ public class GameSession : MonoBehaviour
     public bool IsFound(string symbol) => found.Contains(symbol);
 
     // ---------- Kardus ----------
-    IEnumerator FirstDelivery()
+    IEnumerator FirstDelivery(string[] contents)
     {
         yield return new WaitForSeconds(.35f);
-        firstBox=Deliver(Catalog.Packages[Package],new Vector3(0f,0f,.4f),1f,false);
-        tools.ShowMessage("Kiriman datang! Klik kardus untuk membukanya.");
+        firstBox=Deliver(contents,new Vector3(0f,0f,.4f),1f,false);
+        tools.ShowMessage("Shipment arrived! Click the box to open it.");
+    }
+
+    public TableItem DeliverTutorialBanana()
+    {
+        bananaDelivered=true;
+        firstBox=Deliver(new[] { "pisang" },new Vector3(1.4f,0f,.6f),1f,false);
+        return firstBox;
+    }
+
+    public void ContinueAfterTutorial()
+    {
+        tutorial=false;
+        Progress.TutorialDone=true;
+        var contents=Catalog.Packages[Package];
+        if (bananaDelivered) contents=System.Array.FindAll(contents,id => id!="pisang");
+        StartCoroutine(FirstDelivery(contents));
     }
 
     public TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen)
@@ -196,7 +216,7 @@ public class GameSession : MonoBehaviour
         if (send.Count==0) return;
         foreach (var id in send) pending.Add(id);
         var names=send.ConvertAll(id => Catalog.Get(id).name);
-        tools.ShowMessage("Kiriman ulang: "+string.Join(", ",names));
+        tools.ShowMessage("Replacement shipment: "+string.Join(", ",names));
         Deliver(send.ToArray(),new Vector3(-1.5f,0f,2.6f),.7f,true);
     }
 
@@ -204,9 +224,9 @@ public class GameSession : MonoBehaviour
     // Petunjuk hanya muncul saat diminta (DESIGN_SYSTEM 1: hint disembunyikan dulu).
     public string Hint()
     {
-        if (firstBox) return "Klik kardus untuk membukanya.";
+        if (firstBox) return "Click the box to open it.";
         var open=targets.FindAll(t => !found.Contains(t));
-        if (open.Count==0) return "Semua unsur di kiriman ini sudah ditemukan!";
+        if (open.Count==0) return "You've found every element in this shipment!";
         Item best=null;
         var bestTool=ToolType.Hand;
         int bestScore=0;
@@ -228,15 +248,15 @@ public class GameSession : MonoBehaviour
                 bestTool=tool;
             }
         }
-        if (!best) return pending.Count>0 ? "Tunggu kiriman ulang datang." : "Coba alat lain pada barang yang ada.";
+        if (!best) return pending.Count>0 ? "Wait for a replacement shipment." : "Try other tools on the items on the table.";
         string name=best.Def.name.ToLowerInvariant();
         return bestTool switch
         {
-            ToolType.Hand => $"Petunjuk: klik {name} dengan Tangan.",
-            ToolType.Knife => $"Petunjuk: potong {name} dengan Pisau.",
-            ToolType.Torch => $"Petunjuk: panaskan {name} dengan Blowtorch.",
-            ToolType.Blender => $"Petunjuk: masukkan {name} ke Blender.",
-            _ => $"Petunjuk: setrum {name} dengan Baterai Setrum.",
+            ToolType.Hand => $"Hint: Click the {name} with the Hand.",
+            ToolType.Knife => $"Hint: Use the Knife to cut the {name}.",
+            ToolType.Torch => $"Hint: Use the Blowtorch to heat the {name}.",
+            ToolType.Blender => $"Hint: Put the {name} in the Blender.",
+            _ => $"Hint: Use the Battery on the {name}.",
         };
     }
 
@@ -265,7 +285,7 @@ public class GameSession : MonoBehaviour
         }
         Cleaned?.Invoke();
         Sfx.Play(count>0 ? Sfx.Kind.Whoosh : Sfx.Kind.Soft);
-        tools.ShowMessage(count>0 ? $"{count} sisa dibersihkan" : "Tidak ada sisa yang perlu dibersihkan");
+        tools.ShowMessage(count>0 ? $"Items cleared: {count}" : "Nothing to clean up");
     }
 
     static IEnumerator Shrink(Item item)
@@ -286,7 +306,7 @@ public class GameSession : MonoBehaviour
             SpawnSandbox();
             return;
         }
-        SceneManager.LoadScene(index);
+        SceneManager.LoadScene(index==Progress.TutorialScene ? Progress.GameplayScene : index);
     }
 
     public void NextPackage()
@@ -297,7 +317,8 @@ public class GameSession : MonoBehaviour
             return;
         }
         Progress.SelectedPackage=Package+1;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        int index=SceneManager.GetActiveScene().buildIndex;
+        SceneManager.LoadScene(index==Progress.TutorialScene ? Progress.GameplayScene : index);
     }
 
     public void ToMenu() => SceneManager.LoadScene(0);
@@ -311,7 +332,7 @@ public class GameSession : MonoBehaviour
             {
                 Package=i;
                 SpawnSandbox();
-                tools.ShowMessage($"Isi kiriman {i+1} dimunculkan");
+                tools.ShowMessage($"Shipment {i+1} contents placed on the table");
             }
     }
 

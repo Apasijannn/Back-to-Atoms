@@ -15,20 +15,20 @@ public class BlenderMachine : MonoBehaviour
     public Transform button;
     public TMP_Text status;
 
-    [Header("Tutup")]
-    [Tooltip("Arah geser tutup, memakai arah lokal blender.")]
+    [Header("Lid")]
+    [Tooltip("Lid travel direction in the Blender's local space.")]
     public Vector3 lidDirection=Vector3.left;
-    [Tooltip("Jarak geser dibanding lebar tutup.")]
+    [Tooltip("Travel distance relative to lid width.")]
     [Range(.1f,1f)] public float lidOpenRatio=.5f;
     [Min(.05f)] public float lidTime=.25f;
 
-    [Header("Tombol")]
-    [Tooltip("Jarak dan arah tombol saat masuk ke badan, memakai arah lokal blender.")]
+    [Header("Button")]
+    [Tooltip("Button travel vector in the Blender's local space.")]
     public Vector3 pressOffset;
     [Min(.01f)] public float pressTime=.12f;
 
-    [Header("Mata pisau")]
-    [Tooltip("Kecepatan putar (derajat per detik).")]
+    [Header("Blade")]
+    [Tooltip("Rotation speed in degrees per second.")]
     public float spinSpeed=1080f;
     [Min(.05f)] public float spinUpTime=.4f;
 
@@ -164,7 +164,7 @@ public class BlenderMachine : MonoBehaviour
     void UpdateStatus()
     {
         if (!status) return;
-        status.text=IsOn ? "NYALA" : "MATI";
+        status.text=IsOn ? "ON" : "OFF";
         status.color=IsOn ? onColor : offColor;
     }
 }

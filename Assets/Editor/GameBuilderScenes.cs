@@ -192,7 +192,7 @@ public static partial class GameBuilder
         session.complete=complete;
         session.sandbox=sandbox;
         session.tutorial=tutorial;
-        if (tutorial) BuildTutorialUi(canvas,session,controller,hud,card,collection,camera,interactions);
+        if (!sandbox) BuildTutorialUi(canvas,session,controller,hud,card,collection,camera,interactions);
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),path);
     }
 
@@ -216,8 +216,8 @@ public static partial class GameBuilder
 
         // Kiri atas: kiriman dan unsur target.
         var info=Card(root,"Kiriman",new Vector2(0f,1f),new Vector2(32f,-28f),new Vector2(596f,176f),new Vector2(0f,1f));
-        hud.title=Text(info,"Judul",sandbox ? "Uji mekanik" : "Kiriman 1",40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(28f,-18f),new Vector2(360f,52f),new Vector2(0f,1f));
-        hud.counter=Text(info,"Jumlah","0/6 unsur",24f,Muted,TextAlignmentOptions.Right,FontStyles.Normal,new Vector2(1f,1f),new Vector2(-28f,-28f),new Vector2(200f,36f),new Vector2(1f,1f));
+        hud.title=Text(info,"Judul",sandbox ? "Mechanics test" : "Shipment 1",40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(28f,-18f),new Vector2(360f,52f),new Vector2(0f,1f));
+        hud.counter=Text(info,"Jumlah","0/6 elements",24f,Muted,TextAlignmentOptions.Right,FontStyles.Normal,new Vector2(1f,1f),new Vector2(-28f,-28f),new Vector2(200f,36f),new Vector2(1f,1f));
         var slots=new ElementTile[6];
         for (int i=0;i<6;i++) slots[i]=Tile(info,new Vector2(0f,1f),new Vector2(28f+i*92f,-82f),new Vector2(80f,80f),false,false,new Vector2(0f,1f));
         hud.slots=slots;
@@ -234,13 +234,13 @@ public static partial class GameBuilder
 
         // Bawah: toolbar alat.
         var bar=Card(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(840f,156f),new Vector2(.5f,0f));
-        controller.knifeButton=ToolSlot(bar,"Pisau","icon_knife","1",-330f);
-        controller.torchButton=ToolSlot(bar,"Blowtorch","icon_torch","2",-180f);
-        controller.blenderButton=ToolSlot(bar,"Blender","icon_blender","3",-30f);
-        controller.batteryButton=ToolSlot(bar,"Setrum","icon_battery","4",120f);
+        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-330f);
+        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-180f);
+        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",-30f);
+        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",120f);
         var divider=Rect(bar,"Garis",new Vector2(.5f,.5f),new Vector2(215f,0f),new Vector2(3f,96f),new Vector2(.5f,.5f));
         divider.gameObject.AddComponent<Image>().color=LineColor;
-        var clean=ToolSlot(bar,"Bersihkan","icon_clean","",315f);
+        var clean=ToolSlot(bar,"Bersihkan","Clear table","icon_clean","",315f);
         clean.ring.enabled=false;
         clean.dot.enabled=false;
         hud.cleanButton=clean.button;
@@ -258,13 +258,13 @@ public static partial class GameBuilder
         fit.padding=new RectOffset(18,18,6,6);
         fit.childControlWidth=fit.childControlHeight=true;
         label.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;
-        Text(label,"Teks","Pisang",22f,Color.white,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(220f,34f),new Vector2(.5f,.5f));
+        Text(label,"Teks","Banana",22f,Color.white,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(220f,34f),new Vector2(.5f,.5f));
         label.gameObject.SetActive(false);
         controller.hoverLabel=label;
         return hud;
     }
 
-    static ToolButton ToolSlot(RectTransform bar,string name,string icon,string key,float x)
+    static ToolButton ToolSlot(RectTransform bar,string name,string caption,string icon,string key,float x)
     {
         var slot=Rect(bar,name,new Vector2(.5f,.5f),new Vector2(x,10f),new Vector2(112f,112f),new Vector2(.5f,.5f));
         var back=slot.gameObject.AddComponent<Image>();
@@ -294,7 +294,7 @@ public static partial class GameBuilder
         dot.raycastTarget=false;
         dot.enabled=false;
         tool.dot=dot;
-        Text(slot,"Nama",name,19f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,0f),new Vector2(0f,-22f),new Vector2(150f,28f),new Vector2(.5f,.5f));
+        Text(slot,"Nama",caption,19f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,0f),new Vector2(0f,-22f),new Vector2(150f,28f),new Vector2(.5f,.5f));
         if (key.Length>0)
         {
             var badge=Rect(slot,"Tombol",new Vector2(0f,1f),new Vector2(10f,-10f),new Vector2(28f,28f),new Vector2(.5f,.5f));
@@ -324,17 +324,17 @@ public static partial class GameBuilder
         popup.symbolBack.sprite=CircleSprite;
         popup.symbol=Text(circle,"Simbol","C",112f,Color.white,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),new Vector2(0f,4f),new Vector2(200f,160f),new Vector2(.5f,.5f));
         popup.number=Text(header,"Nomor","6",34f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(26f,-18f),new Vector2(120f,46f),new Vector2(0f,1f));
-        popup.group=Text(header,"Golongan","NONLOGAM",18f,Ink,TextAlignmentOptions.Right,FontStyles.Bold,new Vector2(1f,1f),new Vector2(-26f,-26f),new Vector2(300f,30f),new Vector2(1f,1f));
+        popup.group=Text(header,"Golongan","NONMETAL",18f,Ink,TextAlignmentOptions.Right,FontStyles.Bold,new Vector2(1f,1f),new Vector2(-26f,-26f),new Vector2(300f,30f),new Vector2(1f,1f));
         var badge=Card(card,"Label baru",new Vector2(.5f,1f),new Vector2(0f,22f),new Vector2(250f,52f),new Vector2(.5f,.5f),Butter);
-        Text(badge,"Teks","UNSUR BARU!",24f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(240f,44f),new Vector2(.5f,.5f));
+        Text(badge,"Teks","NEW ELEMENT!",24f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(240f,44f),new Vector2(.5f,.5f));
         popup.badge=badge.GetComponentInChildren<TMP_Text>();
         popup.badge.transform.parent.SetAsLastSibling();
-        popup.elementName=Text(card,"Nama","Karbon",56f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-336f),new Vector2(480f,70f),new Vector2(.5f,1f));
-        Text(card,"Label ditemukan","DITEMUKAN DARI",17f,Muted,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-414f),new Vector2(480f,26f),new Vector2(.5f,1f));
+        popup.elementName=Text(card,"Nama","Carbon",56f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-336f),new Vector2(480f,70f),new Vector2(.5f,1f));
+        Text(card,"Label ditemukan","FOUND IN",17f,Muted,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-414f),new Vector2(480f,26f),new Vector2(.5f,1f));
         popup.found=Text(card,"Ditemukan","",25f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-442f),new Vector2(460f,70f),new Vector2(.5f,1f));
         var noteBox=Card(card,"Catatan",new Vector2(.5f,1f),new Vector2(0f,-522f),new Vector2(470f,74f),new Vector2(.5f,1f),Panel2,false);
         popup.note=Text(noteBox,"Teks","",19f,Muted,TextAlignmentOptions.Center,FontStyles.Italic,new Vector2(.5f,.5f),Vector2.zero,new Vector2(440f,66f),new Vector2(.5f,.5f));
-        var (button,label)=Button(card,"Tutup","Simpan ke koleksi",new Vector2(.5f,0f),new Vector2(0f,30f),new Vector2(330f,70f),true);
+        var (button,label)=Button(card,"Tutup","Save to collection",new Vector2(.5f,0f),new Vector2(0f,30f),new Vector2(330f,70f),true);
         popup.close=button;
         popup.buttonLabel=label;
         // Badge dipindah ke depan setelah semua isi kartu dibuat.
@@ -352,15 +352,15 @@ public static partial class GameBuilder
         var logo=Rect(card,"Logo",new Vector2(.5f,1f),new Vector2(0f,-28f),new Vector2(90f,90f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
         logo.sprite=LoadSprite("logo_atom");
         logo.color=Terra;
-        panel.title=Text(card,"Judul","Kiriman 1 selesai!",54f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-124f),new Vector2(740f,66f),new Vector2(.5f,1f));
-        panel.subtitle=Text(card,"Subjudul","Keenam unsur sudah ditemukan.",26f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-192f),new Vector2(740f,40f),new Vector2(.5f,1f));
+        panel.title=Text(card,"Judul","Shipment 1 complete!",54f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-124f),new Vector2(740f,66f),new Vector2(.5f,1f));
+        panel.subtitle=Text(card,"Subjudul","You found all six elements.",26f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-192f),new Vector2(740f,40f),new Vector2(.5f,1f));
         var tiles=new ElementTile[6];
         for (int i=0;i<6;i++) tiles[i]=Tile(card,new Vector2(.5f,1f),new Vector2((i-2.5f)*112f,-250f),new Vector2(96f,96f),false,false,new Vector2(.5f,1f));
         panel.tiles=tiles;
-        var (next,nextLabel)=Button(card,"Lanjut","Buka kiriman 2",new Vector2(.5f,0f),new Vector2(150f,40f),new Vector2(330f,72f),true);
+        var (next,nextLabel)=Button(card,"Lanjut","Open shipment 2",new Vector2(.5f,0f),new Vector2(150f,40f),new Vector2(330f,72f),true);
         panel.next=next;
         panel.nextLabel=nextLabel;
-        panel.stay=Button(card,"Tetap","Tetap di meja",new Vector2(.5f,0f),new Vector2(-200f,40f),new Vector2(250f,72f),false).Item1;
+        panel.stay=Button(card,"Tetap","Stay at the table",new Vector2(.5f,0f),new Vector2(-200f,40f),new Vector2(250f,72f),false).Item1;
         return panel;
     }
 
@@ -372,13 +372,13 @@ public static partial class GameBuilder
         panel.card=box;
         panel.cardPopup=card;
         panel.tools=controller;
-        Text(box,"Judul","Koleksi unsur",48f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(48f,-34f),new Vector2(600f,60f),new Vector2(0f,1f));
+        Text(box,"Judul","Element collection",48f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(48f,-34f),new Vector2(600f,60f),new Vector2(0f,1f));
         panel.counter=Text(box,"Jumlah","",24f,Muted,TextAlignmentOptions.Left,FontStyles.Normal,new Vector2(0f,1f),new Vector2(50f,-94f),new Vector2(600f,34f),new Vector2(0f,1f));
         panel.close=IconButton(box,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-28f,-28f),Panel2,Ink);
         var tiles=new List<ElementTile>();
         for (int row=0;row<3;row++)
         {
-            Text(box,"Baris "+(row+1),"Kiriman "+(row+1),22f,Muted,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(50f,-196f-row*168f),new Vector2(160f,30f),new Vector2(0f,.5f));
+            Text(box,"Baris "+(row+1),"Shipment "+(row+1),22f,Muted,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(50f,-196f-row*168f),new Vector2(160f,30f),new Vector2(0f,.5f));
             for (int i=0;i<6;i++)
                 tiles.Add(Tile(box,new Vector2(0f,1f),new Vector2(214f+i*144f,-146f-row*168f),new Vector2(128f,148f),true,true,new Vector2(0f,1f)));
         }
@@ -392,16 +392,16 @@ public static partial class GameBuilder
         var panel=overlay.gameObject.AddComponent<SettingsPanel>();
         panel.overlay=overlay;
         panel.card=card;
-        Text(card,"Judul","Pengaturan",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-36f),new Vector2(520f,60f),new Vector2(.5f,1f));
-        Text(card,"Label musik","Musik",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-140f),new Vector2(200f,40f),new Vector2(0f,.5f));
+        Text(card,"Judul","Settings",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-36f),new Vector2(520f,60f),new Vector2(.5f,1f));
+        Text(card,"Label musik","Music",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-140f),new Vector2(200f,40f),new Vector2(0f,.5f));
         panel.music=Slider(card,new Vector2(80f,-140f));
-        Text(card,"Label efek","Efek suara",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-220f),new Vector2(200f,40f),new Vector2(0f,.5f));
+        Text(card,"Label efek","Sound effects",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-220f),new Vector2(200f,40f),new Vector2(0f,.5f));
         panel.effects=Slider(card,new Vector2(80f,-220f));
-        var (reset,resetLabel)=Button(card,"Hapus progres","Hapus progres",new Vector2(.5f,1f),new Vector2(0f,-310f),new Vector2(300f,64f),false);
+        var (reset,resetLabel)=Button(card,"Hapus progres","Reset progress",new Vector2(.5f,1f),new Vector2(0f,-310f),new Vector2(300f,64f),false);
         panel.reset=reset;
         panel.resetLabel=resetLabel;
-        panel.tutorial=Button(card,"Ulangi tutorial","Ulangi tutorial",new Vector2(.5f,1f),new Vector2(0f,-390f),new Vector2(300f,64f),false).Item1;
-        panel.close=Button(card,"Selesai","Selesai",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(300f,72f),true).Item1;
+        panel.tutorial=Button(card,"Ulangi tutorial","Replay tutorial",new Vector2(.5f,1f),new Vector2(0f,-390f),new Vector2(300f,64f),false).Item1;
+        panel.close=Button(card,"Selesai","Done",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(300f,72f),true).Item1;
         return panel;
     }
 
@@ -413,11 +413,11 @@ public static partial class GameBuilder
         panel.card=card;
         panel.settingsPanel=settings;
         panel.tools=controller;
-        Text(card,"Judul","Jeda",52f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-40f),new Vector2(420f,64f),new Vector2(.5f,1f));
-        panel.resume=Button(card,"Lanjutkan","Lanjutkan",new Vector2(.5f,1f),new Vector2(0f,-150f),new Vector2(360f,72f),true).Item1;
-        panel.restart=Button(card,"Ulangi","Ulangi kiriman",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
-        panel.settings=Button(card,"Pengaturan","Pengaturan",new Vector2(.5f,1f),new Vector2(0f,-330f),new Vector2(360f,72f),false).Item1;
-        panel.menu=Button(card,"Menu","Ke menu utama",new Vector2(.5f,1f),new Vector2(0f,-420f),new Vector2(360f,72f),false).Item1;
+        Text(card,"Judul","Paused",52f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-40f),new Vector2(420f,64f),new Vector2(.5f,1f));
+        panel.resume=Button(card,"Lanjutkan","Continue",new Vector2(.5f,1f),new Vector2(0f,-150f),new Vector2(360f,72f),true).Item1;
+        panel.restart=Button(card,"Ulangi","Replay shipment",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
+        panel.settings=Button(card,"Pengaturan","Settings",new Vector2(.5f,1f),new Vector2(0f,-330f),new Vector2(360f,72f),false).Item1;
+        panel.menu=Button(card,"Menu","Main menu",new Vector2(.5f,1f),new Vector2(0f,-420f),new Vector2(360f,72f),false).Item1;
         return panel;
     }
 
@@ -437,7 +437,7 @@ public static partial class GameBuilder
         var (packages,packagesCard)=Overlay(canvas,"Pilih kiriman",new Vector2(1500f,760f));
         controller.packagesOverlay=packages;
         controller.packagesCard=packagesCard;
-        Text(packagesCard,"Judul","Pilih kiriman",50f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(56f,-36f),new Vector2(700f,62f),new Vector2(0f,1f));
+        Text(packagesCard,"Judul","Choose shipment",50f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(56f,-36f),new Vector2(700f,62f),new Vector2(0f,1f));
         controller.packagesClose=IconButton(packagesCard,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-28f,-28f),Panel2,Ink);
         var colors=new[] { Butter,Mint,Hex("#DCD3F2") };
         controller.packages=new MainMenuController.PackageCard[3];
@@ -449,13 +449,13 @@ public static partial class GameBuilder
             band.type=Image.Type.Sliced;
             band.color=colors[i];
             var entry=new MainMenuController.PackageCard();
-            entry.title=Text(band.rectTransform,"Judul","Kiriman "+(i+1),40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,.5f),new Vector2(26f,14f),new Vector2(380f,50f),new Vector2(0f,.5f));
+            entry.title=Text(band.rectTransform,"Judul","Shipment "+(i+1),40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,.5f),new Vector2(26f,14f),new Vector2(380f,50f),new Vector2(0f,.5f));
             entry.progress=Text(band.rectTransform,"Progres","",22f,Ink,TextAlignmentOptions.Left,FontStyles.Normal,new Vector2(0f,.5f),new Vector2(28f,-26f),new Vector2(380f,30f),new Vector2(0f,.5f));
             entry.items=Text(item,"Barang","",22f,Muted,TextAlignmentOptions.Center,FontStyles.Italic,new Vector2(.5f,1f),new Vector2(0f,-146f),new Vector2(390f,64f),new Vector2(.5f,1f));
             entry.tiles=new ElementTile[6];
             for (int k=0;k<6;k++)
                 entry.tiles[k]=Tile(item,new Vector2(.5f,1f),new Vector2((k%3-1)*112f,-230f-(k/3)*112f),new Vector2(96f,96f),false,false,new Vector2(.5f,1f));
-            entry.play=Button(item,"Main","Mainkan",new Vector2(.5f,0f),new Vector2(0f,28f),new Vector2(360f,72f),true).Item1;
+            entry.play=Button(item,"Main","Play",new Vector2(.5f,0f),new Vector2(0f,28f),new Vector2(360f,72f),true).Item1;
             controller.packages[i]=entry;
         }
 
@@ -471,9 +471,9 @@ public static partial class GameBuilder
         var icon=Rect(warningCard,"Ikon",new Vector2(.5f,1f),new Vector2(0f,-34f),new Vector2(84f,84f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
         icon.sprite=LoadSprite("logo_atom");
         icon.color=Terra;
-        Text(warningCard,"Judul","Sebelum mulai",44f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-128f),new Vector2(600f,56f),new Vector2(.5f,1f));
-        Text(warningCard,"Isi","Semua percobaan di game ini fiktif dan sudah disederhanakan.\nJangan meniru memotong, membakar, atau menyetrum benda di rumah.",25f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-196f),new Vector2(600f,120f),new Vector2(.5f,1f));
-        controller.warningOk=Button(warningCard,"Mengerti","Saya mengerti",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(320f,72f),true).Item1;
+        Text(warningCard,"Judul","Before you begin",44f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-128f),new Vector2(600f,56f),new Vector2(.5f,1f));
+        Text(warningCard,"Isi","The experiments in this game are fictional and simplified.\nDo not try cutting, burning, or applying electricity to objects at home.",25f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-196f),new Vector2(600f,120f),new Vector2(.5f,1f));
+        controller.warningOk=Button(warningCard,"Mengerti","I understand",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(320f,72f),true).Item1;
         warning.transform.SetAsLastSibling();
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),MenuScene);
     }

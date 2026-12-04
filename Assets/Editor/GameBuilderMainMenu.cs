@@ -196,9 +196,9 @@ public static partial class GameBuilder
         rule.raycastTarget=false;
         rule.rectTransform.localRotation=Quaternion.Euler(0f,0f,4f);
 
-        (Button,TMP_Text) Row(string label,int index,string icon=null)
+        (Button,TMP_Text) Row(string name,string label,int index,string icon=null)
         {
-            var row=Rect(panel,label,left,new Vector2(0f,-24f-index*63f),new Vector2(430f,62f),left);
+            var row=Rect(panel,name,left,new Vector2(0f,-24f-index*63f),new Vector2(430f,62f),left);
             var hit=row.gameObject.AddComponent<Image>();
             hit.color=Color.clear;
             var text=Label(row,"Teks",label,43f,index==0 ? MenuGold : MenuCream,new Vector2(55f,0f),new Vector2(380f,60f));
@@ -227,11 +227,11 @@ public static partial class GameBuilder
             return (button,text);
         }
 
-        (controller.play,controller.playLabel)=Row("Mulai main",0);
-        (controller.choose,_)=Row("Pilih kiriman",1,"icon_menu");
-        (controller.collection,_)=Row("Koleksi",2,"icon_collection");
-        (controller.settings,_)=Row("Pengaturan",3,"icon_settings");
-        (controller.quit,_)=Row("Keluar",4,"icon_close");
+        (controller.play,controller.playLabel)=Row("Mulai main","Start Game",0);
+        (controller.choose,_)=Row("Pilih kiriman","Choose shipment",1,"icon_menu");
+        (controller.collection,_)=Row("Koleksi","Collection",2,"icon_collection");
+        (controller.settings,_)=Row("Pengaturan","Settings",3,"icon_settings");
+        (controller.quit,_)=Row("Keluar","Quit",4,"icon_close");
         canvas.GetComponent<CanvasScaler>().screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
     }
 }

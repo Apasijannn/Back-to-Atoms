@@ -39,7 +39,7 @@ public class CollectionPanel : MonoBehaviour
             if (found) count++;
             tiles[i].Set(info,found,false);
         }
-        counter.text=$"{count} dari {Elements.All.Length} unsur ditemukan";
+        counter.text=$"{count} of {Elements.All.Length} elements found";
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
         if (tools) tools.Locked=true;

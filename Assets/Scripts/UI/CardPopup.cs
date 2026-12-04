@@ -66,9 +66,9 @@ public class CardPopup : MonoBehaviour
         group.text=info.group.ToUpperInvariant();
         group.color=UiKit.InkOn(light);
         found.text=info.found;
-        note.text="Catatan: "+info.note;
+        note.text="Note: "+info.note;
         badge.gameObject.SetActive(isNew);
-        buttonLabel.text=isNew && queue.Count>0 ? "Kartu berikutnya" : isNew ? "Simpan ke koleksi" : "Tutup";
+        buttonLabel.text=isNew && queue.Count>0 ? "Next card" : isNew ? "Save to collection" : "Close";
         if (isNew) Sfx.Play(Sfx.Kind.Discover);
         StopAllCoroutines();
         StartCoroutine(UiKit.Fade(overlay,1f,.18f));

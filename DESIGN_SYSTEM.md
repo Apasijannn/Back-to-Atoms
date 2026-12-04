@@ -1,12 +1,13 @@
-n# Design System: Back to Atoms
+# Design System: Back to Atoms
 
-Acuan tim untuk aturan main, isi package, tools, dan teknik. Daftar model Blender ada di [Daftar_Aset_Blender.xlsx](Daftar_Aset_Blender.xlsx). Judul yang tampil di game saat ini masih "Urai".
+Acuan gameplay **Back to Atoms** versi 3D. UI pemain memakai istilah **Kiriman**. Kode memakai `Package` sebagai nama internal. Daftar model tim ada di [Daftar_Aset_Blender.xlsx](Daftar_Aset_Blender.xlsx), dan catatan verifikasi ada di [PROGRESS.md](PROGRESS.md).
 
 **Arti status**
 
 | Status | Arti |
 |---|---|
 | **Fix** | Sudah diputuskan. |
+| **Dipakai** | Sudah aktif di implementasi 3D. |
 | **Usulan** | Belum diputuskan. |
 | **Opsional** | Dikerjakan kalau masih ada waktu. |
 
@@ -56,8 +57,8 @@ Package hanya diberi nomor, tanpa nama tema. Setiap barang datang satu buah.
 | Package | Barang yang datang | Unsur | Status |
 |---|---|---|---|
 | **Package 1** | Pisang, segelas es batu, garam kubus | C, H, O, Si, Na, Cl | Fix |
-| **Package 2** | Telur, korek api kayu, kembang api kawat, pasta gigi, kaleng soda, sabun cuci | S, P, Mg, F, Al, B | Usulan |
-| **Package 3** | Kamera sekali pakai, bohlam, balon, pupuk, batu zamrud | Li, Ne, Ar, He, N, Be | Usulan |
+| **Package 2** | Telur, korek api kayu, kembang api kawat, pasta gigi, kaleng soda, sabun cuci | S, P, Mg, F, Al, B | Dipakai |
+| **Package 3** | Kamera sekali pakai, bohlam, balon, pupuk, batu zamrud | Li, Ne, Ar, He, N, Be | Dipakai |
 
 Jumlah package sudah diputuskan, yaitu **tiga dengan 6 unsur di tiap package**. Al dan B masuk ke Package 2, sedangkan Be digabung dengan isi Package 4 sebelumnya menjadi Package 3.
 
@@ -77,7 +78,9 @@ Segelas air tidak datang terpisah, karena berasal dari es batu yang mencair. Boh
 2. Barang keluar ke tempat kosong di meja.
 3. Setiap unsur baru menampilkan kartu.
 4. Setelah keenam unsur ditemukan, tombol untuk lanjut muncul. Pemain tidak dipindahkan otomatis.
-5. Package lama bisa dimainkan lagi.
+5. Kiriman lama bisa dimainkan lagi.
+
+**Pemain baru di Kiriman 1:** pengenalan dan tur UI diikuti kardus berisi pisang. Karbon dari demo mengisi HUD **1/6 unsur**. Sesudah kartu Karbon ditutup, segelas es batu dan garam tiba di meja yang sama. Jika Karbon sudah ada di koleksi saat panduan diulang, sesi tetap menghitungnya dan bisa langsung lanjut setelah hasil keluar. Petunjuk selanjutnya tersedia lewat tombol **?** atas permintaan pemain. [Panduan tutorial](../GAMEVIDIA/tutorial.md)
 
 Semua unsur masuk ke **satu koleksi**. Unsur yang sudah pernah ditemukan hanya menampilkan kilau kecil, tanpa kartu. Contohnya, hidrogen yang muncul lagi di jalur N.
 
@@ -106,7 +109,7 @@ Kalau unsur yang belum ditemukan tidak bisa didapat lagi, barangnya otomatis dik
 
 Arti simbol: **→** berubah menjadi barang lain, **~** hanya respons visual.
 
-### 3.2 Aturan per jenis barang | Usulan gabungan
+### 3.2 Aturan per jenis barang
 
 | Jenis | Tangan (klik) | Pisau | Blender | Blowtorch | Baterai Setrum |
 |---|---|---|---|---|---|
@@ -128,7 +131,7 @@ Arti simbol: **→** berubah menjadi barang lain, **~** hanya respons visual.
 
 #### Bedanya dengan aturan teman
 
-Tabel teman **sama dengan aturan di kode saat ini**, yaitu [trash_rules.json](Assets/Data/trash_rules.json). Isinya 18 aturan alat dan 1 aturan campuran.
+Tabel ini mencatat perbandingan dengan prototipe. Kolom **Usulan gabungan** menjadi dasar fallback jenis barang di `Catalog.Rule`.
 
 | Bagian | Aturan teman | Versi sebelumnya di dokumen | Usulan gabungan |
 |---|---|---|---|
@@ -190,7 +193,7 @@ Dengan aturan ini, **semua 18 unsur tetap bisa didapat**. Reaksi berikut dihapus
 
 - **Gas klorin keluar saat garam leleh disetrum, bukan saat garam baru meleleh.** Melelehkan garam saja tidak memisahkan Na dan Cl.
 - Kartu Cl muncul lebih dulu, lalu kartu Na muncul setelah butirannya dipotong. Kalau ingin keduanya muncul bersamaan, pindahkan pemicu Na ke butiran natrium.
-- Garam berbentuk **kubus padat bertulisan GARAM**. Saat dibakar, kubusnya mengecil dan lelehannya muncul langsung di meja.
+- Garam berbentuk **kubus padat bertulisan SALT**. Saat dibakar, kubusnya mengecil dan lelehannya muncul langsung di meja.
 - H muncul di capit hitam (−) dan O di capit merah (+). Airnya memakai air biasa. Kebutuhan elektrolit tidak ditampilkan.
 - Gelembung dari kaca cair adalah oksigen. Kalau O belum ditemukan, kartu O juga muncul.
 
@@ -200,16 +203,16 @@ Dengan aturan ini, **semua 18 unsur tetap bisa didapat**. Reaksi berikut dihapus
 |---|---|---|---|
 | **S** | Fix | Telur + Blowtorch → telur matang. Telur matang + Klik → telur kupas + cangkang. Telur kupas + Pisau → putih telur + kuning telur. Putih telur + Blowtorch → putih telur gosong + gas bau telur | Gas keluar |
 | **P** | Fix | Kotak korek + Klik → bungkus + batang korek. Bungkus + Pisau → kertas gosok + kertas bungkus. Kertas gosok + Blender → serbuk merah | Serbuk merah keluar dari blender |
-| **Mg** | Usulan | Kembang api + Blowtorch → percikan putih + kawat sisa | Percikan putih muncul |
-| **F** | Usulan | Pasta gigi + Klik → pasta + tube kosong. Pasta + Blowtorch → pasta kering. Pasta kering + Blowtorch → pasta leleh. Pasta leleh + Baterai Setrum → gas kuning pucat | Gas keluar |
-| **Al** | Usulan | Kaleng soda + Pisau → dua potongan kaleng. Potongan + Blowtorch → catnya hilang. Potongan tanpa cat + Blender → fragmen aluminium | Fragmen aluminium keluar dari blender |
-| **B** | Usulan | Sabun cuci + Blender → serbuk sabun. Serbuk sabun + Blowtorch → kerak putih. Kerak putih + Blowtorch → nyala hijau | Nyala hijau muncul |
+| **Mg** | Dipakai | Kembang api + Blowtorch → percikan putih + kawat sisa | Percikan putih muncul |
+| **F** | Dipakai | Pasta gigi + Klik → pasta + tube kosong. Pasta + Blowtorch → pasta kering. Pasta kering + Blowtorch → pasta leleh. Pasta leleh + Baterai Setrum → gas kuning pucat | Gas keluar |
+| **Al** | Dipakai | Kaleng soda + Pisau → dua potongan kaleng. Potongan + Blowtorch → catnya hilang. Potongan tanpa cat + Blender → fragmen aluminium | Fragmen aluminium keluar dari blender |
+| **B** | Dipakai | Sabun cuci + Blender → serbuk sabun. Serbuk sabun + Blowtorch → kerak putih. Kerak putih + Blowtorch → nyala hijau | Nyala hijau muncul |
 
 - Gas bau telur adalah hidrogen sulfida (H₂S), tetapi tetap memunculkan kartu S.
 - **Opsional:** jalur telur mentah (telur ceplok atau dadar), asap putih dari serbuk merah yang dibakar, dan percikan putih dari aluminium.
 - Kaleng datang dalam keadaan kosong, jadi soda tidak perlu dibuat.
 
-### 4.3 Package 3 | Usulan
+### 4.3 Package 3 | Dipakai
 
 **Langkah pembuka:** kamera sekali pakai + Klik → rangka kamera + lampu indikator + baterai kamera. Langkah ini cukup dilakukan sekali. Bohlam datang sendiri, jadi jalur Ar tidak perlu membuka kamera.
 
@@ -225,7 +228,9 @@ Dengan aturan ini, **semua 18 unsur tetap bisa didapat**. Reaksi berikut dihapus
 - **Opsional:** lembaran litium + Blowtorch menghasilkan nyala merah tua.
 - Saat dipecah, gas pesing juga menghasilkan hidrogen. Karena H sudah ditemukan di Package 1, hidrogen hanya menampilkan kilau kecil.
 
-### 4.4 Perbandingan 10 jalur | Belum diputuskan
+### 4.4 Perbandingan 10 jalur | Riwayat desain
+
+Kolom **Usulan gabungan** mendokumentasikan arah yang dipakai untuk implementasi. Cek detail hasil per aksi di katalog.
 
 **K** = Klik, **P** = Pisau, **B** = Blender, **T** = Blowtorch, **S** = Baterai Setrum.
 
@@ -250,7 +255,7 @@ Langkah K untuk membuka kamera sekali pakai cukup dilakukan sekali. Jalur Li dan
 
 ## 5. Semua interaksi barang utama
 
-**Tebal** berarti jalurnya masih bisa dilanjutkan ke unsur target. Barang yang tidak ada di tabel ini mengikuti bagian 3.2. Bagian untuk 10 unsur di [bagian 4.4](#44-perbandingan-10-jalur--belum-diputuskan) masih Usulan.
+**Tebal** berarti jalurnya masih bisa dilanjutkan ke unsur target. Barang yang tidak ada di tabel ini mengikuti bagian 3.2. Detail hasil tiap aksi ditetapkan oleh katalog Unity.
 
 | Barang | Tangan | Pisau | Blender | Blowtorch | Baterai Setrum |
 |---|---|---|---|---|---|
@@ -366,7 +371,7 @@ Kalau pisau dipakai untuk membuka, garis putihnya muncul di sambungan barang.
 | Fragmen | Logam, kertas, karet, plastik, dan barang komponen | Satu kelompok berisi 10 potongan |
 
 - Blender memproses satu barang dalam satu waktu.
-- Barang yang ditolak ada di [bagian 3.2](#32-aturan-per-jenis-barang--usulan-gabungan).
+- Barang yang ditolak ada di [bagian 3.2](#32-aturan-per-jenis-barang).
 
 ### 6.5 Blowtorch | Fix
 
@@ -386,7 +391,7 @@ Kalau pisau dipakai untuk membuka, garis putihnya muncul di sambungan barang.
 - Pemain menahan klik selama 1–2 detik. Progresnya tidak turun saat klik dilepas.
 - Setelah satu tahap selesai, pemanasan berhenti. Pemain harus melepas klik sebelum lanjut ke tahap berikutnya.
 
-### 6.6 Baterai Setrum | Usulan bentuk
+### 6.6 Baterai Setrum | Dipakai
 
 Bentuknya baterai kotak besar seperti mainan, dengan **capit merah (+)** dan **capit hitam (−)**. Saat barang diklik, capit otomatis menempel pada barang. Kabel dan zap dibuat dengan Line Renderer.
 
@@ -453,7 +458,7 @@ Serbuk dan bubur memakai **gelas beker kecil**, bukan mangkuk. Tidak ada simulas
 
 ### 7.5 Efek panas
 
-Gunakan satu Shader Graph URP untuk barang padat.
+Implementasi menggunakan shader URP [ItemToon.shader](Assets/Art/Shaders/ItemToon.shader). Lihat [panduan shader](Assets/Art/Shaders/PANDUAN_SHADER.md) untuk pengaturan global, material, dan scene tes.
 
 | Properti | Fungsi |
 |---|---|
@@ -561,7 +566,7 @@ Assets/
    └─ Final/      prefab final
 ```
 
-**Jangan menyimpan prefab final langsung di `Assets/Prefabs/`.** Menu `Tools → Urai → Build Project` akan menimpa prefab dengan nama yang sama. Simpan di `Assets/Prefabs/Final/`, lalu pasang ke `ItemVisualLibrary`.
+**Jangan menyimpan prefab final langsung di `Assets/Prefabs/`.** Menu **Tools → Back to Atoms → Build Game** membuat ulang prefab hasil generator. Simpan prefab final di `Assets/Prefabs/Final/`, lalu daftarkan ID-nya di `Assets/Data/ItemLibrary.asset`.
 
 ### 8.6 Checklist sebelum aset diterima
 
@@ -712,42 +717,21 @@ Jalur **F, B, Be, dan Si** perlu dicek guru atau dosen kimia kalau game akan dip
 
 ---
 
-## 12. Penyesuaian kode
+## 12. Lokasi implementasi aktif
 
-**Status 2 Desember 2026:** semua baris di tabel ini sudah dikerjakan di sistem baru (`Scripts/Game`, `Scripts/Mechanics`, `Scripts/UI`). Script lama yang disebut di tabel dipindah ke folder `Legacy/`. Rinciannya ada di [PROGRESS.md](PROGRESS.md).
+| Bagian | Acuan |
+| --- | --- |
+| Isi kiriman dan fallback per jenis barang | [Catalog.cs](Assets/Scripts/Game/Catalog.cs) |
+| Resep khusus dan hasil tiap alat | [CatalogItems.cs](Assets/Scripts/Game/CatalogItems.cs) |
+| Daftar unsur, kartu, serta catatan sains | [Elements.cs](Assets/Scripts/Game/Elements.cs) |
+| Pengiriman, pencatatan unsur, petunjuk, dan kirim ulang | [GameSession.cs](Assets/Scripts/Game/GameSession.cs) |
+| Panduan pisang saat Kiriman 1 | [TutorialDirector.cs](Assets/Scripts/Game/TutorialDirector.cs) |
+| Pemakaian alat, geser, dan reaksi | [ToolController.cs](Assets/Scripts/Mechanics/ToolController.cs), [Interactions.cs](Assets/Scripts/Game/Interactions.cs) |
+| Model, prefab, dan batas aset | [GameBuilderItems.cs](Assets/Editor/GameBuilderItems.cs), [panduan shader](Assets/Art/Shaders/PANDUAN_SHADER.md), [kredit](CREDITS.md) |
 
-| Bagian | Kondisi sekarang | Yang diperlukan |
-|---|---|---|
-| [DragController.cs](Assets/Scripts/DragController.cs#L39) | Menaruh barang di atas barang lain langsung mencampur keduanya | Hapus interaksi antarbarang |
-| [DragController.cs](Assets/Scripts/DragController.cs#L40) | Barang kembali ke posisi awal kalau dilepas di tempat kosong | Barang tetap di posisi terakhir |
-| [DragController.cs](Assets/Scripts/DragController.cs#L24) | Alat terlepas setelah sekali dipakai | Alat tetap aktif sampai pemain melepasnya |
-| [HintSystem.cs](Assets/Scripts/HintSystem.cs#L36) | Setiap aksi menjalankan `ResetTimer()`, yang juga melepas alat | **Jangan hanya menyembunyikan panelnya.** Lewati pemanggilan `Configure()` di [LevelFlow.cs](Assets/Scripts/LevelFlow.cs#L38), lalu sembunyikan panel hint dan tombol "?" yang dibuat di [UraiSceneFactory.cs](Assets/Editor/UraiSceneFactory.cs#L313) |
-| [RecipeBook.cs](Assets/Scripts/RecipeBook.cs#L46) | Campuran tanpa resep menghasilkan campuran kotor | Hapus bagian campuran, termasuk `combineWithoutRecipe` dan resep antarbarang |
-| [trash_rules.json](Assets/Data/trash_rules.json) | Berisi 5 jenis barang, dan beberapa aturan menghilangkan barang tanpa hasil | Pakai aturan gabungan di bagian 3.2 |
-| [ToolBar.cs](Assets/Scripts/ToolBar.cs#L40) | Tombol langsung memilih alat | Tombol memunculkan alat 3D. Tambahkan highlight, klik dua kali, dan Tangan sebagai kondisi awal |
-| [BoxSpawner.cs](Assets/Scripts/BoxSpawner.cs#L42) | Barang dijumlahkan untuk setiap unsur. Kalau H, O, dan Si hilang, tiga gelas bisa dikirim | Kirim satu barang untuk unsur dengan sumber yang sama |
-| [LevelFlow.cs](Assets/Scripts/LevelFlow.cs#L27) | Unsur dicek saat barang muncul | **Sudah sesuai dengan aturan kartu.** Gas dan nyala juga perlu punya data unsur |
-| [ElementCardPopup.cs](Assets/Scripts/ElementCardPopup.cs#L10) | Kartu baru menimpa kartu sebelumnya dan tertutup setelah 3 detik | Tambahkan antrean dan tombol tutup |
-| [ElementTracker.cs](Assets/Scripts/ElementTracker.cs#L23), [SaveSystem.cs](Assets/Scripts/SaveSystem.cs#L10) | Unsur dicatat dan disimpan per level | Simpan dalam satu koleksi |
-| [InteractionResolver.cs](Assets/Scripts/InteractionResolver.cs#L18) | Barang langsung diganti | Tambahkan transisi |
-| [ItemView.cs](Assets/Scripts/ItemView.cs#L10) | Hanya mendukung satu `Renderer` | Dukung barang yang terdiri dari beberapa mesh |
-| [Reachability.cs](Assets/Scripts/Reachability.cs#L43) | Hanya memeriksa rute yang didaftarkan. Satu barang bisa dihitung untuk beberapa unsur | Daftarkan jalur alternatif dan hitung sumber yang dipakai bersama |
-| `level1.json` | Memakai jalur dari prototipe dan barang lama, seperti lemon, gula, dan daun | Ganti dengan data Package 1 |
-| UI dan scene | Masih memakai kata level dan 4 pilihan | Ubah menjadi 3 package |
+## 13. Keputusan dan verifikasi lanjutan
 
-Perubahan data juga perlu diterapkan pada prefab dan `LogicTests.cs`.
-
----
-
-## 13. Keputusan terbuka
-
-| # | Keputusan | Rekomendasi |
-|---:|---|---|
-| 1 | Setuju dengan isi Package 2 dan 3? | Ya. Tiap package tetap berisi 6 unsur. |
-| 2 | Jalur mana yang dipakai untuk 10 unsur di bagian 4.4? | Pakai usulan gabungan. |
-| 3 | Pakai baterai apa untuk Li? | **Sudah diputuskan:** baterai dari kamera sekali pakai (`camera.fbx`). |
-| 4 | Pakai aturan gabungan per jenis barang di bagian 3.2? | Ya. Strukturnya mengikuti aturan teman. |
-| 5 | Kartu Na muncul saat butiran keluar atau setelah dipotong? | Setelah dipotong, sesuai alur saat ini. |
-| 6 | Bagaimana cara membersihkan abu, fragmen, dan barang sisa? | Tambahkan satu tombol untuk menghapus abu dan fragmen yang tidak bisa dilanjutkan. Tanpa campuran, sisa barang tetap bisa menumpuk di meja. |
-| 7 | Setuju dengan bentuk Baterai Setrum? | Ya, berupa baterai kotak besar dengan capit merah dan hitam. |
-| 8 | Apa judul finalnya? | Pilih **Back to Atoms** atau **Urai**, lalu pakai di semua bagian. |
+- **Sudah dipakai:** judul Back to Atoms, tiga kiriman, tabel aturan gabungan per jenis barang, kamera sekali pakai sebagai sumber baterai Li, kartu Na setelah butiran dipotong, tombol Bersihkan, dan baterai kotak dengan dua capit.
+- **Perlu divalidasi lewat playtest:** durasi tur, kejelasan narasi ketikan, kontrol dengan mouse, serta transisi dari demo ke pengolahan benda lain.
+- **Perlu validasi sebelum rilis:** ketiga kiriman, performa dan penyimpanan WebGL, audio browser, serta kredit aset dan font.
+- **Opsional:** ikon kursor Tangan dan jalur reaksi alternatif yang sudah ditandai di bagian kiriman.

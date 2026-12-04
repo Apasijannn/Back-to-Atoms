@@ -3,10 +3,9 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Tutorial di scene sendiri, dibuka saat pemain pertama kali menekan Mulai main.
+// Panduan awal Kiriman 1. Sesudah demo pisang, sesi yang sama kembali ke permainan bebas.
 // Alurnya mengikuti tutorial Cards Camera Action:
 // 1. panel pengenalan di tengah layar,
 // 2. tur UI: layar digelapkan dan satu elemen disorot bergantian, klik di mana saja untuk lanjut,
@@ -22,21 +21,15 @@ public class TutorialDirector : MonoBehaviour
     public Camera gameCamera;
     public SpotlightOverlay spotlight;
 
-    [Header("Panel pengenalan")]
+    [Header("Introduction panel")]
     public CanvasGroup intro;
     public TMP_Text introBody;
     public TMP_Text introPage;
     public Button introNext;
     public TMP_Text introNextLabel;
 
-    [Header("Tombol lewati, selalu ada di kanan bawah")]
+    [Header("Skip button (always at the bottom right)")]
     public Button skip;
-
-    [Header("Panel selesai")]
-    public CanvasGroup finish;
-    public TMP_Text finishBody;
-    public Button finishPlay;
-    public Button finishMenu;
 
     public enum Phase { Intro, Tour, Demo, Done }
 
@@ -57,24 +50,23 @@ public class TutorialDirector : MonoBehaviour
 
     static readonly (string title,string body)[] IntroPages=
     {
-        ("Selamat datang di Back to Atoms!",
-         "Di lab ini, kita memakai alat untuk menemukan <b>unsur kimia</b> di dalam benda sehari-hari."),
-        ("Tujuanmu",
-         "Temukan <b>6 unsur</b> di setiap kiriman untuk melengkapi koleksi <b>18 unsur</b>. Kamu bisa mencoba semua alat sesukamu, tanpa batas waktu."),
-        ("Cara belajar",
-         "Kenali alat dan panel di meja lab, lalu urai <b>sebuah pisang</b> untuk menemukan karbon, unsur pertamamu."),
+        ("Welcome to Back to Atoms!",
+         "Use the tools in this lab to discover the <b>chemical elements</b> inside everyday objects."),
+        ("Your goal",
+         "Find <b>6 elements</b> in each shipment to complete your collection of <b>18 elements</b>. Try any tool at your own pace. There's no time limit."),
+        ("How to play",
+         "In Shipment 1, we'll break down a <b>banana</b> together to find carbon. Then you can explore the other items."),
     };
 
     void Awake() => cameraSize=gameCamera.orthographicSize;
 
-    void Start()
+    public void Begin()
     {
+        intro.GetComponentInParent<CanvasScaler>().screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
+        skip.gameObject.SetActive(true);
         introNext.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); Advance(); });
-        skip.onClick.AddListener(() => Leave(Progress.GameplayScene));
-        finishPlay.onClick.AddListener(() => Leave(Progress.GameplayScene));
-        finishMenu.onClick.AddListener(() => Leave(Progress.MenuScene));
+        skip.onClick.AddListener(Skip);
         spotlight.Clicked+=() => { if (waitingClick) Advance(); };
-        finish.gameObject.SetActive(false);
         spotlight.Hide();
         Item.Announced+=OnAnnounced;
         StartCoroutine(Run());
@@ -139,7 +131,6 @@ public class TutorialDirector : MonoBehaviour
     {
         tools.Locked=true;
         yield return null;
-        hud.title.text="Tutorial";
         yield return Intro();
         yield return Tour();
         yield return Demo();
@@ -161,7 +152,7 @@ public class TutorialDirector : MonoBehaviour
             Heading=IntroPages[i].title;
             introBody.text=$"<size=135%><b>{IntroPages[i].title}</b></size>\n{IntroPages[i].body}";
             introPage.text=$"{i+1} / {IntroPages.Length}";
-            introNextLabel.text=i==IntroPages.Length-1 ? "Mulai tur · Klik / Spasi / Enter" : "Klik / Spasi / Enter";
+            introNextLabel.text=i==IntroPages.Length-1 ? "Start tour · Click / Space / Enter" : "Click / Space / Enter";
             clicked=false;
             RevealLine(introBody);
             yield return new WaitUntil(() => clicked);
@@ -173,23 +164,23 @@ public class TutorialDirector : MonoBehaviour
     IEnumerator Tour()
     {
         Current=Phase.Tour;
-        yield return Show(Rect(tools.knifeButton.transform.parent),"Toolbar alat",
-            "Klik alat atau tekan <b>1–4</b> untuk membawanya ke rak kanan meja.");
-        yield return Show(Rect(tools.knifeButton),"Pisau  ·  1","Klik barang untuk <b>memotong</b> atau membuka bungkusnya.");
-        yield return Show(Rect(tools.torchButton),"Blowtorch  ·  2","<b>Tahan klik</b> pada barang untuk memanaskannya: gosong, meleleh, atau menguap.");
-        yield return Show(Rect(tools.blenderButton),"Blender  ·  3","Seret barang ke dalam blender, lalu tekan tombolnya untuk <b>menghaluskan</b>.");
-        yield return Show(Rect(tools.batteryButton),"Baterai Setrum  ·  4","Klik cairan atau lelehan untuk <b>memisahkannya</b>. Capit − dan + memberi hasil berbeda.");
-        yield return Show(Rect(hud.cleanButton),"Bersihkan","Menghapus sisa yang tidak bisa diolah lagi, seperti abu dan fragmen.");
-        yield return Show(Rect(hud.title.transform.parent),"Unsur target",
-            "Unsur yang dicari di kiriman ini. Kotaknya berwarna saat unsur ditemukan. Di tutorial ini kita cari <b>C, H, dan O</b>.");
+        yield return Show(Rect(tools.knifeButton.transform.parent),"Toolbar",
+            "Click a tool or press <b>1–4</b> to bring it out on the right side of the table.");
+        yield return Show(Rect(tools.knifeButton),"Knife  ·  1","Click an item to <b>cut</b> it or open its wrapper.");
+        yield return Show(Rect(tools.torchButton),"Blowtorch  ·  2","<b>Click and hold</b> to heat an item until it chars, melts, or evaporates.");
+        yield return Show(Rect(tools.blenderButton),"Blender  ·  3","Drag an item into the Blender, then press its button to <b>grind</b> the item.");
+        yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid or melted material to <b>separate</b> it. The − and + clips give different results.");
+        yield return Show(Rect(hud.cleanButton),"Clean up","Clears leftovers such as ash and fragments that you can't process any further.");
+        yield return Show(Rect(hud.title.transform.parent),"Target elements",
+            "Shipment 1 has six target elements. Each tile gains color when you find its element.");
 
         // Tabel periodik: panel koleksi dibuka sebentar.
-        yield return Show(Rect(hud.collectionButton),"Koleksi","Tombol ini membuka tabel unsur milikmu.");
+        yield return Show(Rect(hud.collectionButton),"Collection","Click to open your element collection.");
         collection.Open();
         tools.Locked=true;
         yield return new WaitForSeconds(.3f);
-        yield return Show(collection.card,"Tabel unsur",
-            "Ada 18 unsur. Klik unsur berwarna untuk membuka kartunya.");
+        yield return Show(collection.card,"Periodic table",
+            "There are 18 elements to collect. Click a colored tile to open its card.");
         collection.overlay.gameObject.SetActive(false);
 
         // Contoh kartu unsur.
@@ -200,14 +191,14 @@ public class TutorialDirector : MonoBehaviour
         cards.note.text=cards.note.text.Replace("₂","<sub>2</sub>");
         tools.Locked=true;
         yield return new WaitForSeconds(.3f);
-        yield return Show(cards.card,"Kartu unsur",
-            "Lihat nomor atom, golongan, dan asal unsur di kartu ini.");
+        yield return Show(cards.card,"Element card",
+            "The card shows the element's atomic number, group, and where you found it.");
         cards.overlay.gameObject.SetActive(false);
         badge.SetActive(true);
 
-        yield return Show(Rect(hud.hintButton),"Petunjuk","Bingung? Tombol <b>?</b> menyarankan alat dan barang berikutnya.");
-        yield return Show(Rect(hud.pauseButton),"Menu","Jeda, ulangi kiriman, pengaturan suara, atau kembali ke menu utama.");
-        yield return Show(Rect(tools.status.transform.parent),"Pesan alat","Cara memakai alat yang sedang kamu pegang selalu tampil di sini.");
+        yield return Show(Rect(hud.hintButton),"Hint","Stuck? The <b>?</b> button suggests a tool and an item to try.");
+        yield return Show(Rect(hud.pauseButton),"Menu","Pause the game, restart the shipment, adjust the sound, or return to the main menu.");
+        yield return Show(Rect(tools.status.transform.parent),"Tool status","Look here for instructions on using the tool you're holding.");
         spotlight.Hide();
     }
 
@@ -215,65 +206,58 @@ public class TutorialDirector : MonoBehaviour
     IEnumerator Demo()
     {
         Current=Phase.Demo;
-        yield return Show(null,"Saatnya mencoba!",
-            "Ikuti sorotan untuk mengurai <b>pisang</b> dan menemukan <b>karbon (C)</b>.");
+        yield return Show(null,"Time to try it!",
+            "Follow the highlights to break down the <b>banana</b> and discover <b>carbon (C)</b>.");
         tools.Locked=false;
 
-        var box=session.Deliver(new[] { "pisang" },new Vector3(1.4f,0f,.6f),1f,false);
+        var box=session.DeliverTutorialBanana();
         yield return new WaitForSeconds(.6f);
-        Guide(() => box ? World(box.Bounds) : null,"Buka kiriman","<b>Klik</b> kardus. Tanpa alat, kamu memakai Tangan.");
+        Guide(() => box ? World(box.Bounds) : null,"Open the shipment","<b>Click</b> the box to open it. You use the Hand when you aren't holding a tool.");
         yield return Until(() => Find("pisang"));
         yield return new WaitForSeconds(1.2f);
 
-        Guide(() => World(Find("pisang")),"Kupas pisang","<b>Klik</b> pisang dengan Tangan untuk mengupasnya. Kamu juga bisa <b>menyeret</b> barang ke mana saja.");
+        Guide(() => World(Find("pisang")),"Peel the banana","<b>Click</b> the banana with the Hand to peel it. You can also <b>drag</b> items around the table.");
         yield return Until(() => Find("kulit_pisang"),Ensure("pisang"));
         yield return new WaitForSeconds(1f);
 
-        Guide(() => UiRect(tools.torchButton),"Ambil Blowtorch","Klik tombol <b>Blowtorch</b> atau tekan <b>2</b>.");
+        Guide(() => UiRect(tools.torchButton),"Pick up the Blowtorch","Click the <b>Blowtorch</b> button or press <b>2</b>.");
         yield return Until(() => tools.ActiveType==ToolType.Torch);
 
-        Guide(() => World(Find("kulit_pisang") ?? Find("daging_pisang")),"Bakar kulitnya",
-            "<b>Tahan klik</b> pada kulit pisang sampai gosong menjadi arang. Panasnya tetap tersimpan kalau klik dilepas.");
+        Guide(() => World(Find("kulit_pisang") ?? Find("daging_pisang")),"Char the peel",
+            "<b>Click and hold</b> on the banana peel until it turns to charcoal. You can release and resume where you left off.");
         yield return Until(() => FindAny("arang_kulit","arang_daging","arang_pisang"),Ensure("kulit_pisang","daging_pisang","arang_kulit","arang_daging"));
 
-        Guide(null,"Kembali ke Tangan","Taruh alatnya: <b>klik kanan</b> atau tekan <b>Esc</b>.",false);
+        Guide(null,"Return to Hand","<b>Right-click</b> or press <b>Esc</b> to put down the tool.",false);
         yield return Until(() => tools.ActiveType==ToolType.Hand);
 
-        Guide(() => UiRect(tools.blenderButton),"Panggil Blender","Klik tombol <b>Blender</b> atau tekan <b>3</b>.");
+        Guide(() => UiRect(tools.blenderButton),"Bring out the Blender","Click the <b>Blender</b> button or press <b>3</b>.");
         yield return Until(() => tools.Blender);
         yield return new WaitForSeconds(.4f);
 
         tools.KeepDraggingOverUi=true;
-        Guide(() => World(FindAny("arang_kulit","arang_daging","arang_pisang")),"Haluskan arangnya",
-            "<b>Seret</b> arang ke gelas blender, lalu <b>klik tombol</b> di badannya.",
+        Guide(() => World(FindAny("arang_kulit","arang_daging","arang_pisang")),"Grind the charcoal",
+            "<b>Drag</b> the charcoal into the Blender jar, then <b>click the button</b> on its base.",
             secondTarget: () => World(tools.Blender));
         yield return Until(() => announced.Contains("serbuk_arang"),Ensure("arang_kulit","arang_daging","arang_pisang"));
         tools.KeepDraggingOverUi=false;
 
         spotlight.Hide();
-        yield return Until(() => cards.Showing,null,3f);
         skip.transform.SetAsLastSibling();
-        yield return Until(() => !cards.Showing);
-        tools.ReleaseTool();
-        tools.Locked=true;
-        yield return Show(Rect(hud.title.transform.parent),"Karbon ditemukan!",
-            "Satu unsur selesai. Di kiriman asli, lanjutkan dengan barang lain sampai keenam unsurnya ketemu.\nKalau barang yang dibutuhkan habis, <b>kiriman ulang</b> datang sendiri.");
-        spotlight.Hide();
+        yield return new WaitUntil(() => !cards.Showing);
     }
 
     void Finish()
     {
         Current=Phase.Done;
-        Progress.TutorialDone=true;
-        tools.Locked=true;
-        finish.gameObject.SetActive(true);
-        finish.transform.SetAsLastSibling();
+        waitingClick=false;
+        CompleteLine();
+        Item.Announced-=OnAnnounced;
+        intro.gameObject.SetActive(false);
+        spotlight.Hide();
         skip.gameObject.SetActive(false);
-        Sfx.Play(Sfx.Kind.Discover);
-        finish.alpha=0f;
-        StartCoroutine(UiKit.Fade(finish,1f));
-        finishBody.text="<size=135%><b>Tutorial selesai!</b></size>\nKarbon sudah masuk koleksi.\nDi Kiriman 1, temukan <b>C, H, O, Si, Na, dan Cl</b>\ndari pisang, es batu, dan garam kubus.";
-        RevealLine(finishBody);
+        tools.KeepDraggingOverUi=false;
+        tools.Locked=cards.Showing;
+        session.ContinueAfterTutorial();
     }
 
     // ---------- Bantuan ----------
@@ -282,7 +266,7 @@ public class TutorialDirector : MonoBehaviour
     {
         Step++;
         Heading=heading;
-        string label=Current==Phase.Tour ? $"TUR LAYAR  ·  {Step-IntroPages.Length:00}/{TourStepCount}" : "";
+        string label=Current==Phase.Tour ? $"UI TOUR  ·  {Step-IntroPages.Length:00}/{TourStepCount}" : "";
         spotlight.SetText(label,heading,text);
         if (target) spotlight.Show(target,true);
         else spotlight.Show(() => null,true);
@@ -320,13 +304,12 @@ public class TutorialDirector : MonoBehaviour
     }
 
     // Menunggu syarat. Kalau barang yang dibutuhkan habis, barang baru dikirim.
-    IEnumerator Until(Func<bool> done,Action ensure=null,float timeout=0f)
+    IEnumerator Until(Func<bool> done,Action ensure=null)
     {
         float time=0f,nextCheck=2f;
         while (!done())
         {
             time+=Time.deltaTime;
-            if (timeout>0f && time>=timeout) yield break;
             if (ensure!=null && time>=nextCheck)
             {
                 nextCheck=time+2f;
@@ -346,7 +329,7 @@ public class TutorialDirector : MonoBehaviour
         if (!item) return;
         item.transform.position=item.Table.FreeSpot(item.transform.position);
         item.Table.Appear(1f);
-        tools.ShowMessage("Barang baru dikirim: "+item.Def.name);
+        tools.ShowMessage("Replacement delivered: "+item.Def.name);
     };
 
     Rect? UiRect(Component ui)
@@ -385,11 +368,17 @@ public class TutorialDirector : MonoBehaviour
 
     static RectTransform Rect(Component component) => component ? component.transform as RectTransform : null;
 
-    void Leave(int scene)
+    void Skip()
     {
         Sfx.Play(Sfx.Kind.Click);
-        Progress.TutorialDone=true;
-        Progress.SelectedPackage=0;
-        SceneManager.LoadScene(scene);
+        CompleteLine();
+        StopAllCoroutines();
+        if (Current==Phase.Tour)
+        {
+            collection.overlay.gameObject.SetActive(false);
+            cards.overlay.gameObject.SetActive(false);
+            cards.badge.transform.parent.gameObject.SetActive(true);
+        }
+        Finish();
     }
 }

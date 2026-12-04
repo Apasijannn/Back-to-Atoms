@@ -1,35 +1,38 @@
-# Riset skill untuk Back to Atoms
+# Skills researched for the Back to Atoms prototype
 
-## Yang paling berguna dan sudah diterapkan
+> Prototype archive. Triangle counts, the lemon model, asset instructions, and test results describe the earlier version. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) and [PROGRESS.md](PROGRESS.md) for the active project.
 
-| Prioritas | Skill | Alasan untuk game ini | Penerapan |
+## Skills applied to the prototype
+
+| Priority | Skill | Why it was relevant | Application |
 |---|---|---|---|
-| 1 | `impeccable` | Menu, pilihan level, dan HUD perlu hierarki yang terbaca serta perilaku yang konsisten di beberapa ukuran layar. | Tombol **Mainkan** menjadi aksi utama; aksi sekunder dikelompokkan; kartu Dapur pagi ditonjolkan. Layout tetap memakai Canvas Scaler dan anchor Unity. |
-| 2 | `blender-core` | Barang inti perlu siluet yang jelas dan source asset yang bisa diedit. | Source Blender untuk pisang dan lemon disimpan di `Tools/Blender/back_to_atoms_props.blend`. |
-| 3 | `blender-game-optimization` | Target WebGL dan batas 50 segitiga menuntut geometri serta material terukur. | Pisang dan lemon masing-masing 46 segitiga dan dua material. Mesh placeholder Unity diganti versi low poly; setiap prefab item dibatasi 50 segitiga terlihat. |
-| 4 | `blender-asset-qa` | Model sederhana pun bisa punya normal terbalik, UV bertumpuk, atau posisi dasar salah. | Kedua model lulus pemeriksaan geometri, UV, skala, dan titik dasar tanpa error atau warning. Contact sheet material dan wire disimpan di `Tools/Blender`. |
-| 5 | `blender-export-pipelines` | FBX adalah alur impor stabil untuk Unity tanpa paket tambahan. | Dua FBX diekspor dengan preset Unity, lalu material URP dipasang di prefab lewat `UraiSceneFactory`. |
+| 1 | `impeccable` | The menu, level selection, and HUD needed clear hierarchy and consistent behavior at different screen sizes. | Play was the primary action. Secondary actions were grouped, and the Morning Kitchen card was emphasized. The layout used Unity anchors and the Canvas Scaler. |
+| 2 | `blender-core` | Core items needed readable silhouettes and editable sources. | The banana and lemon Blender sources were saved in `Tools/Blender/back_to_atoms_props.blend`. |
+| 3 | `blender-game-optimization` | The WebGL target and 50-triangle limit required measured geometry and material budgets. | The banana and lemon each used 46 triangles and two materials. Low-poly meshes replaced the Unity placeholder meshes. Each item prefab was limited to 50 visible triangles. |
+| 4 | `blender-asset-qa` | Even simple models can have flipped normals, overlapping UVs, or incorrect ground contact. | Both models passed geometry, UV, scale, and base-position checks without errors or warnings. The wireframe and material contact sheet was saved in `Tools/Blender`. |
+| 5 | `blender-export-pipelines` | FBX offered a stable Unity import workflow without extra packages. | Two FBX files were exported with a Unity preset. `UraiSceneFactory` assigned the URP prefab materials. |
 
-`imagegen` telah dipakai pada pembaruan sebelumnya untuk ilustrasi menu. Pengguna menyatakan proyek ini tidak lagi untuk Gamevidia, sehingga batasan lama tentang aset AI tidak berlaku untuk versi ini. Data Level 1, resep, dan alur mekanik tetap mengacu pada `execute.md`.
+Prototype notes include experiments with generated menu illustrations. For the active build's asset sources and status, see [CREDITS.md](CREDITS.md) and [PROGRESS.md](PROGRESS.md).
 
-## Skill yang berguna untuk tahap berikutnya
+## Skills considered for follow-up
 
-- `blender-hardsurface-modeling`: bentuk alat (pisau, blender, blowtorch, baterai) dan box yang lebih khas, tetap di bawah batas segitiga.
-- `blender-lighting-lookdev`: penyatuan cahaya ruang dan warna material saat visual Game View bisa ditinjau langsung.
-- `impeccable` untuk audit/polish lintas layar setelah Game View dapat diuji pada resolusi sempit, 16:9, dan ultra wide.
-- `improve-animations` hanya untuk audit ide motion; petunjuknya berfokus pada web/CSS dan bersifat read-only, jadi implementasi Unity perlu dinilai terpisah.
+- `blender-hardsurface-modeling` for giving the knife, blender, blowtorch, battery, and box distinct forms within the triangle budget.
+- `blender-lighting-lookdev` for bringing scene lighting and material colors together once the Game View is available for direct review.
+- `impeccable` for reviewing the Game View at narrow, 16:9, and ultrawide resolutions.
+- `improve-animations` for motion ideas. Its guidance focuses on web/CSS and is read-only, so the Unity implementation needs its own review.
 
-## Dasar riset teknis
+## Technical references
 
-- [Unity: Designing UI for Multiple Resolutions](https://docs.unity3d.com/cn/2018.3/Manual/HOWTO-UIMultiResolution.html): anchor dan Canvas Scaler perlu bekerja bersama; ukuran acuan saja tidak menjamin layout aman pada rasio berbeda.
-- [Unity: Importing Models](https://docs.unity3d.com/es/2021.1/Manual/ImportingModelFiles.html): model diimpor sebagai prefab dan material dapat diatur saat impor; untuk proyek ini material URP ditetapkan ulang oleh editor script.
-- [Unity: Building and running a WebGL project](https://docs.unity3d.com/ru/current/Manual/webgl-building.html): ukuran unduhan penting untuk pengalaman mulai bermain; model dan tekstur perlu dijaga ringan.
-- [Unity: Profiler](https://docs.unity3d.com/es/2021.1/Manual/ProfilerWindow.html): pengukuran performa final perlu dilakukan pada build target, bukan hanya Play Mode Editor.
+- Anchors and the Canvas Scaler work together to support different aspect ratios. [Unity: Designing UI for Multiple Resolutions](https://docs.unity3d.com/cn/2018.3/Manual/HOWTO-UIMultiResolution.html)
+- Imported models become prefabs. Editor scripts assign the project's URP materials. [Unity: Importing Models](https://docs.unity3d.com/es/2021.1/Manual/ImportingModelFiles.html)
+- Lightweight models and textures reduce WebGL download size and startup time. [Unity: Building and running a WebGL project](https://docs.unity3d.com/ru/current/Manual/webgl-building.html)
+- Profile performance on the target build as well as in Editor Play Mode. [Unity: Profiler](https://docs.unity3d.com/es/2021.1/Manual/ProfilerWindow.html)
 
-## Bukti verifikasi
+## Verification records
 
-- Blender `blender-asset-qa`: pisang 46 segitiga, lemon 46 segitiga; keduanya lulus tanpa warning.
-- `blender-game-optimization`: masing-masing dua material dan di bawah anggaran prop web.
-- Unity `UraiSetup.BuildProject`: berhasil berulang kali; log terakhir `Logs/skills_final_setup.log` tanpa `error CS`.
-- Unity EditMode terakhir: 12 lulus, 0 gagal, 0 dilewati di `Logs/skills_final_tests.xml`, termasuk pemeriksaan **total segitiga terlihat per prefab item ≤ 50** dan warna material tahap pisang.
-- Render Game View dan build WebGL belum diverifikasi, sehingga kualitas visual akhir dan frame rate browser belum bisa dinyatakan lulus.
+- Blender `blender-asset-qa` reported 46 triangles each for the banana and lemon. Both passed without warnings.
+- `blender-game-optimization` confirmed both used two materials and fit the web prop budget.
+- Unity `UraiSetup.BuildProject` ran successfully multiple times. The latest log, `Logs/skills_final_setup.log`, contains no `error CS` entries.
+- The last Unity EditMode run recorded 12 passes, 0 failures, and 0 skips in `Logs/skills_final_tests.xml`. It covered the **50 visible triangle maximum per item prefab** and the material colors for banana stages.
+- Game View rendering and WebGL still needed verification for final visuals and browser frame rate.
+

@@ -11,8 +11,8 @@ using UnityEngine.TestTools;
 
 namespace Urai.Tests
 {
-    // Pemain otomatis: membuka kardus lalu memakai alat yang mendekatkan ke unsur yang belum ditemukan,
-    // lewat kode yang sama dengan klik pemain. Screenshot disimpan di Logs/shots.
+    // An automated player opens the delivery and uses tools to reach undiscovered elements
+    // through the same game logic as player input. Screenshots are saved in Logs/shots.
     public class PackagePlaythroughTests
     {
         const string GameScene="Assets/Scenes/Gameplay.unity";
@@ -55,6 +55,7 @@ namespace Urai.Tests
         {
             Progress.ResetAll();
             Progress.WarningSeen=true;
+            Progress.TutorialDone=true;
             Progress.SelectedPackage=package;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
             yield return new WaitForSeconds(1.5f);
@@ -64,12 +65,12 @@ namespace Urai.Tests
             Assert.AreEqual(package,session.Package);
             Shot($"p{package+1}_00_box");
 
-            // Kardus dibuka dengan Tangan.
+            // Open the delivery with the Hand.
             var box=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).First(t => t.GetComponent<BoxOpener>());
             box.UseHand();
             yield return new WaitForSeconds(3.2f);
             Shot($"p{package+1}_01_opened");
-            Assert.AreEqual(Catalog.Packages[package].Length,session.ItemsOnTable().Count,"Isi kardus harus keluar semua");
+            Assert.AreEqual(Catalog.Packages[package].Length,session.ItemsOnTable().Count,"All items should come out of the box");
 
             var targets=Elements.OfPackage(package).Select(e => e.symbol).ToList();
             int step=0;
@@ -109,7 +110,7 @@ namespace Urai.Tests
                         if (!tools.Blender) tools.ShowBlender();
                         yield return new WaitForSeconds(.3f);
                         var contents=tools.Blender.Contents;
-                        Assert.IsNull(contents.RejectReason(item.Table),item.id+" ditolak blender");
+                        Assert.IsNull(contents.RejectReason(item.Table),item.id+" was rejected by the blender");
                         contents.Insert(item.Table);
                         yield return WaitFor(() => contents.CanTakeOut,6f);
                         tools.Blender.Toggle();
@@ -123,12 +124,12 @@ namespace Urai.Tests
             }
             Shot($"p{package+1}_end");
             var missing=targets.Where(t => !session.IsFound(t)).ToList();
-            Assert.IsEmpty(missing,$"Unsur belum ditemukan setelah {step} langkah: {string.Join(",",missing)}");
+            Assert.IsEmpty(missing,$"Undiscovered elements after {step} moves: {string.Join(",",missing)}");
             yield return new WaitForSeconds(2.5f);
             CloseCards(session);
             yield return new WaitForSeconds(1.5f);
             Shot($"p{package+1}_complete");
-            Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"Panel kiriman selesai harus muncul");
+            Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"The shipment completion panel should appear");
         }
 
         static void CloseCards(GameSession session)
@@ -140,7 +141,7 @@ namespace Urai.Tests
             }
         }
 
-        // Memilih barang dan alat yang paling banyak mendekatkan ke unsur yang belum ditemukan.
+        // Choose the item and tool that can reach the most undiscovered elements.
         static (Item,ToolType,Outcome) Choose(GameSession session,List<string> targets)
         {
             var open=targets.Where(t => !session.IsFound(t)).ToHashSet();
@@ -191,7 +192,7 @@ namespace Urai.Tests
             var previous=camera.targetTexture;
             camera.targetTexture=target;
             var tutorial=Object.FindFirstObjectByType<TutorialDirector>();
-            if (tutorial) tutorial.RefreshCamera();
+            if (tutorial && tutorial.isActiveAndEnabled) tutorial.RefreshCamera();
             Canvas.ForceUpdateCanvases();
             // Sorotan tutorial dihitung ulang untuk ukuran gambar ini.
             foreach (var spot in Object.FindObjectsByType<SpotlightOverlay>(FindObjectsSortMode.None)) spot.Refresh();
@@ -203,7 +204,7 @@ namespace Urai.Tests
             texture.Apply();
             RenderTexture.active=null;
             camera.targetTexture=previous;
-            if (tutorial) tutorial.RefreshCamera();
+            if (tutorial && tutorial.isActiveAndEnabled) tutorial.RefreshCamera();
             File.WriteAllBytes($"Logs/shots/{name}.png",texture.EncodeToPNG());
             Object.Destroy(texture);
             target.Release();

@@ -12,7 +12,7 @@ public class SettingsPanel : MonoBehaviour
     public Button reset;
     public TMP_Text resetLabel;
     public Button close;
-    [Tooltip("Boleh kosong. Membuka scene tutorial lagi.")]
+    [Tooltip("Optional. Replays the Shipment 1 tutorial.")]
     public Button tutorial;
 
     bool confirming;
@@ -28,7 +28,8 @@ public class SettingsPanel : MonoBehaviour
         {
             Sfx.Play(Sfx.Kind.Click);
             Progress.SelectedPackage=0;
-            UnityEngine.SceneManagement.SceneManager.LoadScene(Progress.TutorialScene);
+            Progress.ReplayTutorial=true;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(Progress.GameplayScene);
         });
     }
 
@@ -37,7 +38,7 @@ public class SettingsPanel : MonoBehaviour
         music.SetValueWithoutNotify(Sfx.MusicVolume);
         effects.SetValueWithoutNotify(Sfx.EffectVolume);
         confirming=false;
-        resetLabel.text="Hapus progres";
+        resetLabel.text="Reset progress";
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
         StartCoroutine(UiKit.Fade(overlay,1f,.15f));
@@ -51,12 +52,12 @@ public class SettingsPanel : MonoBehaviour
         if (!confirming)
         {
             confirming=true;
-            resetLabel.text="Yakin? Klik lagi";
+            resetLabel.text="Click again to reset";
             return;
         }
         Progress.ResetAll();
         confirming=false;
-        resetLabel.text="Progres dihapus";
+        resetLabel.text="Progress reset";
     }
 
     public void Close()

@@ -27,10 +27,10 @@ public class CompletePanel : MonoBehaviour
     public void Show(GameSession owner,int package)
     {
         session=owner;
-        title.text=$"Kiriman {package+1} selesai!";
+        title.text=$"Shipment {package+1} complete!";
         bool last=package+1>=Catalog.Packages.Length;
-        subtitle.text=last ? "Semua kiriman sudah diurai. Koleksimu lengkap!" : "Keenam unsur sudah ditemukan.";
-        nextLabel.text=last ? "Ke menu utama" : $"Buka kiriman {package+2}";
+        subtitle.text=last ? "You've finished every shipment. Your collection is complete!" : "You found all six elements.";
+        nextLabel.text=last ? "Main menu" : $"Open Shipment {package+2}";
         var infos=Elements.OfPackage(package);
         for (int i=0;i<tiles.Length;i++)
         {

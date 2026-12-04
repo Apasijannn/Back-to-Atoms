@@ -1,10 +1,8 @@
 # Design System: Back to Atoms (Versi 2D Vektor)
 
-Acuan tim untuk aturan main, isi package, tools, teknik, dan aset. Di versi ini, **semua gambar dibuat dengan vektor, lalu diekspor ke PNG**. Sudutnya top-down miring. Judul yang tampil di game saat ini masih "Urai".
+> Arsip rancangan visual 2D. Spesifikasi sprite, layer, perspektif, dan performa di bawah ini berlaku untuk varian tersebut. Proyek aktif memakai 3D. Gunakan [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) untuk gameplay dan resep yang dipakai sekarang.
 
-- **Versi lain:** [versi 3D](DESIGN_SYSTEM.md). Tim belum memilih salah satunya, jadi status **Fix** untuk tampilan, gambar, dan teknik 2D hanya berlaku kalau versi 2D yang dipilih.
-- **Package, aturan main, dan resepnya sama dengan versi 3D.** Kalau salah satunya diubah, ubah juga di dokumen satunya.
-- **Untuk artist:** lihat [panduan sudut pandang](#82-sudut-pandang--fix), [animasi](#711-animasi-dari-gambar-vektor), dan [daftar gambar](#91-gambar).
+Acuan historis varian ini: gambar vektor diekspor ke PNG untuk kamera top-down miring. Bagian [sudut pandang](#82-sudut-pandang--fix), [animasi](#711-animasi-dari-gambar-vektor), dan [daftar gambar](#91-gambar) mendokumentasikan rancangan produksinya.
 
 **Arti status**
 

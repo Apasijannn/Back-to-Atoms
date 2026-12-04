@@ -1,199 +1,180 @@
-# Panduan shader toon dan scene tes visual
+# Toon shader and visual test scene guide
 
-Semua barang di game memakai satu shader: **`Urai/Item Toon`** (file `ItemToon.shader` di folder ini).
-Panduan ini menjelaskan cara mencoba, mengubah, dan memasang materialnya.
+All game items use **`Urai/Item Toon`**, defined in [ItemToon.shader](ItemToon.shader). This guide covers previewing, editing, and assigning its materials.
 
-## 1. Scene tes visual
+The tutorial uses a separate UI shader, [TutorialSpotlight.shader](TutorialSpotlight.shader). `SpotlightOverlay` projects items or HUD elements onto the screen. `SpotlightMask` draws up to two soft-edged openings and helps determine which areas accept clicks. Item materials still use `Item Toon` and `ToonSettings`.
 
-Buka `Assets/Scenes/VisualTest.unity`. Isinya:
+Run the demo in `Gameplay.unity` to inspect the models under a spotlight. Check the banana, charred peel, and blender button at 16:9 and in a narrower window. During the drag step, verify the charcoal and blender have separate openings and that the charcoal can cross the dimmed area.
 
-- **Contoh shader**: baris bola dan kerucut di depan. Tiap bola memperlihatkan satu pengaturan shader.
-  Materialnya ada di `Assets/Art/Materials/Tes/`, jadi boleh diutak-atik tanpa mengubah game.
-- **Alat, Barang, Hasil**: semua FBX di `Assets/Art/Models/Team/`, satu baris per file.
-  Model pertama di tiap baris memakai state awal, lalu di sebelahnya ada salinan untuk tiap state.
-- Scene ini tidak ikut Build Game dan tidak masuk build WebGL. Kamu boleh menggeser, menambah, dan menghapus isinya.
-- Kalau mau dibuat ulang dari awal: **Tools > Back to Atoms > Buat Scene Tes Visual**. Perubahanmu di scene akan hilang, tapi material tidak.
+## 1. Visual test scene
 
-Lampu, warna latar, dan sudut kamera sama dengan scene Gameplay, jadi tampilan di sini sama dengan di game.
-Supaya Scene view ikut memakai lampu itu, pastikan tombol **lampu** di toolbar Scene view menyala.
+Open `Assets/Scenes/VisualTest.unity`.
 
-### Mengganti state model
+- The rows of spheres and cones at the front demonstrate individual shader settings. Their materials in `Assets/Art/Materials/Tes/` are separate from game materials.
+- The tools, items, and results sections show every FBX in `Assets/Art/Models/Team/`, one row per file. The first model shows the default state and each copy shows a different state.
+- You can edit this scene independently. Build Game skips it, and the WebGL build excludes it.
+- To recreate it, choose **Tools → Back to Atoms → Buat Scene Tes Visual**. This replaces the scene while preserving its materials.
 
-1. Klik model di Hierarchy atau Scene view. Yang dipilih harus objek induknya, misalnya `camera - Semua`.
-2. Di Inspector, cari komponen **State Preview**.
-3. Pilih state di dropdown **Tampilkan**. Bagian lain dari FBX langsung disembunyikan.
-4. Daftar state bisa diubah di bagian **States**: tulis nama objek dari Blender di **Parts**.
-   Nama grup ikut menampilkan semua isinya. Klik **Terapkan lagi** kalau tampilan belum berubah.
+Lighting, background color, and camera angle match Gameplay. Enable **Scene Lighting** in the Scene view toolbar to see that lighting.
 
-File FBX baru yang ditaruh di folder `Team` tetap muncul kalau scene dibuat ulang, dengan state otomatis per bagian.
+### Change the model state
 
-## 2. Pengaturan untuk semua barang: ToonSettings
+1. Select the model's parent in the Hierarchy or Scene view, for example `camera - Semua`.
+2. Find **State Preview** in the Inspector.
+3. Choose a state in **Tampilkan**. The other FBX parts are hidden.
+4. Edit **States** by entering Blender object names in **Parts**. A group name displays all its members. Click **Terapkan lagi** if the preview has not updated.
 
-Klik file **`Assets/Art/Shaders/ToonSettings.asset`**, lalu geser nilainya di Inspector.
-Semua barang di semua scene langsung berubah, tanpa Play dan tanpa Build Game. Build Game tidak menimpa nilainya.
+New FBX files under `Team` appear after regenerating the scene, with states automatically generated for their parts.
 
-| Pengaturan | Fungsi |
+## 2. Global item settings
+
+Select **`Assets/Art/Shaders/ToonSettings.asset`** and adjust values in the Inspector. The settings apply immediately to items in every scene, including outside Play Mode. Build Game preserves them.
+
+| Setting | Effect |
 |---|---|
-| Shade Color | Dikalikan dengan Warna bayangan di tiap material. Putih = netral (bawaan). Pakai untuk menggeser semua bayangan sekaligus, misalnya sedikit lebih gelap. |
-| Light Color | Seberapa kuat warna dan intensity lampu memengaruhi barang. 0 = diabaikan, 1 = penuh. |
-| Cast Shadow | Seberapa gelap bayangan yang jatuh ke benda lain. 1 = sama gelap dengan sisi paling gelap barang. Shadow Strength di lampu diabaikan. |
-| Band Dark | Batas antara tingkat gelap dan tengah. |
-| Band Light | Batas antara tingkat tengah dan terang. Makin kecil, makin luas bagian terang. |
-| Softness | Lebar pinggiran antar tingkat. Kecil = tegas, besar = halus. |
-| Middle | Seberapa terang tingkat tengah. 0 = hanya dua tingkat warna. |
-| Char Color, Char Spot Color | Warna arang dan bercak di arang pada bagian yang gosong. |
-| Ember Color | Warna bara merah oranye di belakang garis api, dan bintik bara di dalam arang. |
-| Ember Core Color | Warna garis api yang paling terang (kuning). |
-| Pattern Size | Ukuran bercak. Kecil = bercak besar, besar = bercak kecil dan rapat. |
-| Ember Width | Lebar pita bara di belakang garis api. |
-| Char Spots, Ember Spots | Banyaknya bercak di arang dan bintik bara. |
+| Shade Color | Multiplies every material's shadow color. White is neutral. Use it to tint or darken the scene's shadows together. |
+| Light Color | Controls the effect of light color and intensity. 0 ignores the light color and 1 applies it fully. |
+| Cast Shadow | Controls cast shadow darkness. At 1 it matches the darkest side of the item. The light's Shadow Strength setting is ignored. |
+| Band Dark | Boundary between the dark and middle tones. |
+| Band Light | Boundary between the middle and light tones. Lower values expand the light region. |
+| Softness | Width of the transition between tones. Lower values give a sharper edge. |
+| Middle | Brightness of the middle tone. 0 produces only two tones. |
+| Char Color, Char Spot Color | Main charcoal color and its spots. |
+| Ember Color | Orange-red ember trail behind the flame line and small embers in charcoal. |
+| Ember Core Color | The brightest part of the flame line, typically yellow. |
+| Pattern Size | Pattern scale. Lower values produce larger spots. Higher values make them smaller and denser. |
+| Ember Width | Width of the ember trail behind the flame line. |
+| Char Spots, Ember Spots | Density of charcoal spots and ember flecks. |
 
-Pola gosong dibuat shader dari noise, bukan dari gambar. Semua batasnya tajam (fungsi `Sharp` di `ItemToon.shader`), jadi gayanya sama dengan bagian toon lain.
-Untuk melihat hasilnya, lihat bola **Gosong** dan **Panas** di scene tes, atau bakar barang di Gameplay.
+Shader noise generates the char pattern. The `Sharp` function gives the pattern hard toon edges. Preview it on the **Gosong** and **Panas** spheres in the test scene or heat an item in Gameplay.
 
-Cara kerjanya: `ToonSettings` mengirim nilainya ke shader sebagai variabel global (`Shader.SetGlobalVector`).
-Di `ItemToon.shader`, variabel itu (`_ToonShadeColor`, `_ToonBands`, `_ToonLight`) sengaja ditaruh di luar `Properties` dan CBUFFER.
-Kalau ditaruh di dalam, tiap material menyimpan nilainya sendiri dan pengaturan global tidak berlaku.
+`ToonSettings` calls `Shader.SetGlobalVector` to set global values. `_ToonShadeColor`, `_ToonBands`, and `_ToonLight` stay outside `Properties` and the material CBUFFER so material-level values cannot override them.
 
-Bedanya dengan pengaturan di material (bagian 3): ToonSettings untuk suasana keseluruhan, material untuk hal yang beda per barang.
-Gelap dan warna bayangan sekarang diatur di **tiap material** lewat `Warna bayangan`, dan `Kekuatan bayangan` dibiarkan 0.
-Rumusnya: terang di bayangan = (1 − Kekuatan bayangan) × Warna bayangan (material) × Shade Color (ToonSettings).
-Dengan Kekuatan bayangan 0, sisi gelap barang dan bayangan yang jatuh ke barang itu sama gelapnya, karena dua-duanya hanya dari Warna bayangan.
-Ingat: shader menghitung dalam ruang warna linear, jadi warna di color picker terlihat lebih terang daripada efeknya. Nilai 0,66 bekerja seperti 0,40.
+Use global settings to adjust the whole scene and material settings for individual objects. The material's shadow color sets the tint and darkness, with shadow strength normally left at 0.
 
-### Suasana: post-processing, berkas cahaya, dan debu
+`Shadow brightness = (1 − material shadow strength) × material shadow color × global Shade Color`
 
-Tiap scene punya grup **Suasana** di Hierarchy. Isinya:
+At shadow strength 0, an item's dark side and the shadow cast onto it have the same darkness. The shader works in linear color space, so a color picker value of 0.66 behaves like about 0.40.
 
-| Objek | Diatur di | Keterangan |
+### Atmosphere
+
+Look in the scene's **Suasana** group in the Hierarchy.
+
+| Object | Edit location | Notes |
 |---|---|---|
-| Post processing | `Assets/Art/PostProcess/Suasana.asset` | Bloom (pendar), Vignette (pinggir gelap), Color Adjustments (kontras, saturasi), Tonemapping None. Build Game tidak menimpa nilainya. |
-| Berkas cahaya | Material `Assets/Art/Materials/berkas_cahaya.mat` | Warna, Kekuatan, Kehalusan pinggir, Kilau. Geser objek **Berkas** untuk memindah ujung bawahnya. Arahnya selalu mengikuti lampu. |
-| Debu | Komponen Particle System di objek **Debu**, material `debu.mat` | Jumlah (Max Particles), ukuran, dan kecepatan. |
+| Post-processing | `Assets/Art/PostProcess/Suasana.asset` | Bloom, Vignette, Color Adjustments for contrast and saturation, and Tonemapping set to None. Build Game preserves these settings. |
+| Light beam | `Assets/Art/Materials/berkas_cahaya.mat` | Controls color, strength, edge softness, and shimmer. Move **Berkas** to reposition the lower end. The beam always follows the light direction. |
+| Dust | The Particle System on **Debu** and material `debu.mat` | Controls particle count, size, and speed. |
 
-Semua efek dipilih yang ringan untuk WebGL. Bloom memakai Downscale Quarter tanpa High Quality Filtering.
-Hindari Depth of Field, Motion Blur, Film Grain, dan SSAO karena berat di browser.
-Untuk scene yang tidak dibuat Build Game, pakai **Tools > Back to Atoms > Pasang suasana ke scene ini**.
-Untuk melihat barang dari kamera game di scene tes: pilih barangnya, lalu tekan **Ctrl+Alt+F**.
+Bloom uses Quarter downscaling with High Quality Filtering off. Keep Depth of Field, Motion Blur, Film Grain, and SSAO off for WebGL. For a scene that Build Game does not generate, choose **Tools → Back to Atoms → Pasang suasana ke scene ini**. To inspect an item from the test scene's game camera, select it and press **Ctrl+Alt+F**.
 
-## 3. Arti pengaturan shader
+## 3. Material properties
 
-| Pengaturan | Nama di kode | Fungsi |
+The Inspector labels below are paired with the shader's property names.
+
+| Inspector label | Property | Effect |
 |---|---|---|
-| Warna | `_BaseColor` | Warna dasar. Nilai alpha dipakai di mode transparan. |
-| Texture | `_BaseMap` | Gambar, misalnya logo atau label. Dikalikan dengan Warna. |
-| Kekuatan bayangan | `_Shade` | Penggelap tambahan untuk sisi yang tidak kena lampu dan bayangan dari barang lain. Bawaan 0, sehingga bayangan hanya dari Warna bayangan. 1 = hitam. |
-| Warna bayangan | `_ShadeColor` | Warna dan gelap bayangan barang ini. Bawaan `#A9A6D6` (biru keunguan). Makin gelap, makin gelap bayangannya. Putih = tanpa bayangan. |
-| Kegelapan sisi dalam | `_Inside` | Seberapa gelap bagian dalam benda terbuka (kardus, kap, kaleng terpotong). |
-| Highlight | `_Highlight` | Membuat barang lebih terang. Dipakai saat barang disorot kursor. |
-| Gosong | `_Char` | 0 sampai 1. Seberapa kuat warna gosong. |
-| Panas | `_Heat` | 0 sampai 1. Seberapa terang bara. |
-| Titik api | `_BurnCenter` | Pusat bagian yang terbakar, dalam koordinat model (object space). |
-| Radius bakar | `_BurnRadius` | Seberapa luas bagian yang terbakar dari titik api. |
-| Warna nyala | `_GlowColor` | Warna cahaya dari dalam (gas yang disetrum, lampu indikator). |
-| Nyala | `_Glow` | 0 sampai 4. Kekuatan cahaya dari dalam. |
-| Source/Destination Blend, ZWrite | `_SrcBlend` `_DstBlend` `_ZWrite` | Mode permukaan. Lihat bagian 5. |
-| Sisi yang disembunyikan | `_Cull` | Off = dua sisi (bawaan). Back = hanya sisi luar, dipakai kaca. |
+| `Warna` | `_BaseColor` | Base color. Alpha applies in transparent mode. |
+| Texture | `_BaseMap` | Texture such as a label or logo, multiplied by the base color. |
+| `Kekuatan bayangan` | `_Shade` | Extra darkening on unlit sides and in cast shadows. Default 0 uses the shadow color alone. 1 makes the shadow black. |
+| `Warna bayangan` | `_ShadeColor` | Shadow tint and darkness. Default `#A9A6D6` is a purplish blue. A darker value creates darker shadows. White removes this shadow tint. |
+| `Kegelapan sisi dalam` | `_Inside` | Interior darkness for open items such as boxes, shades, and cut cans. |
+| Highlight | `_Highlight` | Brightens an item, for example under the cursor. |
+| `Gosong` | `_Char` | Amount of charring, from 0 to 1. |
+| `Panas` | `_Heat` | Ember brightness, from 0 to 1. |
+| `Titik api` | `_BurnCenter` | Burn origin in object space. |
+| `Radius bakar` | `_BurnRadius` | Extent of the burned area around the burn origin. |
+| `Warna nyala` | `_GlowColor` | Internal glow color, for example for zapped gas or an indicator bulb. |
+| `Nyala` | `_Glow` | Internal glow strength, from 0 to 4. |
+| Source/Destination Blend, ZWrite | `_SrcBlend`, `_DstBlend`, `_ZWrite` | Surface mode. See section 5. |
+| `Sisi yang disembunyikan` | `_Cull` | Off renders both sides and is the default. Back renders only outer faces and is used for glass. |
 
-Gosong, Panas, dan Nyala biasanya diatur kode saat game berjalan. Mengubahnya di material hanya untuk mencoba.
+Gameplay code normally sets `_Char`, `_Heat`, and `_Glow`. Adjust them directly in the material to preview.
 
-## 4. Memasang dan mengubah material
+## 4. Assign and edit materials
 
-Model di scene tes memakai **material yang sama dengan game**.
+Visual test models share the game materials.
 
-- **Mengubah warna atau slider** di material (misalnya `team_m_pisang_kulit` di `Assets/Art/Materials/Generated/`)
-  langsung berlaku di game. Build Game tidak menimpa warna material yang sudah ada.
-- **Mengganti material sebuah bagian**: drag material dari Project ke bagian model di Scene view.
-  Perubahan ini baru berlaku di scene. Supaya ikut ke game:
-  1. Pilih **Tools > Back to Atoms > Simpan material scene ke FBX**.
-  2. Jendela hasil menunjukkan slot mana yang berubah.
-  3. Jalankan **Tools > Back to Atoms > Build Game**.
-- Satu slot material di Blender dipakai semua objek yang memakai slot itu. Contohnya 20 batang korek memakai `M_Korek_Batang`,
-  jadi mengganti satu batang berarti mengganti semuanya.
-- **Baterai setrum dan kardus** dikecualikan, karena warnanya diatur kode (`Assets/Editor/GameBuilderTools.cs`).
-  Ubah warnanya lewat material `setrum_*.mat`, `kardus.mat`, dan `selotip.mat`.
-- Nama slot yang umum (`Material`, `Material.001`) dipakai bersama oleh beberapa file. Sebaiknya beri nama slot yang jelas di Blender.
+- Changing a material's colors or sliders takes effect in the game immediately. For example, edit `team_m_pisang_kulit` in `Assets/Art/Materials/Generated/`. Build Game preserves existing material colors.
+- To assign a material to a part, drag it from the Project window onto the part in the Scene view. Then choose **Tools → Back to Atoms → Simpan material scene ke FBX**, check the changed slots in the results window, and run **Tools → Back to Atoms → Build Game**.
+- A Blender material slot is shared by all objects that use it. For example, replacing `M_Korek_Batang` on one of 20 matchsticks affects all 20.
+- The battery and box are exceptions because `Assets/Editor/GameBuilderTools.cs` sets their colors. Edit `setrum_*.mat`, `kardus.mat`, or `selotip.mat`.
+- Name Blender slots explicitly to prevent accidental sharing across files that use generic names such as `Material` or `Material.001`.
 
-### Membuat material baru
+### Create a material
 
-1. Di Project, klik kanan folder `Assets/Art/Materials/Tes/` > **Create > Material**.
-2. Di Inspector, ganti Shader menjadi **Urai > Item Toon**.
-3. Atur warnanya, lalu drag ke model di scene untuk dicoba.
-4. Kalau sudah cocok, pakai menu **Simpan material scene ke FBX** seperti di atas.
+1. Right-click `Assets/Art/Materials/Tes/` in the Project window and choose **Create → Material**.
+2. Select **Urai → Item Toon** as the shader.
+3. Set the colors and drag the material onto a test model.
+4. When it looks right, save it with **Simpan material scene ke FBX**.
 
-## 5. Material transparan (kaca, air)
+## 5. Transparent materials
 
-Atur di Inspector material:
+The material `tes_transparan` demonstrates these settings for glass and water.
 
-| Pengaturan | Nilai |
+| Setting | Value |
 |---|---|
-| Warna | Alpha diturunkan, misalnya 0,3 sampai 0,5 |
+| Base color | Reduce alpha to around 0.3–0.5 |
 | Source Blend | SrcAlpha |
 | Destination Blend | OneMinusSrcAlpha |
 | ZWrite | Off |
-| Sisi yang disembunyikan | Back |
-| Render Queue (paling bawah Inspector) | 3000 (Transparent) |
+| Cull | Back |
+| Render Queue at the bottom of the Inspector | 3000 (Transparent) |
 
-Contohnya ada di material `tes_transparan`.
+## 6. Edit the shader
 
-## 6. Mengubah kode shader
+Open `ItemToon.shader` in your editor. Unity recompiles it when the file is saved.
 
-Buka `ItemToon.shader` dengan VS Code. Setiap kali file disimpan, Unity mengompilasi ulang shader.
+### Adjust light and dark boundaries
 
-### Mengubah batas terang dan gelap
-
-Batas terang dan gelap sekarang diatur di **ToonSettings** (bagian 2), jadi tidak perlu mengubah kode. Di fungsi `Frag`, barisnya:
+Adjust these in **ToonSettings**. In `Frag`, the band calculation is:
 
 ```hlsl
 half band = bands.w * smoothstep(bands.x, bands.x + bands.z, facing) +
     (1.0 - bands.w) * smoothstep(bands.y, bands.y + bands.z, facing);
 ```
 
-- `facing` bernilai 1 di bagian yang menghadap lampu, 0 di pinggir, dan negatif di bagian belakang.
-- `bands.x` adalah Band Dark, `bands.y` Band Light, `bands.z` Softness, dan `bands.w` Middle.
-- Ada dua batas, jadi ada tiga tingkat warna. `smoothstep(a, b, facing)` berubah dari 0 ke 1 antara `a` dan `b`.
+- `facing` is 1 toward the light, 0 at the edge, and negative on the back.
+- The band values are Band Dark (`x`), Band Light (`y`), Softness (`z`), and Middle (`w`).
+- Two boundaries create three tones. `smoothstep(a, b, facing)` transitions from 0 to 1 between `a` and `b`.
 
-### Menambah pengaturan baru
+### Add a setting
 
-Contoh yang sudah ada di shader: `_ShadeColor` (Warna bayangan). Untuk menambah pengaturan per material yang lain,
-misalnya warna pinggiran (rim):
+For a per-material setting like `_ShadeColor`, add a rim color as follows.
 
-1. Di blok `Properties`, tambahkan:
+1. Add to `Properties`:
    ```hlsl
-   _RimColor("Warna pinggiran", Color) = (0,0,0,1)
+   _RimColor("Rim color", Color) = (0,0,0,1)
    ```
-2. Di dalam `CBUFFER_START(UnityPerMaterial)`, tambahkan `half4 _RimColor;`.
-   Semua pengaturan per material harus didaftarkan di sini, kalau tidak, SRP Batcher akan mati.
-3. Pakai di `Frag`, setelah baris `half3 color = ...`. Misalnya:
+2. Add `half4 _RimColor;` inside `CBUFFER_START(UnityPerMaterial)`. Declare all per-material settings there to preserve SRP Batcher compatibility.
+3. Use it in `Frag` after the `half3 color = ...` line:
    ```hlsl
    color += _RimColor.rgb * pow(1.0 - saturate(dot(normal, GetWorldSpaceNormalizeViewDir(input.positionWS))), 3.0);
    ```
-4. Simpan. Pengaturan baru muncul di Inspector semua material toon.
+4. Save to expose the setting in the Inspector.
 
-Kalau pengaturannya untuk **semua barang sekaligus**, jangan taruh di `Properties` dan CBUFFER.
-Tambahkan variabelnya di bawah `_ToonLight`, lalu tambahkan field-nya di `Assets/Scripts/Game/ToonSettings.cs` dan kirim lewat `Shader.SetGlobalFloat` di fungsi `Apply`.
+To apply a setting globally, declare its variable below `_ToonLight`, outside `Properties` and the CBUFFER. Add its field to `Assets/Scripts/Game/ToonSettings.cs` and call `Shader.SetGlobalFloat` in `Apply`.
 
-### Latihan: outline
+### Outline exercise
 
-Outline biasanya dibuat dengan pass tambahan yang menggambar model sedikit lebih besar dengan sisi depan disembunyikan
-(inverted hull). Langkah singkatnya:
+An inverted-hull outline uses an extra pass that expands the model and culls its front faces.
 
-1. Tambahkan pengaturan `_OutlineWidth` dan `_OutlineColor` (ikuti langkah di atas).
-2. Salin blok `Pass { Name "Forward" ... }`, beri nama `"Outline"` dan `Tags { "LightMode"="SRPDefaultUnlit" }`.
-3. Di pass itu, pakai `Cull Front`. Di vertex shader, geser posisi ke arah normal:
-   `positionOS.xyz += normalOS * _OutlineWidth;`.
-4. Fragment shader cukup mengembalikan `_OutlineColor`.
+1. Add `_OutlineWidth` and `_OutlineColor` as material settings.
+2. Copy the Forward pass. Name the copy `"Outline"` and set `Tags { "LightMode"="SRPDefaultUnlit" }`.
+3. Use `Cull Front`. Offset the vertex along its normal with `positionOS.xyz += normalOS * _OutlineWidth;`.
+4. Return `_OutlineColor` in the fragment shader.
 
-Model dengan normal yang terpisah (sudut tajam) bisa membuat outline terputus. Ini wajar untuk latihan.
+Split normals at sharp corners can break the outline.
 
-## 7. Kalau ada masalah
+## 7. Troubleshooting
 
-| Gejala | Penyebab dan solusi |
+| Symptom | Fix |
 |---|---|
-| Bayangan satu barang terlalu terang atau gelap | Ubah Warna bayangan di material barang itu. |
-| Bayangan semua barang terlalu terang atau gelap | Atur Shade Color dan Cast Shadow di `ToonSettings.asset`, atau pilih banyak material sekaligus lalu ubah Warna bayangan. |
-| Barang berwarna pink | Shader gagal dikompilasi. Lihat Console (Window > General > Console) untuk baris yang salah. |
-| Perubahan material tidak muncul di game | Jalankan Build Game. Material yang di-drag ke scene perlu disimpan dulu lewat menu Simpan material. |
-| Model di scene tes tidak terkena lampu | Nyalakan tombol lampu di toolbar Scene view. |
-| Label kaleng hilang | File `boba-bola-label.png` belum ada di project. Taruh di `Assets/Art/Models/Team/Barang/`, lalu drag gambarnya ke slot Texture di material `team_boba_bola___printed_aluminum`. |
-| State tidak berubah | Pastikan yang dipilih objek induknya, lalu klik **Terapkan lagi**. |
+| An item's shadow is too light or dark | Adjust that material's shadow color. |
+| All shadows are too light or dark | Adjust Shade Color and Cast Shadow in `ToonSettings.asset`, or edit the shadow color of several selected materials. |
+| An item is pink | Open **Window → General → Console** and check the shader error and line number. |
+| A material assignment is missing in the game | Save dragged material assignments with **Simpan material scene ke FBX**, then run Build Game. |
+| A test model looks unlit | Enable **Scene Lighting** in the Scene view toolbar. |
+| The can label is missing | Put `boba-bola-label.png` in `Assets/Art/Models/Team/Barang/` and assign it to Texture on `team_boba_bola___printed_aluminum`. |
+| A model's state does not change | Select its parent object and click **Terapkan lagi**. |
+

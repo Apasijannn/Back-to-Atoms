@@ -92,7 +92,7 @@ public static partial class GameBuilder
         var root=new GameObject("Tes visual").transform;
 
         float z=0f;
-        Header(root,"CONTOH SHADER",z);
+        Header(root,"SHADER EXAMPLES",z);
         z+=ShaderRow(root,z)+RowGap;
         foreach (var section in TeamSections())
         {
@@ -110,7 +110,7 @@ public static partial class GameBuilder
         var floor=new GameObject("Lantai");
         floor.transform.SetParent(root,false);
         Part(floor,PrimitiveType.Cube,"Permukaan",new Vector3(all.center.x,-.25f,all.center.z),Vector3.zero,new Vector3(all.size.x+6f,.5f,all.size.z+6f),Toon("meja_kayu","#E8DCC8"));
-        Label3D(root.gameObject,"Pilih model > Inspector > StatePreview untuk ganti state.  Panduan: Assets/Art/Shaders/PANDUAN_SHADER.md",
+        Label3D(root.gameObject,"Select a model and use StatePreview in the Inspector to change its state.  See Assets/Art/Shaders/PANDUAN_SHADER.md",
             new Vector3(5f,.01f,-1.9f),new Vector3(90f,0f,0f),2.4f,Ink).rectTransform.sizeDelta=new Vector2(16f,.4f);
         // Kamera game melihat baris contoh shader dengan sudut dan ukuran yang sama seperti di Gameplay.
         camera.transform.position=new Vector3(5f,10f,-12.8f);
@@ -136,7 +136,8 @@ public static partial class GameBuilder
             var models=Previews.Where(spec => inFolder.Any(path => SameFile(path,spec.file))).ToList();
             // File baru yang belum ada di daftar tetap ditampilkan, dengan state otomatis.
             models.AddRange(inFolder.Where(path => !Previews.Any(spec => SameFile(path,spec.file))).Select(path => Auto(Path.GetFileName(path),1f)));
-            yield return (folder,models);
+            string title=folder switch { "Alat" => "Tools","Barang" => "Items","Hasil" => "Results",_ => folder };
+            yield return (title,models);
         }
     }
 
@@ -180,7 +181,9 @@ public static partial class GameBuilder
             float slot=Mathf.Max(bounds.size.x,MinSlot);
             holder.position=new Vector3(x+slot*.5f,0f,z+bounds.extents.z);
             if (SameFile(spec.file,"box.fbx")) BoxColors(holder);
-            Caption(holder.gameObject,index<0 ? "Semua" : states[index].name,new Vector3(0f,.01f,-bounds.extents.z-.25f),slot);
+            string caption=index<0 ? "All" : states[index].name;
+            if (caption=="Wadah dan tutup") caption="Pitcher and lid";
+            Caption(holder.gameObject,caption,new Vector3(0f,.01f,-bounds.extents.z-.25f),slot);
             x+=slot+ItemGap;
             depth=Mathf.Max(depth,bounds.size.z);
         }
@@ -281,28 +284,28 @@ public static partial class GameBuilder
     {
         var row=new GameObject("Contoh shader").transform;
         row.SetParent(root,false);
-        var samples=new (string caption,Material material,bool cone)[]
+        var samples=new (string name,string caption,Material material,bool cone)[]
         {
-            ("Dasar",TestMaterial("tes_dasar",material => { }),false),
-            ("Bayangan 0.38\n_Shade",TestMaterial("tes_bayangan_038",material => material.SetFloat("_Shade",.38f)),false),
-            ("Bayangan 0.8\n_Shade",TestMaterial("tes_bayangan_08",material => material.SetFloat("_Shade",.8f)),false),
-            ("Highlight 1\n_Highlight",TestMaterial("tes_highlight",material => material.SetFloat("_Highlight",1f)),false),
-            ("Gosong\n_Char",TestMaterial("tes_gosong",material => Burn(material,1f,0f)),false),
-            ("Panas\n_Heat",TestMaterial("tes_panas",material => Burn(material,.6f,1f)),false),
-            ("Nyala\n_Glow",TestMaterial("tes_nyala",material =>
+            ("Dasar","Default",TestMaterial("tes_dasar",material => { }),false),
+            ("Bayangan 0.38","Shade 0.38\n_Shade",TestMaterial("tes_bayangan_038",material => material.SetFloat("_Shade",.38f)),false),
+            ("Bayangan 0.8","Shade 0.8\n_Shade",TestMaterial("tes_bayangan_08",material => material.SetFloat("_Shade",.8f)),false),
+            ("Highlight 1","Highlight 1\n_Highlight",TestMaterial("tes_highlight",material => material.SetFloat("_Highlight",1f)),false),
+            ("Gosong","Charred\n_Char",TestMaterial("tes_gosong",material => Burn(material,1f,0f)),false),
+            ("Panas","Heat\n_Heat",TestMaterial("tes_panas",material => Burn(material,.6f,1f)),false),
+            ("Nyala","Glow\n_Glow",TestMaterial("tes_nyala",material =>
             {
                 material.SetColor("_GlowColor",Hex("#FF9B4A"));
                 material.SetFloat("_Glow",1.2f);
             }),false),
-            ("Transparan\nmode kaca",TestMaterial("tes_transparan",Transparent),false),
-            ("Sisi dalam 0.28\n_Inside",TestMaterial("tes_sisi_dalam",material => { }),true),
-            ("Sisi dalam 0.7\n_Inside",TestMaterial("tes_sisi_dalam_07",material => material.SetFloat("_Inside",.7f)),true),
+            ("Transparan","Transparent\nglass mode",TestMaterial("tes_transparan",Transparent),false),
+            ("Sisi dalam 0.28","Interior 0.28\n_Inside",TestMaterial("tes_sisi_dalam",material => { }),true),
+            ("Sisi dalam 0.7","Interior 0.7\n_Inside",TestMaterial("tes_sisi_dalam_07",material => material.SetFloat("_Inside",.7f)),true),
         };
         var cone=AssetDatabase.LoadAssetAtPath<Mesh>("Assets/Art/Models/Generated/kerucut.asset");
         float x=0f;
         foreach (var sample in samples)
         {
-            var holder=new GameObject(sample.caption.Split('\n')[0]);
+            var holder=new GameObject(sample.name);
             holder.transform.SetParent(row,false);
             holder.transform.localPosition=new Vector3(x+.5f,0f,z+.5f);
             if (sample.cone && cone)

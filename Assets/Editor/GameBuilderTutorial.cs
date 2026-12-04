@@ -41,17 +41,9 @@ public static partial class GameBuilder
         director.introNextLabel=Text(intro,"Lanjut","",20f,Butter,TextAlignmentOptions.Center,FontStyles.Bold,
             TutorialCenter,new Vector2(0f,-128f),new Vector2(540f,30f),TutorialCenter);
 
-        director.finish=TutorialScrim(canvas,"Tutorial selesai");
-        var finish=director.finish.transform;
-        director.finishBody=TutorialNarration(finish,"Narasi penutup",new Vector2(0f,106f),new Vector2(790f,204f));
-        var (menu,menuLabel)=Button(finish,"Menu","Ke menu utama",TutorialCenter,new Vector2(-135f,-136f),new Vector2(226f,56f),false);
-        var (play,playLabel)=Button(finish,"Mulai","Mulai Kiriman 1",TutorialCenter,new Vector2(135f,-136f),new Vector2(244f,56f),true);
-        menuLabel.fontSize=playLabel.fontSize=23f;
-        director.finishMenu=menu;
-        director.finishPlay=play;
-
-        var (skip,skipLabel)=Button(canvas,"Lewati tutorial","Lewati tutorial",new Vector2(1f,0f),new Vector2(-134f,25f),new Vector2(216f,54f),false);
+        var (skip,skipLabel)=Button(canvas,"Lewati tutorial","Skip tutorial",new Vector2(1f,0f),new Vector2(-134f,25f),new Vector2(216f,54f),false);
         skipLabel.fontSize=21f;
+        skip.gameObject.SetActive(false);
         director.skip=skip;
         director.spotlight.skip=(RectTransform)skip.transform;
 
@@ -60,8 +52,6 @@ public static partial class GameBuilder
         director.spotlight.transform.SetAsLastSibling();
         intro.SetAsLastSibling();
         skip.transform.SetAsLastSibling();
-        finish.SetAsLastSibling();
-        canvas.GetComponent<CanvasScaler>().screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
     }
 
     static CanvasGroup TutorialScrim(Transform parent,string name)
@@ -91,13 +81,13 @@ public static partial class GameBuilder
 
         var caption=Rect(root,"Teks panduan",Vector2.zero,Vector2.zero,new Vector2(536f,210f),Vector2.zero);
         spot.caption=caption;
-        spot.stepLabel=Text(caption,"Bagian","TUR LAYAR",17f,Mint,TextAlignmentOptions.Left,FontStyles.Bold,
+        spot.stepLabel=Text(caption,"Bagian","SCREEN TOUR",17f,Mint,TextAlignmentOptions.Left,FontStyles.Bold,
             TutorialTopLeft,new Vector2(26f,-10f),new Vector2(484f,24f),TutorialTopLeft);
         spot.stepLabel.characterSpacing=1.5f;
         spot.body=Text(caption,"Narasi","",27f,TutorialCream,TextAlignmentOptions.TopLeft,FontStyles.Normal,
             TutorialTopLeft,new Vector2(26f,-32f),new Vector2(484f,134f),TutorialTopLeft);
         spot.body.lineSpacing=6f;
-        spot.clickHint=Text(caption,"Lanjut","Klik / Spasi / Enter",17f,Butter,TextAlignmentOptions.Left,FontStyles.Bold,
+        spot.clickHint=Text(caption,"Lanjut","Click / Space / Enter",17f,Butter,TextAlignmentOptions.Left,FontStyles.Bold,
             TutorialTopLeft,new Vector2(26f,-169f),new Vector2(484f,26f),TutorialTopLeft);
         root.gameObject.SetActive(false);
         return spot;

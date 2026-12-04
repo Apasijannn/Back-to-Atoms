@@ -138,7 +138,7 @@ public static partial class Catalog
     public static Outcome Rule(ItemDef def,ToolType tool)
     {
         if (def.rules.TryGetValue(tool,out var outcome)) return outcome;
-        if (tool==ToolType.Blender && def.big) return Reject("Barang ini terlalu besar untuk blender");
+        if (tool==ToolType.Blender && def.big) return Reject("This item is too big for the Blender");
         switch (def.kind)
         {
             case Kind.Makanan:
@@ -163,7 +163,7 @@ public static partial class Catalog
                 return tool==ToolType.Hand ? R(Fx.Ripple) : tool==ToolType.Knife ? R(Fx.Squish) : tool==ToolType.Blender ? R(Fx.Spin) :
                     tool==ToolType.Torch ? (def.form==Form.Slurry ? Ash() : R(Fx.Bubble)) : R(Fx.Bubble);
             case Kind.Gas:
-                return tool==ToolType.Hand ? R(Fx.Spread) : tool==ToolType.Knife ? R(Fx.Squish) : tool==ToolType.Blender ? Reject("Gas tidak bisa masuk blender") :
+                return tool==ToolType.Hand ? R(Fx.Spread) : tool==ToolType.Knife ? R(Fx.Squish) : tool==ToolType.Blender ? Reject("The Blender can't process gas") :
                     tool==ToolType.Torch ? R(Fx.Drift) : R(Fx.Glint);
             default:
                 return tool==ToolType.Hand || tool==ToolType.Knife ? R(Fx.Shift) : tool==ToolType.Blender ? R(Fx.Spin) :

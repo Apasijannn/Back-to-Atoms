@@ -16,6 +16,7 @@ public static class Progress
 
     // Package yang dimainkan saat scene Gameplay dibuka.
     public static int SelectedPackage { get; set; }
+    public static bool ReplayTutorial { get; set; }
 
     public static HashSet<string> Found
     {

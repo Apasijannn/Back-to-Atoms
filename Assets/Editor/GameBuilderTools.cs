@@ -308,7 +308,7 @@ public static partial class GameBuilder
         label.fontStyle=FontStyles.Bold;
         label.alignment=TextAlignmentOptions.Center;
         label.color=Ink;
-        label.text="MATI";
+        label.text="OFF";
         machine.status=label;
 
         var contents=root.AddComponent<BlenderContents>();
@@ -433,7 +433,7 @@ public static partial class GameBuilder
         model.transform.localScale*=1.5f/Mathf.Max(bounds.size.x,bounds.size.z);
         bounds=Bounds(renderers);
         model.transform.position-=new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
-        Label3D(root,"KIRIMAN",new Vector3(0f,.45f,-.76f),Vector3.zero,2.2f,Hex("#8A6A48"));
+        Label3D(root,"SHIPMENT",new Vector3(0f,.45f,-.76f),Vector3.zero,2.2f,Hex("#8A6A48"));
         root.AddComponent<BoxOpener>();
         root.AddComponent<TableItem>();
         var delivery=root.AddComponent<Openable>();

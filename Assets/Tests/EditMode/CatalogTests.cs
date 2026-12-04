@@ -23,7 +23,7 @@ namespace Urai.Tests
             {
                 var reach=Catalog.Packages[i].SelectMany(Catalog.Reach).ToHashSet();
                 var targets=Elements.OfPackage(i);
-                Assert.AreEqual(6,targets.Count,$"Package {i+1} harus punya 6 unsur");
+                Assert.AreEqual(6,targets.Count,$"Package {i+1} should have six elements");
                 foreach (var info in targets)
                 {
                     Assert.IsTrue(reach.Contains(info.symbol),$"Package {i+1} tidak bisa mencapai {info.symbol}");
@@ -38,7 +38,7 @@ namespace Urai.Tests
             Assert.AreEqual(18,Elements.All.Length);
             Assert.AreEqual(18,Elements.All.Select(e => e.symbol).Distinct().Count());
             foreach (var info in Elements.All)
-                Assert.IsTrue(Catalog.All.Any(d => d.element==info.symbol),$"Tidak ada barang yang memberi unsur {info.symbol}");
+                Assert.IsTrue(Catalog.All.Any(d => d.element==info.symbol),$"No item yields element {info.symbol}");
         }
 
         [Test]

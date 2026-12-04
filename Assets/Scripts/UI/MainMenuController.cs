@@ -34,7 +34,7 @@ public class MainMenuController : MonoBehaviour
     public RectTransform warningCard;
     public Button warningOk;
     public int gameplayScene=1;
-    [Header("Kartu dan koleksi di layar utama")]
+    [Header("Main menu cards and collection")]
     public RectTransform[] introCards;
     public TMP_Text playHint;
     public ElementTile[] collectionTiles;
@@ -58,8 +58,8 @@ public class MainMenuController : MonoBehaviour
         }
         packagesOverlay.gameObject.SetActive(false);
         bool started=Progress.Found.Count>0;
-        playLabel.text=started ? "Lanjutkan" : "Mulai main";
-        if (playHint) playHint.text=$"Kiriman {Progress.NextPackage()+1}";
+        playLabel.text=started ? "Continue" : "Start Game";
+        if (playHint) playHint.text=$"Shipment {Progress.NextPackage()+1}";
         // Peringatan keamanan konten saat game pertama kali dibuka (DESIGN_SYSTEM 11).
         warning.gameObject.SetActive(!Progress.WarningSeen);
         warningOk.onClick.AddListener(() =>
@@ -95,7 +95,7 @@ public class MainMenuController : MonoBehaviour
         shownCount=Progress.Found.Count;
         for (int i=0;i<collectionTiles.Length && i<Elements.All.Length;i++)
             collectionTiles[i].Set(Elements.All[i],Progress.Has(Elements.All[i].symbol),false);
-        if (collectionCount) collectionCount.text=$"KOLEKSI  {shownCount}/{Elements.All.Length}";
+        if (collectionCount) collectionCount.text=$"COLLECTION  {shownCount}/{Elements.All.Length}";
     }
 
     void OpenPackages()
@@ -106,8 +106,8 @@ public class MainMenuController : MonoBehaviour
             var card=packages[i];
             var infos=Elements.OfPackage(i);
             int count=Progress.FoundIn(i);
-            card.title.text="Kiriman "+(i+1);
-            card.progress.text=Progress.Done(i) ? "Selesai" : count>0 ? $"{count}/6 unsur" : "Belum dibuka";
+            card.title.text="Shipment "+(i+1);
+            card.progress.text=Progress.Done(i) ? "Complete" : count>0 ? $"{count}/6 elements" : "Unopened";
             var names=System.Array.ConvertAll(Catalog.Packages[i],id => Catalog.Get(id).name.ToLowerInvariant());
             card.items.text=string.Join(", ",names);
             for (int k=0;k<card.tiles.Length && k<infos.Count;k++) card.tiles[k].Set(infos[k],Progress.Has(infos[k].symbol),false);
@@ -123,6 +123,6 @@ public class MainMenuController : MonoBehaviour
         Sfx.Play(Sfx.Kind.Click);
         Progress.SelectedPackage=package;
         // Saat pertama kali bermain, pemain masuk ke tutorial dulu sebelum Kiriman 1.
-        SceneManager.LoadScene(!Progress.TutorialDone && package==0 ? Progress.TutorialScene : gameplayScene);
+        SceneManager.LoadScene(gameplayScene);
     }
 }

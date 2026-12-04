@@ -13,26 +13,26 @@ public class BlenderContents : MonoBehaviour
     // Tinggi barang dari bibir gelas sebelum masuk dan setelah keluar.
     const float OpeningHeight=.4f;
 
-    [Tooltip("Titik bawah barang di dalam gelas, tepat di atas mata pisau.")]
+    [Tooltip("Base position for items in the jar, just above the blade.")]
     public Transform holder;
-    [Tooltip("Isi bubur atau serbuk. Pivot-nya ada di dasar.")]
+    [Tooltip("Slurry or powder fill with its pivot at the base.")]
     public Transform fill;
-    [Tooltip("Gundukan di atas isi. Hanya tampil untuk serbuk.")]
+    [Tooltip("Mound on top of the fill. Visible for powder only.")]
     public GameObject mound;
     public ParticleSystem chips;
-    [Tooltip("Material isi gelas. Warnanya diganti sesuai hasil.")]
+    [Tooltip("Material for the jar fill. Its color follows the result.")]
     public Material fillMaterial;
 
-    [Header("Proses")]
-    [Tooltip("Lama proses sampai selesai (detik).")]
+    [Header("Blending")]
+    [Tooltip("Time to complete blending, in seconds.")]
     [Min(.1f)] public float blendTime=1.6f;
-    [Tooltip("Ukuran terbesar barang di dalam gelas. Harus lebih kecil dari celah tutup.")]
+    [Tooltip("Maximum item size inside the jar. Keep it smaller than the lid opening.")]
     [Min(.1f)] public float itemSize=.5f;
-    [Tooltip("Ukuran kelompok fragmen di dalam gelas.")]
+    [Tooltip("Size of the fragment cluster inside the jar.")]
     [Min(.1f)] public float fragmentsSize=.56f;
     [Min(0f)] public float slurryHeight=.5f;
     [Min(0f)] public float powderHeight=.3f;
-    [Tooltip("Jarak getaran blender.")]
+    [Tooltip("Blender vibration distance.")]
     [Min(0f)] public float vibration=.018f;
 
     public TableItem Item { get; private set; }
@@ -87,9 +87,9 @@ public class BlenderContents : MonoBehaviour
     // Hasilnya null kalau barang bisa masuk.
     public string RejectReason(TableItem item)
     {
-        if (phase!=Phase.Empty) return "Blender masih berisi";
-        if (machine.IsOn) return "Matikan blender dulu";
-        if (!item.Item || item.Item.Def==null) return "Kardus terlalu besar untuk blender";
+        if (phase!=Phase.Empty) return "The Blender still has something inside";
+        if (machine.IsOn) return "Turn off the Blender first";
+        if (!item.Item || item.Item.Def==null) return "The box is too big for the Blender";
         var rule=Catalog.Rule(item.Item.Def,ToolType.Blender);
         return rule.change==Change.Reject ? rule.message : null;
     }
