@@ -25,6 +25,8 @@ public static partial class GameBuilder
         Save("ui_round",128,(x,y) => Fill(RoundRect(x,y,.5f,.5f,.5f,.5f,.34f),128),44);
         Save("ui_shadow",128,(x,y) => Mathf.Pow(Mathf.Clamp01(1f-Mathf.Max(0f,RoundRect(x,y,.5f,.5f,.3f,.3f,.2f))/.2f),2.2f)*.55f,56);
         Save("ui_circle",128,(x,y) => Fill(Circle(x,y,.5f,.5f,.49f),128));
+        // Garis tepi bersudut bulat untuk menyorot tombol di tutorial.
+        Save("ui_outline",128,(x,y) => Fill(Mathf.Abs(RoundRect(x,y,.5f,.5f,.45f,.45f,.32f))-.03f,128),46);
         Save("ui_ring",128,(x,y) => Fill(Mathf.Abs(Circle(x,y,.5f,.5f,.44f))-.045f,128));
         Save("ui_grid",64,(x,y) => .03f+.07f*Mathf.Max(Line1D(x),Line1D(y)),0,true);
 

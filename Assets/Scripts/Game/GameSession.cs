@@ -14,6 +14,9 @@ public class GameSession : MonoBehaviour
     public CompletePanel complete;
     [Tooltip("Kosongkan untuk memakai package dari menu. Isi untuk scene tes.")]
     public bool sandbox;
+    [Tooltip("Mode tutorial: kardus, kirim ulang, dan panel selesai diatur oleh TutorialDirector.")]
+    public bool tutorial;
+    public string[] tutorialTargets={ "C","H","O" };
 
     public int Package { get; private set; }
 
@@ -26,13 +29,14 @@ public class GameSession : MonoBehaviour
 
     void Start()
     {
-        Package=Mathf.Clamp(Progress.SelectedPackage,0,Catalog.Packages.Length-1);
-        foreach (var info in Elements.OfPackage(Package)) targets.Add(info.symbol);
+        Package=tutorial ? 0 : Mathf.Clamp(Progress.SelectedPackage,0,Catalog.Packages.Length-1);
+        if (tutorial) targets.AddRange(tutorialTargets);
+        else foreach (var info in Elements.OfPackage(Package)) targets.Add(info.symbol);
         Item.Announced+=OnAnnounced;
         Item.Removed+=OnRemoved;
         if (hud) hud.Setup(this,Package,targets);
         if (sandbox) SpawnSandbox();
-        else StartCoroutine(FirstDelivery());
+        else if (!tutorial) StartCoroutine(FirstDelivery());
     }
 
     void OnDestroy()
@@ -51,7 +55,7 @@ public class GameSession : MonoBehaviour
         tools.ShowMessage("Kiriman datang! Klik kardus untuk membukanya.");
     }
 
-    TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen)
+    public TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen)
     {
         var box=Instantiate(library.box,spot+Vector3.up*6f,Quaternion.Euler(0f,Random.Range(-8f,8f),0f),interactions.itemsRoot);
         box.transform.localScale*=scale;
@@ -137,7 +141,7 @@ public class GameSession : MonoBehaviour
             Effects.Sparkle(item.Table.Bounds.center+Vector3.up*.3f,14);
             Sfx.Play(Sfx.Kind.Chime);
         }
-        if (!completed && found.Count>=targets.Count && targets.Count>0) StartCoroutine(Complete());
+        if (!completed && !tutorial && found.Count>=targets.Count && targets.Count>0) StartCoroutine(Complete());
     }
 
     IEnumerator Complete()
@@ -152,7 +156,7 @@ public class GameSession : MonoBehaviour
     // ---------- Kirim ulang ----------
     void ScheduleCheck()
     {
-        if (sandbox || !isActiveAndEnabled) return;
+        if (sandbox || tutorial || !isActiveAndEnabled) return;
         if (check!=null) StopCoroutine(check);
         check=StartCoroutine(CheckLater());
     }
@@ -236,8 +240,12 @@ public class GameSession : MonoBehaviour
         };
     }
 
+    public event System.Action HintShown;
+    public event System.Action Cleaned;
+
     public void ShowHint()
     {
+        HintShown?.Invoke();
         Sfx.Play(Sfx.Kind.Chime,.5f);
         tools.ShowMessage(Hint());
     }
@@ -255,6 +263,7 @@ public class GameSession : MonoBehaviour
             StartCoroutine(Shrink(item));
             count++;
         }
+        Cleaned?.Invoke();
         Sfx.Play(count>0 ? Sfx.Kind.Whoosh : Sfx.Kind.Soft);
         tools.ShowMessage(count>0 ? $"{count} sisa dibersihkan" : "Tidak ada sisa yang perlu dibersihkan");
     }

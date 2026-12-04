@@ -5523,7 +5523,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.027992075, y: 0.027992073, z: 0.0034168432}
+  m_Size: {x: 0.027992073, y: 0.02799207, z: 0.0034168432}
   m_Center: {x: 0, y: 2.251486e-16, z: 0.010489473}
 --- !u!4 &5409239333107121878 stripped
 Transform:

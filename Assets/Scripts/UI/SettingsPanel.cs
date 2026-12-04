@@ -12,6 +12,8 @@ public class SettingsPanel : MonoBehaviour
     public Button reset;
     public TMP_Text resetLabel;
     public Button close;
+    [Tooltip("Boleh kosong. Membuka scene tutorial lagi.")]
+    public Button tutorial;
 
     bool confirming;
 
@@ -22,6 +24,12 @@ public class SettingsPanel : MonoBehaviour
         effects.onValueChanged.AddListener(value => Sfx.EffectVolume=value);
         close.onClick.AddListener(Close);
         reset.onClick.AddListener(ResetProgress);
+        if (tutorial) tutorial.onClick.AddListener(() =>
+        {
+            Sfx.Play(Sfx.Kind.Click);
+            Progress.SelectedPackage=0;
+            UnityEngine.SceneManagement.SceneManager.LoadScene(Progress.TutorialScene);
+        });
     }
 
     public void Open()

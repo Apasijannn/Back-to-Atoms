@@ -29,16 +29,19 @@ public static partial class GameBuilder
     {
         BuildGameplay(library,tools,GameScene,false);
         BuildGameplay(library,tools,TestScene,true);
-        BuildMenu(library);
+        BuildGameplay(library,tools,TutorialScene,false,true);
+        BuildMenu();
+        // Urutan harus sama dengan Progress.MenuScene, GameplayScene, dan TutorialScene.
         EditorBuildSettings.scenes=new[]
         {
             new EditorBuildSettingsScene(MenuScene,true),
             new EditorBuildSettingsScene(GameScene,true),
+            new EditorBuildSettingsScene(TutorialScene,true),
         };
     }
 
     // ---------- Lingkungan meja ----------
-    static Camera Environment(Color background)
+    static Camera Environment(Color background,bool makeTable=true)
     {
         RenderSettings.ambientMode=AmbientMode.Trilight;
         RenderSettings.ambientSkyColor=Hex("#F3F1EA");
@@ -67,6 +70,9 @@ public static partial class GameBuilder
         var look=new GameObject("Pengaturan toon").AddComponent<ToonLook>();
         look.settings=ToonSettingsAsset();
         look.settings.Apply();
+
+        // Menu utama (lab malam) memakai ruangan sendiri, tanpa meja dan suasana gameplay.
+        if (!makeTable) return camera;
 
         // Post-processing (Assets/Art/PostProcess/Suasana.asset), berkas cahaya, dan debu.
         Atmosphere(camera);
@@ -133,7 +139,7 @@ public static partial class GameBuilder
     }
 
     // ---------- Gameplay ----------
-    static void BuildGameplay(ItemLibrary library,ToolSet tools,string path,bool sandbox)
+    static void BuildGameplay(ItemLibrary library,ToolSet tools,string path,bool sandbox,bool tutorial=false)
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var camera=Environment(Hex("#DDEBE6"));
@@ -185,6 +191,8 @@ public static partial class GameBuilder
         session.cards=card;
         session.complete=complete;
         session.sandbox=sandbox;
+        session.tutorial=tutorial;
+        if (tutorial) BuildTutorialUi(canvas,session,controller,hud,card,collection,camera,interactions);
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),path);
     }
 
@@ -380,7 +388,7 @@ public static partial class GameBuilder
 
     static SettingsPanel BuildSettings(Transform canvas)
     {
-        var (overlay,card)=Overlay(canvas,"Pengaturan",new Vector2(600f,520f));
+        var (overlay,card)=Overlay(canvas,"Pengaturan",new Vector2(600f,600f));
         var panel=overlay.gameObject.AddComponent<SettingsPanel>();
         panel.overlay=overlay;
         panel.card=card;
@@ -392,6 +400,7 @@ public static partial class GameBuilder
         var (reset,resetLabel)=Button(card,"Hapus progres","Hapus progres",new Vector2(.5f,1f),new Vector2(0f,-310f),new Vector2(300f,64f),false);
         panel.reset=reset;
         panel.resetLabel=resetLabel;
+        panel.tutorial=Button(card,"Ulangi tutorial","Ulangi tutorial",new Vector2(.5f,1f),new Vector2(0f,-390f),new Vector2(300f,64f),false).Item1;
         panel.close=Button(card,"Selesai","Selesai",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(300f,72f),true).Item1;
         return panel;
     }
@@ -413,55 +422,16 @@ public static partial class GameBuilder
     }
 
     // ---------- Menu utama ----------
-    static void BuildMenu(ItemLibrary library)
+    static void BuildMenu()
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
-        var camera=Environment(Hex("#E3EEE9"));
+        BuildMenuSet();
         Audio();
         new GameObject("Efek",typeof(Effects)).GetComponent<Effects>().particleMaterial=EffectMaterial();
 
-        // Barang dari ketiga kiriman mengapung di sisi kanan.
-        var backdrop=new GameObject("Latar").AddComponent<MenuBackdrop>();
-        backdrop.view=camera;
-        var floaters=new List<Transform>();
-        var spots=new (string id,Vector3 position,float turn)[]
-        {
-            ("pisang",new Vector3(.6f,0f,1.9f),20f),("segelas_es",new Vector3(5.5f,0f,2.3f),0f),("garam",new Vector3(1.3f,0f,-.7f),-15f),
-            ("telur",new Vector3(4.7f,0f,-1.1f),0f),("zamrud",new Vector3(6.4f,0f,.1f),30f),("kaleng_soda",new Vector3(2.5f,0f,3f),10f),
-            ("korek",new Vector3(.5f,0f,-2.7f),-25f),("balon",new Vector3(6.6f,0f,3.6f),0f),("kamera",new Vector3(3.3f,0f,-2.6f),0f),
-        };
-        foreach (var (id,position,turn) in spots)
-        {
-            var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(ItemFolder+id+".prefab");
-            if (!prefab) continue;
-            var copy=(GameObject)PrefabUtility.InstantiatePrefab(prefab);
-            copy.transform.SetPositionAndRotation(position,Quaternion.Euler(0f,turn,0f));
-            copy.transform.SetParent(backdrop.transform,true);
-            floaters.Add(copy.transform);
-        }
-        var box=(GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ToolFolder+"kardus.prefab"));
-        box.transform.SetPositionAndRotation(new Vector3(3.3f,0f,.8f),Quaternion.Euler(0f,-12f,0f));
-        box.transform.SetParent(backdrop.transform,true);
-        backdrop.floaters=floaters.ToArray();
-
         var canvas=Canvas("Canvas");
         var controller=new GameObject("Menu").AddComponent<MainMenuController>();
-        var main=Card(canvas,"Panel utama",new Vector2(0f,.5f),new Vector2(90f,0f),new Vector2(640f,900f),new Vector2(0f,.5f),new Color(1f,1f,1f,.94f));
-        main.gameObject.AddComponent<CanvasGroup>();
-        controller.mainPanel=main;
-        var logo=Rect(main,"Logo",new Vector2(.5f,1f),new Vector2(0f,-56f),new Vector2(132f,132f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
-        logo.sprite=LoadSprite("logo_atom");
-        logo.color=Terra;
-        Text(main,"Judul","Back to Atoms",80f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-196f),new Vector2(600f,96f),new Vector2(.5f,1f));
-        Text(main,"Tagline","Urai benda sehari-hari sampai ketemu unsur di dalamnya.",27f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-290f),new Vector2(520f,76f),new Vector2(.5f,1f));
-        var (play,playLabel)=Button(main,"Main","Mulai main",new Vector2(.5f,1f),new Vector2(0f,-400f),new Vector2(500f,84f),true);
-        controller.play=play;
-        controller.playLabel=playLabel;
-        controller.choose=Button(main,"Pilih kiriman","Pilih kiriman",new Vector2(.5f,1f),new Vector2(0f,-500f),new Vector2(500f,76f),false).Item1;
-        controller.collection=Button(main,"Koleksi","Koleksi unsur",new Vector2(.5f,1f),new Vector2(0f,-590f),new Vector2(500f,76f),false).Item1;
-        controller.settings=Button(main,"Pengaturan","Pengaturan",new Vector2(.5f,1f),new Vector2(0f,-680f),new Vector2(500f,76f),false).Item1;
-        controller.quit=Button(main,"Keluar","Keluar",new Vector2(.5f,1f),new Vector2(0f,-770f),new Vector2(500f,76f),false).Item1;
-        Text(canvas,"Kredit","Gamevidia · Arkavidia 11.0 · Tema Back to Basics",20f,new Color(.18f,.23f,.25f,.6f),TextAlignmentOptions.Right,FontStyles.Normal,new Vector2(1f,0f),new Vector2(-36f,26f),new Vector2(800f,32f),new Vector2(1f,0f));
+        BuildMenuFront(canvas,controller);
 
         // Pilih kiriman.
         var (packages,packagesCard)=Overlay(canvas,"Pilih kiriman",new Vector2(1500f,760f));

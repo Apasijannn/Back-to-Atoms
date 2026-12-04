@@ -376,7 +376,7 @@ public static partial class GameBuilder
         var model=new GameObject("model");
         Fitted(TeamNode("salt.fbx","salt"),.72f).transform.SetParent(model.transform,true);
         var bounds=BoundsOf(model);
-        Label3D(model,"GARAM",new Vector3(0f,bounds.max.y+.005f,0f),new Vector3(90f,0f,0f),1.45f,Hex("#8FA9B3"));
+        Label3D(model,"SALT",new Vector3(0f,bounds.max.y+.005f,0f),new Vector3(90f,0f,0f),1.45f,Hex("#8FA9B3"));
         return model;
     }
 

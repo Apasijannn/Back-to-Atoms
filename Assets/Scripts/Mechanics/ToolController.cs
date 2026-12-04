@@ -34,6 +34,7 @@ public class ToolController : MonoBehaviour
     public BlenderMachine Blender { get; private set; }
     public ToolType ActiveType => ActiveTool ? ActiveTool.type : ToolType.Hand;
     public bool Locked { get; set; }
+    public bool KeepDraggingOverUi { get; set; }
 
     readonly Dictionary<ToolType,TableTool> tools=new Dictionary<ToolType,TableTool>();
     TableItem hovered;
@@ -228,7 +229,8 @@ public class ToolController : MonoBehaviour
         SetHovered(overUI || pressed || holdingLid ? null : item);
         if (down && !overUI && !(machine && Blender==machine && PressBlender(position,machine.PartOf(hit.collider),target)))
             Press(position,item,tool,target);
-        if (held && !overUI) Hold(position,ray,item,target);
+        bool capturedDrag=KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand;
+        if (held && (!overUI || capturedDrag)) Hold(position,ray,item,target);
         else if (!held) StopTorch();
         if (ActiveTool) ActiveTool.Follow(target,gameCamera.transform);
         if (up) Release();

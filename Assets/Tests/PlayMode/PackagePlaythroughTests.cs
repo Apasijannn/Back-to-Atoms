@@ -190,6 +190,11 @@ namespace Urai.Tests
             var target=new RenderTexture(1600,900,24,RenderTextureFormat.ARGB32) { antiAliasing=4 };
             var previous=camera.targetTexture;
             camera.targetTexture=target;
+            var tutorial=Object.FindFirstObjectByType<TutorialDirector>();
+            if (tutorial) tutorial.RefreshCamera();
+            Canvas.ForceUpdateCanvases();
+            // Sorotan tutorial dihitung ulang untuk ukuran gambar ini.
+            foreach (var spot in Object.FindObjectsByType<SpotlightOverlay>(FindObjectsSortMode.None)) spot.Refresh();
             Canvas.ForceUpdateCanvases();
             camera.Render();
             RenderTexture.active=target;
@@ -198,6 +203,7 @@ namespace Urai.Tests
             texture.Apply();
             RenderTexture.active=null;
             camera.targetTexture=previous;
+            if (tutorial) tutorial.RefreshCamera();
             File.WriteAllBytes($"Logs/shots/{name}.png",texture.EncodeToPNG());
             Object.Destroy(texture);
             target.Release();

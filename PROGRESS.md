@@ -63,6 +63,21 @@ Kontrol: klik untuk membuka, seret untuk memindahkan, tombol 1–4 untuk Pisau/B
 - EditMode: 5/5 lulus. PlayMode: 4/4 lulus (menu dan ketiga package selesai sampai panel "Kiriman selesai").
 - Hasil dicek lewat screenshot otomatis, belum dimainkan manual dengan mouse. Rasa geser, kecepatan blowtorch, dan ukuran barang tetap perlu dicoba tim.
 
+## Tutorial (4 Desember 2026)
+
+- Scene terpisah `Assets/Scenes/Tutorial.unity` (Build Settings index 2). Dibuka otomatis saat pemain pertama kali menekan **Mulai main**, lalu lanjut ke Kiriman 1. Bisa dilewati lewat tombol di kanan bawah, dan bisa diulang lewat **Pengaturan → Ulangi tutorial**.
+- Alur mengikuti tutorial *Cards Camera Action* (Gamevidia Arkavidia 10.0):
+  1. **Panel pengenalan** di tengah layar, 3 halaman: konsep game, tujuan (3 kiriman, 18 unsur), dan cara belajar.
+  2. **Tur UI dengan spotlight**: layar digelapkan dan satu elemen disorot bergantian, dengan teks di sebelahnya. Klik di mana saja, Spasi, atau Enter untuk lanjut. Yang disorot: toolbar, Pisau, Blowtorch, Blender, Baterai Setrum, Bersihkan, unsur target, tombol Koleksi, tabel unsur, contoh kartu unsur, Petunjuk, Menu, dan pesan alat.
+  3. **Demo karbon dari pisang**: buka kardus → kupas pisang → Blowtorch pada kulit sampai jadi arang → kembali ke Tangan → panggil Blender → haluskan arang → kartu C. Lubang spotlight hanya terbuka di barang atau tombol yang harus dipakai, dan pemain melakukannya sendiri.
+- Kode: `Scripts/Game/TutorialDirector.cs`, `Scripts/UI/SpotlightOverlay.cs`, `Editor/GameBuilderTutorial.cs`.
+- Tes: `Tests/PlayMode/TutorialTests.cs` menjalankan semua langkah dan menyimpan screenshot di `Logs/shots/tutorial_*.png`.
+
+## Model tim (4 Desember 2026)
+
+- Semua barang memakai model tim seperti di scene `VisualTest.unity`: telur (`egg.fbx`), kembang api, pasta gigi (`Toothpaste.fbx`), kaleng (`can.fbx`), sabun (`soap.fbx`), bohlam, dan garam (`salt.fbx`) bertuliskan **SALT**.
+- `camera.fbx` menggantikan lampu meja di Kiriman 3. Isinya rangka kamera, baterai kamera (lembaran litium), dan lampu indikator neon. Nama barang di game menjadi Kamera, Rangka kamera, dan Baterai kamera. Id barang tidak berubah.
+
 ## Belum dikerjakan
 
 - Kursor Tangan 2D (6.2) masih memakai kursor sistem.

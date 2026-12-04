@@ -34,6 +34,13 @@ public class MainMenuController : MonoBehaviour
     public RectTransform warningCard;
     public Button warningOk;
     public int gameplayScene=1;
+    [Header("Kartu dan koleksi di layar utama")]
+    public RectTransform[] introCards;
+    public TMP_Text playHint;
+    public ElementTile[] collectionTiles;
+    public TMP_Text collectionCount;
+
+    int shownCount=-1;
 
     void Start()
     {
@@ -52,6 +59,7 @@ public class MainMenuController : MonoBehaviour
         packagesOverlay.gameObject.SetActive(false);
         bool started=Progress.Found.Count>0;
         playLabel.text=started ? "Lanjutkan" : "Mulai main";
+        if (playHint) playHint.text=$"Kiriman {Progress.NextPackage()+1}";
         // Peringatan keamanan konten saat game pertama kali dibuka (DESIGN_SYSTEM 11).
         warning.gameObject.SetActive(!Progress.WarningSeen);
         warningOk.onClick.AddListener(() =>
@@ -68,8 +76,26 @@ public class MainMenuController : MonoBehaviour
     {
         var group=mainPanel.GetComponent<CanvasGroup>();
         if (group) group.alpha=0f;
+        foreach (var card in introCards) if (card) card.localScale=Vector3.zero;
         yield return new WaitForSeconds(.15f);
-        yield return UiKit.Pop(mainPanel,.5f,.94f);
+        StartCoroutine(UiKit.Pop(mainPanel,.5f,.97f));
+        // Kartu menu muncul satu per satu, seperti kartu yang dibagikan ke meja.
+        foreach (var card in introCards)
+        {
+            if (!card) continue;
+            yield return new WaitForSeconds(.07f);
+            StartCoroutine(UiKit.Pop(card,.32f,.4f));
+        }
+    }
+
+    // Tabel kecil 18 unsur ikut berubah saat koleksi bertambah atau dihapus.
+    void Update()
+    {
+        if (collectionTiles==null || collectionTiles.Length==0 || shownCount==Progress.Found.Count) return;
+        shownCount=Progress.Found.Count;
+        for (int i=0;i<collectionTiles.Length && i<Elements.All.Length;i++)
+            collectionTiles[i].Set(Elements.All[i],Progress.Has(Elements.All[i].symbol),false);
+        if (collectionCount) collectionCount.text=$"KOLEKSI  {shownCount}/{Elements.All.Length}";
     }
 
     void OpenPackages()
@@ -96,6 +122,7 @@ public class MainMenuController : MonoBehaviour
     {
         Sfx.Play(Sfx.Kind.Click);
         Progress.SelectedPackage=package;
-        SceneManager.LoadScene(gameplayScene);
+        // Saat pertama kali bermain, pemain masuk ke tutorial dulu sebelum Kiriman 1.
+        SceneManager.LoadScene(!Progress.TutorialDone && package==0 ? Progress.TutorialScene : gameplayScene);
     }
 }
