@@ -9,12 +9,11 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using Object=UnityEngine.Object;
 
-// Scene MainMenu, Gameplay, dan MechanicTest beserta seluruh UI-nya.
+// Scene MainMenu, Gameplay, dan Tutorial beserta seluruh UI-nya.
 public static partial class GameBuilder
 {
     public const string MenuScene="Assets/Scenes/MainMenu.unity";
     public const string GameScene="Assets/Scenes/Gameplay.unity";
-    public const string TestScene="Assets/Scenes/MechanicTest.unity";
 
     // Palet (DESIGN_SYSTEM 8.1).
     static readonly Color Panel=Hex("#FFFFFF");
@@ -27,8 +26,8 @@ public static partial class GameBuilder
 
     static void BuildScenes(ItemLibrary library,ToolSet tools)
     {
+        KeepScenery();
         BuildGameplay(library,tools,GameScene,false);
-        BuildGameplay(library,tools,TestScene,true);
         BuildGameplay(library,tools,TutorialScene,false,true);
         BuildMenu();
         // Urutan harus sama dengan Progress.MenuScene, GameplayScene, dan TutorialScene.
@@ -78,50 +77,26 @@ public static partial class GameBuilder
         // Post-processing (Assets/Art/PostProcess/Suasana.asset), berkas cahaya, dan debu.
         Atmosphere(camera);
 
-        var wood=Toon("meja_kayu","#E8DCC8");
-        var edge=Toon("meja_tepi","#D6C3A3");
-        var table=new GameObject("Meja");
-        Part(table,PrimitiveType.Cube,"Permukaan",new Vector3(0f,-.25f,0f),Vector3.zero,new Vector3(17.6f,.5f,13.2f),wood,true);
-        Part(table,PrimitiveType.Cube,"Tepi depan",new Vector3(0f,-.62f,-6.62f),Vector3.zero,new Vector3(17.8f,.3f,.3f),edge);
-        var mat=Toon("alas_potong",Hex("#CFE8DF"),true);
-        mat.SetTexture("_BaseMap",LoadSprite("ui_grid") ? LoadSprite("ui_grid").texture : null);
-        mat.SetTextureScale("_BaseMap",new Vector2(5.2f,4.8f));
-        Part(table,PrimitiveType.Cube,"Alas potong",new Vector3(0f,.012f,-.25f),Vector3.zero,new Vector3(10.4f,.025f,9.6f),mat);
-        // Tempat alat dan blender diberi alas kecil supaya terlihat sebagai rak.
-        var tray=Toon("alas_rak","#DCCDB3");
-        Part(table,PrimitiveType.Cylinder,"Alas blender",new Vector3(-6.6f,.006f,0f),Vector3.zero,new Vector3(2.6f,.006f,2.6f),tray);
-        foreach (var z in new[] { 2.3f,-.2f,-2.7f })
-            Part(table,PrimitiveType.Cylinder,"Alas alat",new Vector3(6.7f,.006f,z),Vector3.zero,new Vector3(1.9f,.006f,1.9f),tray);
-
+        // Meja dan pemandangan ada di prefab Latar (GameBuilderScenery.cs). Alat ditaruh bebas, jadi tidak ada alas rak.
+        PlaceScenery();
         return camera;
     }
 
-    // Percobaan tampilan, hanya di scene MechanicTest: lampu putih, kamera perspective, dan meja tanpa alas bulat.
-    // Kalau sudah cocok, nilainya bisa dipindah ke Environment supaya scene Gameplay ikut.
-    // Posisi dan sudut kamera disimpan dari scene MechanicTest.
-    static readonly Vector3 TestCameraPosition=new Vector3(0f,7.3f,-10f);
-    static readonly Vector3 TestCameraAngle=new Vector3(40f,0f,0f);
-    const float TestFov=35f;       // field of view vertikal
+    // Kamera perspective Gameplay dan Tutorial, dari scene MechanicTest yang sudah dihapus.
+    static readonly Vector3 GameCameraPosition=new Vector3(0f,7.3f,-10f);
+    static readonly Vector3 GameCameraAngle=new Vector3(40f,0f,0f);
+    const float GameFov=35f;       // field of view vertikal
+    // Warna lampu dari scene VisualTest. Sudutnya tetap 52°, supaya bayangan tidak memanjang melintasi meja.
+    static readonly Color GameLight=Hex("#FFB070");
 
-    static void TestView(Camera camera)
+    static void GameView(Camera camera)
     {
         camera.orthographic=false;
-        camera.fieldOfView=TestFov;
+        camera.fieldOfView=GameFov;
         camera.nearClipPlane=.3f;
         camera.farClipPlane=60f;
-        camera.transform.SetPositionAndRotation(TestCameraPosition,Quaternion.Euler(TestCameraAngle));
-
-        var light=GameObject.Find("Cahaya").GetComponent<Light>();
-        light.color=Color.white;
-        light.intensity=1f;
-
-        // Alas bulat di bawah blender dan alat dihapus, karena di scene ini alat bisa ditaruh bebas di meja.
-        var table=GameObject.Find("Meja").transform;
-        for (int i=table.childCount-1;i>=0;i--)
-        {
-            var part=table.GetChild(i);
-            if (part.name=="Alas blender" || part.name=="Alas alat") Object.DestroyImmediate(part.gameObject);
-        }
+        camera.transform.SetPositionAndRotation(GameCameraPosition,Quaternion.Euler(GameCameraAngle));
+        GameObject.Find("Cahaya").GetComponent<Light>().color=GameLight;
     }
 
     static Sfx Audio()
@@ -151,7 +126,7 @@ public static partial class GameBuilder
     {
         EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var camera=Environment(Hex("#DDEBE6"));
-        if (sandbox) TestView(camera);
+        GameView(camera);
         Audio();
         var systems=new GameObject("Sistem");
         var effects=systems.AddComponent<Effects>();
@@ -180,7 +155,7 @@ public static partial class GameBuilder
         controller.itemsRoot=interactions.itemsRoot;
 
         var hud=BuildHud(canvas,controller,camera,sandbox);
-        if (sandbox) FreeToolTable(controller);
+        FreeToolTable(controller);
         var card=BuildCard(canvas,controller);
         var complete=BuildComplete(canvas,controller);
         var collection=BuildCollection(canvas,card,controller);

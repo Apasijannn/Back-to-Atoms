@@ -6,7 +6,7 @@ A cozy game for Gamevidia Arkavidia 11.0. Take everyday objects apart with the h
 
 1. Install **Unity 6000.3.23f1** through Unity Hub, then open this folder.
 2. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity) and press **Play**. New players start with a banana demo in [Gameplay.unity](Assets/Scenes/Gameplay.unity) when they open Shipment 1. Carbon from the demo counts toward Shipment 1. The ice and salt then arrive on the same workbench.
-3. Choose **Settings → Replay tutorial** to start the demo again with your existing collection. To test individual mechanics, open [MechanicTest.unity](Assets/Scenes/MechanicTest.unity) and press F1, F2, or F3.
+3. Choose **Settings → Replay tutorial** to start the demo again with your existing collection.
 
 Run **Tools → Back to Atoms → Build Game** after changing layout generators, models, or prefabs. This regenerates the scenes, UI sprites, and generated prefabs. Make layout changes in the generator code so they survive regeneration.
 

@@ -40,6 +40,8 @@ public class ToolController : MonoBehaviour
     public ToolType ActiveType => ActiveTool ? ActiveTool.type : ToolType.Hand;
     public bool Locked { get; set; }
     public bool KeepDraggingOverUi { get; set; }
+    // Mode bebas: blender sedang dibawa dan belum ditaruh di meja.
+    public bool CarryingBlender => carryingBlender;
 
     readonly Dictionary<ToolType,TableTool> tools=new Dictionary<ToolType,TableTool>();
     TableItem hovered;
@@ -163,7 +165,7 @@ public class ToolController : MonoBehaviour
         return tool;
     }
 
-    // Penanda tempat alat di scene, misalnya di MechanicTest. Kalau tidak ada, alat memakai posisi bawaan di atas.
+    // Penanda tempat alat di scene Gameplay dan Tutorial. Kalau tidak ada, alat memakai posisi bawaan di atas.
     static ToolPlace Place(ToolType type)
     {
         foreach (var place in FindObjectsByType<ToolPlace>(FindObjectsSortMode.None))

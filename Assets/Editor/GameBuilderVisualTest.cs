@@ -88,7 +88,8 @@ public static partial class GameBuilder
 
         var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
         var camera=Environment(Hex("#DDEBE6"));
-        Object.DestroyImmediate(GameObject.Find("Meja"));
+        // Meja ada di dalam prefab Latar, jadi seluruh Latar yang dihapus.
+        Object.DestroyImmediate(GameObject.Find("Latar"));
         var root=new GameObject("Tes visual").transform;
 
         float z=0f;

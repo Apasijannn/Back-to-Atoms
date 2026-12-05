@@ -45,6 +45,7 @@ public class TutorialDirector : MonoBehaviour
     Coroutine lineReveal;
     TMP_Text revealingLine;
     float cameraSize;
+    float cameraFov;
     readonly HashSet<string> announced=new HashSet<string>();
     const int TourStepCount=13;
 
@@ -58,7 +59,11 @@ public class TutorialDirector : MonoBehaviour
          "Find <b>carbon</b> in a banana, then explore on your own."),
     };
 
-    void Awake() => cameraSize=gameCamera.orthographicSize;
+    void Awake()
+    {
+        cameraSize=gameCamera.orthographicSize;
+        cameraFov=gameCamera.fieldOfView;
+    }
 
     public void Begin()
     {
@@ -85,9 +90,15 @@ public class TutorialDirector : MonoBehaviour
 
     public void RefreshCamera()
     {
-        // Jaga rak alat kiri dan kanan tetap terlihat di jendela yang lebih sempit.
-        float widthFit=cameraSize*(16f/9f)/Mathf.Max(.01f,gameCamera.aspect);
-        gameCamera.orthographicSize=Mathf.Max(cameraSize,widthFit);
+        // Jaga sisi kiri dan kanan meja tetap terlihat di jendela yang lebih sempit dari 16:9.
+        float aspect=Mathf.Max(.01f,gameCamera.aspect);
+        if (gameCamera.orthographic)
+        {
+            gameCamera.orthographicSize=Mathf.Max(cameraSize,cameraSize*(16f/9f)/aspect);
+            return;
+        }
+        float halfWidth=Mathf.Tan(cameraFov*.5f*Mathf.Deg2Rad)*16f/9f;
+        gameCamera.fieldOfView=Mathf.Max(cameraFov,2f*Mathf.Atan(halfWidth/aspect)*Mathf.Rad2Deg);
     }
 
     void Advance()
@@ -232,6 +243,12 @@ public class TutorialDirector : MonoBehaviour
 
         Guide(() => UiRect(tools.blenderButton),"Bring out the Blender","Click the tool or press <b>3</b>.");
         yield return Until(() => tools.Blender);
+        // Di mode bebas, blender ikut kursor sampai ditaruh.
+        if (tools.CarryingBlender)
+        {
+            Guide(null,"Place the Blender","<b>Click</b> an empty spot on the table to put it down.",false);
+            yield return Until(() => tools.Blender && !tools.CarryingBlender);
+        }
         yield return new WaitForSeconds(.4f);
 
         tools.KeepDraggingOverUi=true;

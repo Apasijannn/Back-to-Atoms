@@ -142,6 +142,17 @@ namespace Urai.Tests
             yield return Snap("c_demo_06_blender_button");
             tools.ToggleBlender();
 
+            // Mode bebas: blender ikut kursor, lalu ditaruh dengan klik di meja.
+            yield return Wait(() => director.Heading=="Place the Blender");
+            Assert.IsTrue(tools.CarryingBlender,"The Blender follows the cursor until it is placed");
+            // Di tes, mouse diam di pojok layar. Blender dibawa dulu ke titik kosong di meja, lalu ditaruh di sana.
+            var spot=new Vector3(-3.4f,tools.Blender.transform.position.y,1.2f);
+            tools.Blender.MoveBy(spot-tools.Blender.transform.position);
+            Vector2 place=director.gameCamera.WorldToScreenPoint(new Vector3(spot.x,0f,spot.z));
+            tools.HandlePointer(place,true,true,false,false);
+            tools.HandlePointer(place,false,false,true,false);
+            Assert.IsFalse(tools.CarryingBlender,"A click on the table puts the Blender down");
+
             yield return Wait(() => director.Heading=="Grind the charcoal");
             yield return Snap("c_demo_07_blend");
             var contents=tools.Blender.Contents;

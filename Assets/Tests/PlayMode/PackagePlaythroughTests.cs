@@ -64,6 +64,7 @@ namespace Urai.Tests
             var tools=session.tools;
             Assert.AreEqual(package,session.Package);
             Shot($"p{package+1}_00_box");
+            cardShots=0;
 
             // Open the delivery with the Hand.
             var box=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).First(t => t.GetComponent<BoxOpener>());
@@ -132,11 +133,14 @@ namespace Urai.Tests
             Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"The shipment completion panel should appear");
         }
 
+        static int cardShots;
+
         static void CloseCards(GameSession session)
         {
             for (int i=0;i<10 && session.cards.Showing;i++)
             {
-                if (i==0) Shot($"card_{session.Package+1}_{Time.frameCount}");
+                // Nomor urut, bukan nomor frame, supaya gambar lama ditimpa dan tidak menumpuk tiap tes.
+                if (i==0) Shot($"card_{session.Package+1}_{++cardShots:00}");
                 session.cards.close.onClick.Invoke();
             }
         }

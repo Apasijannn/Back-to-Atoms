@@ -2,7 +2,7 @@ using TMPro;
 using UnityEditor;
 using UnityEngine;
 
-// Scene MechanicTest memakai mode bebas di ToolController: tombol mengambil alat ke tangan,
+// Gameplay dan Tutorial memakai mode bebas di ToolController: tombol mengambil alat ke tangan,
 // klik kanan menjatuhkannya ke meja di bawah kursor, dan alat di meja bisa digeser atau diklik untuk dipakai lagi.
 // Toolbar dibuat lebih kecil. Penanda ToolPlace menentukan tempat badan baterai pertama kali muncul,
 // dan tempat alat lain turun kalau diganti sebelum sempat ditaruh.
@@ -10,7 +10,7 @@ using UnityEngine;
 public static partial class GameBuilder
 {
     public const float FreeToolbarScale=.7f;
-    // Badan baterai muncul lebih ke tengah supaya terlihat jelas dari kamera MechanicTest.
+    // Badan baterai muncul lebih ke tengah supaya terlihat jelas dari kamera game.
     static readonly Vector3 FreeBatterySpot=new Vector3(3.8f,0f,-3f);
 
     // Dipanggil setelah HUD dibuat. Prefab alat dimuat ulang di sini, karena membuat scene baru bisa melepas aset yang dimuat sebelumnya.
@@ -27,7 +27,7 @@ public static partial class GameBuilder
     }
 
     // Membangun ulang prefab alat saja (pisau, blowtorch, baterai, dan blender), misalnya setelah FBX alat diganti.
-    // Scene tidak disentuh. Bayangan di penanda MechanicTest tidak ikut berubah.
+    // Scene tidak disentuh. Bayangan di penanda Gameplay dan Tutorial tidak ikut berubah.
     [MenuItem("Tools/Back to Atoms/Build Tools Only")]
     public static void BuildToolsOnly()
     {

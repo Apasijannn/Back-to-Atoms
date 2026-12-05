@@ -31,9 +31,9 @@ Earlier project notes recorded image generation for item illustrations, tool ico
 ## Run the project
 
 1. Open the project in Unity **6000.3.23f1**.
-2. Choose **Tools → Back to Atoms → Build Game** to regenerate item prefabs in `Assets/Prefabs/Items`, tool prefabs in `Assets/Prefabs/Tools`, UI sprites, and the `MainMenu`, `Gameplay`, and `MechanicTest` scenes. You can run this again as needed.
+2. Choose **Tools → Back to Atoms → Build Game** to regenerate item prefabs in `Assets/Prefabs/Items`, tool prefabs in `Assets/Prefabs/Tools`, UI sprites, and the `MainMenu`, `Gameplay`, and `Tutorial` scenes. You can run this again as needed. Before it rebuilds Gameplay and Tutorial, it saves their **Latar** object to its prefab, so scenery placed there is kept.
 3. Open `Assets/Scenes/MainMenu.unity` and press Play. You can start here directly when testing without asset changes.
-4. `MechanicTest` is a test workbench without a delivery box. Press **F1**, **F2**, or **F3** to spawn that shipment's items.
+4. Put the table, background, and other scenery inside **Latar** in the Gameplay scene. See "Scenery, camera, and light in Gameplay" below.
 5. To build for itch.io, choose **Tools → Back to Atoms → Build WebGL** or **Build Windows**. Output goes to `C:\COMPE\ARKAVIDIA\Builds`.
 
 Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blender, or battery respectively. Right-click or press Esc to return to the hand. Press **?** for a hint.
@@ -116,10 +116,12 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - Only the item prefabs were rebuilt. The glass prop in the main menu keeps its old size until Build Game runs again.
 - EditMode passed **5/5** and PlayMode passed **7/7** in the project.
 
-### Free tools in MechanicTest
+### Free tools in Gameplay and Tutorial
 
-- MechanicTest has no round trays under the blender and tools. Gameplay and Tutorial still have them.
-- `ToolController.freeTools` is on in MechanicTest only:
+This started in MechanicTest. That scene has since been removed, and Gameplay and Tutorial work this way now.
+
+- There are no round trays under the blender and tools.
+- `ToolController.freeTools` is on:
   - A tool button puts the knife or blowtorch straight into the hand. Right-click or Esc drops it on the table under the cursor, where it lies flat. The whole tool stays inside the table edges.
   - Click a tool on the table to pick it up again, or drag it to move it without picking it up. A tool button picks up a tool that is on the table, and puts away a tool that is in the hand.
   - The blender button carries the blender above the table under the cursor. Right-click, Esc, or a left click puts it down. The blender can also be dragged on the table. It moves only when it is off and empty, and items dropped into a moved blender work as before.
@@ -131,8 +133,8 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
   - Dragged items stop at a tool instead of sliding under it.
   - Free spots for new items and results skip tools and the blender.
   - In free mode, an item under a tool or the blender hops to the nearest free spot.
-- The camera is at (0, 7.3, −10), rotated (40, 0, 0), FOV 35. `TestView()` uses these values, so Build Game keeps them.
-- The scene was edited in place, not rebuilt. Build Game rebuilds MechanicTest with free tools, the smaller toolbar, and the camera above, but it puts the markers back at their default spots.
+- The camera is at (0, 7.3, −10), rotated (40, 0, 0), FOV 35. `GameView()` uses these values, so Build Game keeps them.
+- Build Game puts the markers back at their default spots in `GameBuilderToolPlaces.cs`.
 - EditMode passed **5/5** and PlayMode passed **7/7**. A temporary PlayMode test used simulated mouse input to check picking up with the button, dropping under the cursor, the table edge, dragging, carrying and dropping the blender, dropping salt into the moved blender, and the battery body staying in place.
 
 ### Fixes after testing MechanicTest
@@ -157,6 +159,20 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - **Fix in `C:\Blender\Pisang.blend`.** A script moved the inner layer of `Pisang_KulitBawah` and `Pisang_Kulit_1` to `_4` to 4 mm from the outer layer, without crossing it. `Pisang_Kulit_3` is smooth shaded again. It had become flat during an earlier fix. The bend on `Pisang_Daging` saved in the file is now in the game too.
 - The FBX was exported with the same settings, copied to `Assets/Art/Models/Team/Barang/Pisang.fbx`, and the banana item prefabs were rebuilt. Scenes were not rebuilt. A Mobile quality render shows a clean peel. EditMode passed **5/5** and PlayMode passed **7/7**.
 - If other thin models show the same spots, set the Mobile render pipeline asset to shadow distance 25 and resolution 2048. A render with those settings also cleaned the old 1.5 mm peel.
+
+### Scenery, camera, and light in Gameplay
+
+- **MechanicTest was removed.** Its free tools, tool markers, smaller toolbar, and perspective camera are now in Gameplay and Tutorial. Both scenes were edited in place. Build Game no longer makes MechanicTest. `GameSession` still has the sandbox mode with F1–F3, but no scene uses it.
+- **Latar** (`Assets/Prefabs/Scenery/Latar.prefab`) holds the table and the scenery around it. It is placed in Gameplay and Tutorial.
+  - Build Game creates it only if it is missing, so it is yours to edit.
+  - Before Build Game rebuilds Gameplay and Tutorial, it applies the changes made to Latar in each scene to the prefab. Objects placed directly at the root of either scene are moved into Latar first. Only objects Build Game makes itself stay at the root (`BuilderRoots` in `GameBuilderScenery.cs`).
+  - Keep the table top at y = 0, and keep the item area (x −5.1 to 5.1, z −5 to 4.5) flat and clear. Scenery does not need colliders. A collider in front of an item blocks clicks on it.
+  - To make edits show in Tutorial right away, select Latar in Gameplay and choose **Overrides → Apply All**, or edit the prefab directly.
+- **Cutting board grid.** The old 64-pixel grid was stretched over the board, so its lines were blurry and the outer cells were cut off. `Assets/Art/Scenery/meja_grid.png` is a 512-pixel grid made once by code. It has 4 × 4 cells of 0.4 units per tile, trilinear filtering, and anisotropic level 8. The board shows exactly 26 × 24 cells, and its edges fall on grid lines. The board color is still set by the `alas_potong` material, and Build Game no longer overwrites it.
+- **Light color from VisualTest.** Gameplay and Tutorial use #FFB070 at intensity 1.15 with hard shadows, the same as the VisualTest light. The angle stays at 52°, −28°. VisualTest's angle is 20°, which would stretch shadows across the table. Change `GameLight` in `GameBuilderScenes.cs`, or the **Cahaya** light in the scene. The main menu keeps its own light.
+- **Tutorial.** In free mode the Blender follows the cursor after its button is pressed, so a new step, "Place the Blender", asks the player to click the table first. `RefreshCamera` now also widens a perspective camera in windows narrower than 16:9.
+- **Test screenshots** no longer pile up in `Logs/shots`. Card shots are numbered instead of named by frame, so each run overwrites the last.
+- EditMode passed **5/5** and PlayMode passed **7/7**.
 
 ## Remaining work
 
