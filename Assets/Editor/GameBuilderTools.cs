@@ -81,7 +81,8 @@ public static partial class GameBuilder
         return tool.gameObject;
     }
 
-    // Pivot blowtorch ada di badan yang dipegang. Ujung apinya mengarah ke kiri.
+    // Pivot blowtorch adalah titik (0, 0, 0) di file Blender-nya, sekarang di dasar tabung yang dipegang. Ujung apinya mengarah ke kiri.
+    // Tingginya di meja dihitung dari bentuk model, jadi dasar tabung selalu menempel di meja walaupun pivot-nya diganti.
     static GameObject Torch(Material effect)
     {
         var root=new GameObject("blowtorch");
@@ -91,12 +92,11 @@ public static partial class GameBuilder
         var bounds=BoundsOf(model);
         model.transform.localScale*=1.45f/bounds.size.y;
         bounds=BoundsOf(model);
-        model.transform.position-=new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
         AddColliders(model);
         var nozzle=FindDeep(model.transform,"Blowtorch_Ujung").GetComponent<Renderer>().bounds;
         // Ujung dihitung saat root masih di titik nol. Kalau root dipindah dulu, titik ujung ikut bergeser jauh dari kursor.
         var tip=root.transform.InverseTransformPoint(new Vector3(nozzle.min.x,nozzle.center.y,nozzle.center.z));
-        root.transform.position=new Vector3(6.6f,.5f,-.2f);
+        root.transform.position=new Vector3(6.6f,-bounds.min.y,-.2f);
         var tool=Tool(root,ToolType.Torch,tip,25f,new Vector2(.55f,.25f));
         tool.flame=Flame(tool.tip,effect);
         return tool.gameObject;
@@ -207,9 +207,6 @@ public static partial class GameBuilder
         Part(root,PrimitiveType.Cube,"Pita",bounds.center,Vector3.zero,
             new Vector3(bounds.size.x+bandOut*2f,bounds.size.y*.32f,bounds.size.z+bandOut*2f),bandMaterial);
 
-        // Origin kutub ada di atasnya, jadi kabel berangkat dari situ.
-        foreach (var (terminal,sign) in new[] { (plus,"+"),(minus,"−") })
-            Label3D(root,sign,terminal.position+Vector3.up*.005f,new Vector3(90f,0f,0f),4f,Color.white);
         // Tulisan 9V ada di depan pita, warnanya kontras dengan pita.
         var bandColor=bandMaterial.GetColor("_BaseColor");
         Label3D(root,"9V",new Vector3(0f,bounds.center.y,bounds.min.z-bandOut-.005f),Vector3.zero,3.2f,bandColor.grayscale>.5f ? Ink : Color.white);
@@ -217,8 +214,8 @@ public static partial class GameBuilder
         var rig=root.AddComponent<BatteryRig>();
         rig.redTerminal=plus;
         rig.blackTerminal=minus;
-        rig.red=Clamp(root,"Capit merah","capit_merah",scale,plus.position.x,bounds.min.z);
-        rig.black=Clamp(root,"Capit hitam","capit_hitam",scale,minus.position.x,bounds.min.z);
+        rig.red=Clamp(root,"Capit merah","capit_merah",scale,plus.position.x,bounds.min.z,out rig.redEnd);
+        rig.black=Clamp(root,"Capit hitam","capit_hitam",scale,minus.position.x,bounds.min.z,out rig.blackEnd);
         rig.redCable=Line(root,"Kabel merah",LineMaterial("kabel_merah",Hex("#C8453D")),.05f);
         rig.blackCable=Line(root,"Kabel hitam",LineMaterial("kabel_hitam",Hex("#2B3135")),.05f);
         rig.zap=Line(root,"Zap",LineMaterial("zap",new Color(1f,.95f,.6f)),.05f);
@@ -227,9 +224,10 @@ public static partial class GameBuilder
         return tool.gameObject;
     }
 
-    // Pivot capit ada di ujung rahang, yaitu origin objeknya di Blender. Tanpa rotasi, rahangnya mengarah ke bawah (−Y).
-    // Saat diam, capit tidur di depan baterai dengan ujung rahang menghadap kamera.
-    static Transform Clamp(GameObject root,string name,string node,float scale,float x,float front)
+    // Pivot capit ada di ujung rahang, yaitu origin objeknya di Blender. Titik ini dipakai untuk menempel ke barang dan zap.
+    // Kabel tidak berangkat dari pivot, tetapi dari "Pangkal kabel" di ujung gagang.
+    // Tanpa rotasi, rahangnya mengarah ke bawah (−Y). Saat diam, capit tidur di depan baterai dengan ujung rahang menghadap kamera.
+    static Transform Clamp(GameObject root,string name,string node,float scale,float x,float front,out Transform cableEnd)
     {
         var clamp=new GameObject(name);
         clamp.transform.SetParent(root.transform,false);
@@ -238,6 +236,10 @@ public static partial class GameBuilder
         model.transform.localScale*=scale;
         model.transform.position-=FindDeep(model.transform,node).position;
         var bounds=BoundsOf(model);
+        // Rahang mengarah ke −Y, jadi pangkal gagang ada di sisi +Y.
+        cableEnd=new GameObject("Pangkal kabel").transform;
+        cableEnd.SetParent(clamp.transform,false);
+        cableEnd.localPosition=new Vector3(bounds.center.x,bounds.max.y,bounds.center.z);
         clamp.transform.localPosition=new Vector3(x,bounds.extents.x+.01f,front-bounds.size.y-.05f);
         clamp.transform.localRotation=Quaternion.Euler(90f,0f,0f);
         return clamp.transform;

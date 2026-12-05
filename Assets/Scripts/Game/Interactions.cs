@@ -141,6 +141,15 @@ public class Interactions : MonoBehaviour
     // Dipanggil setiap frame selama api mengenai barang. Hasilnya true saat satu tahap selesai.
     public bool Heat(Item item,Vector3 point,float deltaTime)
     {
+        // Genangan yang sedang membesar menutupi barang yang meleleh. Api yang kena genangan diteruskan ke barang asalnya,
+        // supaya lelehnya tidak berhenti di tengah dan genangannya bisa dipakai, misalnya disetrum.
+        foreach (var pair in puddles)
+            if (pair.Value==item && pair.Key)
+            {
+                item=pair.Key;
+                point=item.Table.Bounds.center;
+                break;
+            }
         var outcome=Rule(item,ToolType.Torch);
         if (outcome==null || item.Table.Busy || item.Leaving)
         {

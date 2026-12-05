@@ -40,6 +40,13 @@ public class TableItem : MonoBehaviour
     bool OnTable => !lifted && size>=1f;
     // Gas hasil akhir tidak menghalangi barang lain.
     public bool Solid { get; set; }=true;
+    // Barang diam di meja, jadi boleh dipindah, misalnya karena tertimpa alat.
+    public bool Resting => isActiveAndEnabled && OnTable && !Busy && Solid && !(Item && Item.Leaving) && transform.position.y<.01f;
+
+    // Alat dan blender yang diam di meja ikut menghalangi barang, supaya barang tidak bertumpuk dengan alat.
+    // Diisi oleh ToolController. Kalau kosong, barang hanya menghindari barang lain.
+    public static System.Func<List<Bounds>> Obstacles;
+    static List<Bounds> ObstacleBounds() => Obstacles!=null ? Obstacles() : new List<Bounds>();
 
     void Awake()
     {
@@ -124,11 +131,13 @@ public class TableItem : MonoBehaviour
         var distance=position-transform.position;
         distance.y=0f;
         int steps=Mathf.Clamp(Mathf.CeilToInt(distance.magnitude/.15f),1,32);
+        // Alat dan blender tidak ikut terdorong. Barang berhenti saat menabraknya.
+        var blocks=ObstacleBounds();
         // X dan Z dicoba terpisah, jadi barang yang tertahan masih bisa bergeser ke samping.
         for (int i=0;i<steps;i++)
         {
-            TryStep(boxes,new Vector3(distance.x/steps,0f,0f));
-            TryStep(boxes,new Vector3(0f,0f,distance.z/steps));
+            TryStep(boxes,new Vector3(distance.x/steps,0f,0f),blocks);
+            TryStep(boxes,new Vector3(0f,0f,distance.z/steps),blocks);
         }
         for (int i=0;i<boxes.Length;i++)
         {
@@ -157,6 +166,7 @@ public class TableItem : MonoBehaviour
         const float step=.2f;
         var others=ItemsOnTable().ConvertAll(other => other.Bounds);
         foreach (var pair in reserved) if (pair.Key && pair.Key!=this) others.Add(pair.Value);
+        others.AddRange(ObstacleBounds());
         var box=Bounds;
         var offset=box.center-transform.position;
         box=Shift(box,wanted-transform.position);
@@ -177,6 +187,17 @@ public class TableItem : MonoBehaviour
         best-=offset;
         best.y=0f;
         return best;
+    }
+
+    // Barang yang tertimpa alat atau blender melompat ke tempat kosong terdekat. Kalau meja penuh, barang tetap di tempatnya.
+    public bool MakeRoom(List<Bounds> blocks)
+    {
+        var box=Bounds;
+        if (!blocks.Exists(block => Overlap(box,block,out _,0f))) return false;
+        var spot=FreeSpot(transform.position);
+        if ((spot-transform.position).sqrMagnitude<.0001f) return false;
+        HopTo(transform.position,spot,1f,.35f);
+        return true;
     }
 
     // Barang melayang ke titik ini, misalnya di atas blender. Barang lain tidak ikut terdorong.
@@ -228,7 +249,7 @@ public class TableItem : MonoBehaviour
     }
 
     // Barang yang digerakkan selalu ada di urutan pertama.
-    static void TryStep(Bounds[] boxes,Vector3 step)
+    static void TryStep(Bounds[] boxes,Vector3 step,List<Bounds> blocks)
     {
         if (step==Vector3.zero) return;
         var before=(Bounds[])boxes.Clone();
@@ -249,23 +270,27 @@ public class TableItem : MonoBehaviour
             }
         }
         // Yang dibandingkan adalah selisihnya, jadi barang yang sudah bertumpuk tetap bisa dipisahkan.
-        if (TotalOverlap(boxes)>TotalOverlap(before)+.001f) before.CopyTo(boxes,0);
+        if (TotalOverlap(boxes,blocks)>TotalOverlap(before,blocks)+.001f) before.CopyTo(boxes,0);
     }
 
-    static float TotalOverlap(Bounds[] boxes)
+    static float TotalOverlap(Bounds[] boxes,List<Bounds> blocks)
     {
         float total=0f;
         for (int i=0;i<boxes.Length;i++)
+        {
             for (int k=i+1;k<boxes.Length;k++)
                 if (Overlap(boxes[i],boxes[k],out var push)) total+=push.magnitude;
+            foreach (var block in blocks)
+                if (Overlap(boxes[i],block,out var push)) total+=push.magnitude;
+        }
         return total;
     }
 
     // Push adalah jarak terpendek untuk mengeluarkan b dari a, termasuk jarak antarbarang.
-    static bool Overlap(Bounds a,Bounds b,out Vector3 push)
+    static bool Overlap(Bounds a,Bounds b,out Vector3 push,float gap=Gap)
     {
-        float x=Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x)+Gap;
-        float z=Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z)+Gap;
+        float x=Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x)+gap;
+        float z=Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z)+gap;
         push=x<z ? Vector3.right*(b.center.x>=a.center.x ? x : -x) : Vector3.forward*(b.center.z>=a.center.z ? z : -z);
         return x>.001f && z>.001f;
     }

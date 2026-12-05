@@ -19,6 +19,11 @@ public class TableTool : MonoBehaviour
 
     public bool Held { get; private set; }
     public BatteryRig Battery { get; private set; }
+    // Tempat dan arah alat di meja saat tidak dipegang.
+    public Vector3 RestPosition => restPosition;
+    public Quaternion RestRotation => restRotation;
+    // Alat sudah diam di tempatnya di meja. Badan baterai tetap di meja walaupun capitnya dipegang.
+    public bool Resting => (!Held || Battery) && landing==null && (transform.position-restPosition).sqrMagnitude<.0001f;
 
     Vector3 restPosition;
     Quaternion restRotation;
@@ -26,6 +31,7 @@ public class TableTool : MonoBehaviour
     float tilt;
     float swing;
     Coroutine swingRoutine;
+    Coroutine landing;
 
     void Awake()
     {
@@ -37,22 +43,73 @@ public class TableTool : MonoBehaviour
 
     public void PickUp()
     {
+        StopLanding();
         lastTarget=transform.position;
         SetHeld(true);
     }
 
     public void PutDown()
     {
+        StopLanding();
         SetFlame(false);
         SetHeld(false);
         transform.SetPositionAndRotation(restPosition,restRotation);
     }
 
-    // Tempat alat di meja, misalnya saat alat baru dimunculkan dari tombolnya.
+    // Alat dilepas dari tangan, lalu turun dan jatuh ke tempat barunya di meja.
+    public void Land(Vector3 position)
+    {
+        StopLanding();
+        SetFlame(false);
+        SetHeld(false);
+        restPosition=position;
+        landing=StartCoroutine(LandRoutine());
+    }
+
+    IEnumerator LandRoutine()
+    {
+        var fromPosition=transform.position;
+        var fromRotation=transform.rotation;
+        for (float t=0f;t<1f;)
+        {
+            t=Mathf.Min(1f,t+Time.deltaTime/.25f);
+            // Makin cepat menjelang meja, seperti jatuh.
+            float fall=t*t;
+            transform.SetPositionAndRotation(Vector3.Lerp(fromPosition,restPosition,fall),Quaternion.Slerp(fromRotation,restRotation,fall));
+            yield return null;
+        }
+        landing=null;
+    }
+
+    void StopLanding()
+    {
+        if (landing==null) return;
+        StopCoroutine(landing);
+        landing=null;
+    }
+
+    // Tapak benda di meja, dari collider yang menyala. Barang di dalamnya, misalnya isi blender, tidak ikut.
+    public static bool Footprint(Transform root,out Bounds bounds)
+    {
+        bounds=default;
+        bool found=false;
+        foreach (var part in root.GetComponentsInChildren<Collider>())
+        {
+            if (!part.enabled || part.GetComponentInParent<TableItem>()) continue;
+            if (found) bounds.Encapsulate(part.bounds);
+            else bounds=part.bounds;
+            found=true;
+        }
+        return found;
+    }
+
+    // Tempat alat di meja, misalnya saat alat baru dimunculkan dari tombolnya atau digeser pemain.
     public void SetRest(Vector3 position)
     {
         restPosition=position;
-        if (!Held) transform.position=position;
+        if (Held) return;
+        StopLanding();
+        transform.SetPositionAndRotation(position,restRotation);
     }
 
     void SetHeld(bool held)

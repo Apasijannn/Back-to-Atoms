@@ -84,6 +84,13 @@ public class BlenderContents : MonoBehaviour
         SetChips(0f);
     }
 
+    // Dipanggil saat blender digeser, karena kedua posisi ini disimpan dalam koordinat dunia.
+    public void Shift(Vector3 distance)
+    {
+        startPosition+=distance;
+        statusPosition+=distance;
+    }
+
     // Hasilnya null kalau barang bisa masuk.
     public string RejectReason(TableItem item)
     {
@@ -239,8 +246,17 @@ public class BlenderContents : MonoBehaviour
         var blendResult=item.GetComponent<BlendResult>();
         if (blendResult) blendResult.ShowContainer(true);
         SetColliders(item,true);
-        // Barang mendarat di tempat kosong yang paling dekat dengan blender.
-        item.transform.position=new Vector3(TableItem.TableArea.xMin,0f,startPosition.z);
+        // Barang mendarat di kanan blender. Kalau kanan blender sudah melewati area barang, barang mendarat di kirinya.
+        // Blender ikut dihindari saat mencari tempat kosong, jadi hasilnya tidak muncul di dalam badan blender.
+        var area=TableItem.TableArea;
+        var spot=startPosition;
+        if (TableTool.Footprint(machine.transform,out var body))
+        {
+            const float side=.7f;
+            spot=new Vector3(body.max.x+side,0f,body.center.z);
+            if (spot.x>area.xMax-side*.5f) spot.x=body.min.x-side;
+        }
+        item.transform.position=new Vector3(Mathf.Clamp(spot.x,area.xMin,area.xMax),0f,Mathf.Clamp(spot.z,area.yMin,area.yMax));
         // Kartu unsur baru muncul setelah hasilnya mendarat di meja.
         var result=item.Item;
         item.HopTo(from,item.FreeSpot(item.transform.position),startSize,

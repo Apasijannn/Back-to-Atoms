@@ -9,6 +9,9 @@ public class BatteryRig : MonoBehaviour
     public Transform black;
     public Transform redTerminal;
     public Transform blackTerminal;
+    [Tooltip("Titik kabel di pangkal capit. Kalau kosong, kabel menempel di ujung rahang.")]
+    public Transform redEnd;
+    public Transform blackEnd;
     public LineRenderer redCable;
     public LineRenderer blackCable;
     public LineRenderer zap;
@@ -113,8 +116,8 @@ public class BatteryRig : MonoBehaviour
         bool active=held || attached;
         red.rotation=Quaternion.Slerp(red.rotation,active ? Quaternion.Euler(0f,0f,-14f) : transform.rotation*redRotation,follow);
         black.rotation=Quaternion.Slerp(black.rotation,active ? Quaternion.Euler(0f,0f,14f) : transform.rotation*blackRotation,follow);
-        Cable(redCable,redTerminal.position,red.position);
-        Cable(blackCable,blackTerminal.position,black.position);
+        Cable(redCable,redTerminal.position,redEnd ? redEnd.position : red.position);
+        Cable(blackCable,blackTerminal.position,blackEnd ? blackEnd.position : black.position);
     }
 
     // Kabel melengkung ke bawah seperti tali.

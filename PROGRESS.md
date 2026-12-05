@@ -116,6 +116,48 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - Only the item prefabs were rebuilt. The glass prop in the main menu keeps its old size until Build Game runs again.
 - EditMode passed **5/5** and PlayMode passed **7/7** in the project.
 
+### Free tools in MechanicTest
+
+- MechanicTest has no round trays under the blender and tools. Gameplay and Tutorial still have them.
+- `ToolController.freeTools` is on in MechanicTest only:
+  - A tool button puts the knife or blowtorch straight into the hand. Right-click or Esc drops it on the table under the cursor, where it lies flat. The whole tool stays inside the table edges.
+  - Click a tool on the table to pick it up again, or drag it to move it without picking it up. A tool button picks up a tool that is on the table, and puts away a tool that is in the hand.
+  - The blender button carries the blender above the table under the cursor. Right-click, Esc, or a left click puts it down. The blender can also be dragged on the table. It moves only when it is off and empty, and items dropped into a moved blender work as before.
+  - The battery body appears on the table and the button picks up its clips, as before. The body can be dragged. Its marker is at (3.8, 0, −3), nearer the middle of the view.
+  - The toolbar is scaled to 70%.
+- **Tempat alat** holds four `ToolPlace` markers. A marker's rotation sets how its tool lies on the table. Its position sets where the battery body first appears, and where a knife or blowtorch lands if another tool is picked up before it was put down. Each marker shows an EditorOnly copy of its tool's meshes, hidden in Play mode.
+- Blender results land to the right of the blender body, or to its left when the right side is past the item area.
+- Tools and the blender block items (`TableItem.Obstacles`, filled by `ToolController`). Only tools resting on the table count, plus the battery body while its clips are held. A held, falling, or carried tool does not count.
+  - Dragged items stop at a tool instead of sliding under it.
+  - Free spots for new items and results skip tools and the blender.
+  - In free mode, an item under a tool or the blender hops to the nearest free spot.
+- The camera is at (0, 7.3, −10), rotated (40, 0, 0), FOV 35. `TestView()` uses these values, so Build Game keeps them.
+- The scene was edited in place, not rebuilt. Build Game rebuilds MechanicTest with free tools, the smaller toolbar, and the camera above, but it puts the markers back at their default spots.
+- EditMode passed **5/5** and PlayMode passed **7/7**. A temporary PlayMode test used simulated mouse input to check picking up with the button, dropping under the cursor, the table edge, dragging, carrying and dropping the blender, dropping salt into the moved blender, and the battery body staying in place.
+
+### Fixes after testing MechanicTest
+
+- **Molten salt could not be zapped.** While salt melts, the growing puddle covers the shrinking cube. The torch then hit the puddle, which is busy until the melt ends, so the melt stopped partway and the busy puddle ignored the battery. Heat that hits a growing puddle now goes to the item it came from (`Interactions.Heat`).
+- **Shadows are hard.** `Environment()` uses Hard shadows at strength 1, the same as the light in VisualTest. MechanicTest was edited in place. Gameplay, Tutorial, and the main menu change on the next Build Game. ToonSettings was already shared by every scene.
+- **Battery clamp cables start at the clamp base.** Each clamp has a child "Pangkal kabel" at the end of its handle, and `BatteryRig` draws the cable to it. The jaw tip is still the contact and zap point. The + and − signs were removed and the 9V label stays.
+- **Blowtorch pivot and height.** The blowtorch used to float 0.5 above the table, and its pivot sat under the middle of the whole model, nozzle included. The pivot is now the (0, 0, 0) point of the Blender file, which is the bottom center of the canister. Knives and blowtorches are placed so their lowest point touches the table, wherever the pivot is.
+- **Tools → Back to Atoms → Build Tools Only** rebuilds the knife, blowtorch, battery, and blender prefabs without touching scenes. Use it after replacing a tool FBX. The marker copies in MechanicTest do not update.
+- To move the blowtorch pivot, move the model in Blender so the new pivot point sits at the world origin (0, 0, 0). Export with the same FBX settings as before, overwrite `Assets/Art/Models/Team/Alat/Blowtorch.fbx`, then run Build Tools Only.
+- EditMode passed **5/5** and PlayMode passed **7/7**. A temporary PlayMode test with screenshots checked:
+  - The camera and the hard shadows.
+  - The battery position, and that the cable ends at the clamp base.
+  - The blowtorch resting on the table.
+  - Salt hopping out from under a dropped knife, and a dragged banana stopping at the knife.
+  - A glass hopping out from under the blender, and blender powder landing right of the blender.
+  - Molten salt finishing its melt when the torch hits the puddle, then splitting under the battery.
+
+### Banana peel shadow spots
+
+- **Cause.** The peel was a double layer only 1.5 mm thick. At the Mobile quality level, which WebGL uses, the main light shadow map is 1024 with one cascade and normal bias 1. The bias pulls the inner layer through the outer one, so the outer peel shaded itself in dark patches. PC quality hid it.
+- **Fix in `C:\Blender\Pisang.blend`.** A script moved the inner layer of `Pisang_KulitBawah` and `Pisang_Kulit_1` to `_4` to 4 mm from the outer layer, without crossing it. `Pisang_Kulit_3` is smooth shaded again. It had become flat during an earlier fix. The bend on `Pisang_Daging` saved in the file is now in the game too.
+- The FBX was exported with the same settings, copied to `Assets/Art/Models/Team/Barang/Pisang.fbx`, and the banana item prefabs were rebuilt. Scenes were not rebuilt. A Mobile quality render shows a clean peel. EditMode passed **5/5** and PlayMode passed **7/7**.
+- If other thin models show the same spots, set the Mobile render pipeline asset to shadow distance 25 and resolution 2048. A render with those settings also cleaned the old 1.5 mm peel.
+
 ## Remaining work
 
 - Replace the system cursor with the 2D hand cursor described in section 6.2.
@@ -126,6 +168,4 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - **Team models with shape keys are skipped by heat and clicks.** Unity imports them as `SkinnedMeshRenderer`, but `HeatFx`, `TableItem.AddColliders`, and `BoundsOf()` only read `MeshRenderer` and `MeshFilter`. Apply shape keys before export, or extend those three to skinned renderers.
 - **Gas looks like solid balls.** `GasModel()` builds gas from glowing toon spheres. A soft transparent gas shader would fix it.
 - **Replay shipment resets discovered elements.** `GameSession` starts each session with an empty found list. Decide whether replay should keep them.
-- **Battery clamp cables should start at the clamp base, not at the jaw tip.** Keep the jaw tip (the Blender origin) as the contact and zap point. In `Clamp()` in `GameBuilderTools.cs`, add a child point "Pangkal kabel" at the handle end (+Y side of the model before rotation). Add `redEnd` and `blackEnd` to `BatteryRig.cs` and use them in `Cable()`. Tested in a scratch copy. Postponed until teammates finish editing the same files.
-- **Remove the + and − signs above the battery terminals.** Keep the 9V label. The labels are made in `Battery()` in `GameBuilderTools.cs`.
 - **Main menu item colors should match the game.** Props in `GameBuilderMainMenu.cs` reuse the game prefab materials, except the blender: `Recolor` swaps its body to `menu_blender_enamel` (#83B5A6) and its button to `menu_blender_button` (#DC644E). Remove that `Recolor`. The menu light also points in a different direction (39°, −32°), and the side view shows more shaded faces.

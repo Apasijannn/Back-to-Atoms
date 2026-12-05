@@ -62,8 +62,9 @@ public static partial class GameBuilder
         light.type=LightType.Directional;
         light.color=Hex("#FFF3E2");
         light.intensity=1.15f;
-        light.shadows=LightShadows.Soft;
-        light.shadowStrength=.45f;
+        // Bayangan tegas, sesuai lampu di scene VisualTest. Gelapnya diatur Cast Shadow di ToonSettings.
+        light.shadows=LightShadows.Hard;
+        light.shadowStrength=1f;
         light.transform.rotation=Quaternion.Euler(52f,-28f,0f);
 
         // Pengaturan toon diubah di Assets/Art/Shaders/ToonSettings.asset. Objek ini hanya memasangnya saat scene dibuka.
@@ -95,11 +96,12 @@ public static partial class GameBuilder
         return camera;
     }
 
-    // Percobaan tampilan, hanya di scene MechanicTest: lampu putih dan kamera perspective dari atas.
+    // Percobaan tampilan, hanya di scene MechanicTest: lampu putih, kamera perspective, dan meja tanpa alas bulat.
     // Kalau sudah cocok, nilainya bisa dipindah ke Environment supaya scene Gameplay ikut.
-    const float TestPitch=60f;     // sudut kamera dari bidang meja, 50 sampai 75
+    // Posisi dan sudut kamera disimpan dari scene MechanicTest.
+    static readonly Vector3 TestCameraPosition=new Vector3(0f,7.3f,-10f);
+    static readonly Vector3 TestCameraAngle=new Vector3(40f,0f,0f);
     const float TestFov=35f;       // field of view vertikal
-    const float TestFrame=11f;     // tinggi area yang terlihat di tengah meja. Besar = kamera mundur
 
     static void TestView(Camera camera)
     {
@@ -107,13 +109,19 @@ public static partial class GameBuilder
         camera.fieldOfView=TestFov;
         camera.nearClipPlane=.3f;
         camera.farClipPlane=60f;
-        var rotation=Quaternion.Euler(TestPitch,0f,0f);
-        float distance=TestFrame*.5f/Mathf.Tan(TestFov*.5f*Mathf.Deg2Rad);
-        camera.transform.SetPositionAndRotation(-(rotation*Vector3.forward)*distance,rotation);
+        camera.transform.SetPositionAndRotation(TestCameraPosition,Quaternion.Euler(TestCameraAngle));
 
         var light=GameObject.Find("Cahaya").GetComponent<Light>();
         light.color=Color.white;
         light.intensity=1f;
+
+        // Alas bulat di bawah blender dan alat dihapus, karena di scene ini alat bisa ditaruh bebas di meja.
+        var table=GameObject.Find("Meja").transform;
+        for (int i=table.childCount-1;i>=0;i--)
+        {
+            var part=table.GetChild(i);
+            if (part.name=="Alas blender" || part.name=="Alas alat") Object.DestroyImmediate(part.gameObject);
+        }
     }
 
     static Sfx Audio()
@@ -172,6 +180,7 @@ public static partial class GameBuilder
         controller.itemsRoot=interactions.itemsRoot;
 
         var hud=BuildHud(canvas,controller,camera,sandbox);
+        if (sandbox) FreeToolTable(controller);
         var card=BuildCard(canvas,controller);
         var complete=BuildComplete(canvas,controller);
         var collection=BuildCollection(canvas,card,controller);

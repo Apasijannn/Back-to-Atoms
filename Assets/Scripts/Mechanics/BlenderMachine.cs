@@ -91,6 +91,15 @@ public class BlenderMachine : MonoBehaviour
 
     public bool Contains(Ray ray) => area.IntersectRay(ray);
 
+    // Blender digeser di meja. Posisi yang disimpan dalam koordinat dunia ikut bergeser.
+    public void MoveBy(Vector3 distance)
+    {
+        transform.position+=distance;
+        area.center+=distance;
+        OpeningPoint+=distance;
+        Contents.Shift(distance);
+    }
+
     // Dipakai saat barang masuk atau keluar. Selama itu, tutup tidak bisa digeser pemain.
     public void HoldLidOpen(bool hold)
     {
