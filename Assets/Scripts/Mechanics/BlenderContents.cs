@@ -213,7 +213,7 @@ public class BlenderContents : MonoBehaviour
                 yield return null;
             }
         }
-        Release(item,top,startSize);
+        Release(item,top,startSize,changed && !Transforms);
         yield return new WaitForSeconds(.35f);
         Progress=0f;
         changed=false;
@@ -230,7 +230,7 @@ public class BlenderContents : MonoBehaviour
         return position;
     }
 
-    void Release(TableItem item,Vector3 from,float startSize)
+    void Release(TableItem item,Vector3 from,float startSize,bool unchanged)
     {
         if (fragments) fragments.Stir=0f;
         fragments=null;
@@ -244,7 +244,12 @@ public class BlenderContents : MonoBehaviour
         // Kartu unsur baru muncul setelah hasilnya mendarat di meja.
         var result=item.Item;
         item.HopTo(from,item.FreeSpot(item.transform.position),startSize,
-            onLanded: () => { if (result && result.DeferAnnounce) result.Announce(); });
+            onLanded: () =>
+            {
+                if (!result) return;
+                if (unchanged) Interactions.Instance.ReportUnchanged(result,ToolType.Blender);
+                if (result.DeferAnnounce) result.Announce();
+            });
     }
 
     static void SetColliders(TableItem item,bool active)
@@ -298,7 +303,7 @@ public class BlenderContents : MonoBehaviour
     {
         changed=true;
         if (!Transforms) return;
-        var next=Interactions.Instance.Spawn(outcome.becomes,holder.position);
+        var next=Interactions.Instance.Spawn(outcome.becomes,holder.position,Item.Item);
         if (!next) return;
         if (outcome.tint) next.Tint(color);
         next.DeferAnnounce=true;

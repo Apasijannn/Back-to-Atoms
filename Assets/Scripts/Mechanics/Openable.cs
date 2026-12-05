@@ -90,7 +90,7 @@ public class Openable : MonoBehaviour
             // Kardus mengeluarkan isi ke depan. Barang lain menyebarkan bagiannya ke sekeliling.
             float angle=keepContainer ? Mathf.Lerp(-55f,55f,ids.Length==1 ? .5f : i/(ids.Length-1f)) : 360f*i/ids.Length+90f;
             var offset=Quaternion.Euler(0f,angle,0f)*Vector3.back*spread;
-            var result=interactions.Spawn(ids[i],from);
+            var result=interactions.Spawn(ids[i],from,item.Item);
             if (!result) continue;
             spawned++;
             result.transform.SetParent(parent,true);

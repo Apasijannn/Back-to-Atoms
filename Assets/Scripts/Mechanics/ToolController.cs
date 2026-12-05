@@ -319,13 +319,16 @@ public class ToolController : MonoBehaviour
     {
         if (torching)
         {
-            if (!item) return;
-            if (item.Item)
+            if (item && item.Item)
             {
                 // Setelah satu tahap selesai, klik harus dilepas dulu.
                 if (Interactions.Instance.Heat(item.Item,point,Time.deltaTime)) StopTorch();
             }
-            else HeatFx.On(item).Heated();
+            else
+            {
+                Interactions.Instance.EndHeating();
+                if (item) HeatFx.On(item).Heated();
+            }
             return;
         }
         if (!holdingLid && (!pressed || pressed.Busy)) return;
@@ -401,6 +404,7 @@ public class ToolController : MonoBehaviour
     {
         if (!torching) return;
         torching=false;
+        if (Interactions.Instance) Interactions.Instance.EndHeating();
         if (ActiveTool) ActiveTool.SetFlame(false);
     }
 
