@@ -9,7 +9,7 @@ using UnityEngine;
 // Posisi awal penanda sama dengan posisi bawaan alat. Bayangannya salinan mesh alat bertanda EditorOnly.
 public static partial class GameBuilder
 {
-    public const float FreeToolbarScale=.7f;
+    public const float FreeToolbarScale=.8f;
     // Badan baterai muncul lebih ke tengah supaya terlihat jelas dari kamera game.
     static readonly Vector3 FreeBatterySpot=new Vector3(3.8f,0f,-3f);
     // Tempat pisau, blowtorch, dan blender, diatur di scene Gameplay. Tempat lama di pinggir meja kini tertutup dinding Latar.

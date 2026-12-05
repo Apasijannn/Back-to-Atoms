@@ -23,6 +23,11 @@ public class ToolController : MonoBehaviour
     public ToolButton batteryButton;
     public ToolButton blenderButton;
     public TMP_Text status;
+    public BoxCollider periodicBoard;
+    public CollectionPanel periodicPanel;
+    bool hoveringBoard;
+    float clipboardClickTime=float.NegativeInfinity;
+    Vector2 clipboardClickPosition;
     public RectTransform hoverLabel;
     public Transform itemsRoot;
     [Tooltip("Tool position on the right side of the table. A ToolPlace marker in the scene overrides it.")]
@@ -110,6 +115,7 @@ public class ToolController : MonoBehaviour
         bool overUI=EventSystem.current && EventSystem.current.IsPointerOverGameObject();
         if (Locked)
         {
+            hoveringBoard=false;
             SetHovered(null);
             StopTorch();
             UpdateHoverLabel(null);
@@ -319,6 +325,7 @@ public class ToolController : MonoBehaviour
     {
         var ray=gameCamera.ScreenPointToRay(position);
         bool hasHit=Physics.Raycast(ray,out var hit,100f);
+        hoveringBoard=!overUI && hasHit && periodicBoard && hit.collider==periodicBoard && ActiveType==ToolType.Hand && !carryingBlender && !pressed;
         var item=hasHit ? hit.collider.GetComponentInParent<TableItem>() : null;
         var tool=hasHit ? hit.collider.GetComponentInParent<TableTool>() : null;
         var machine=hasHit ? hit.collider.GetComponentInParent<BlenderMachine>() : null;
@@ -335,14 +342,23 @@ public class ToolController : MonoBehaviour
         }
         carryingBlender=false;
 
+        if (down && hoveringBoard && !Locked && periodicPanel)
+        {
+            StartMove(periodicBoard.transform,position);
+            SetHovered(null);
+            return;
+        }
+        if (down) clipboardClickTime=float.NegativeInfinity;
+
         SetHovered(overUI || pressed || holdingLid ? null : item);
         if (down && !overUI && !(machine && Blender==machine && PressBlender(position,machine.PartOf(hit.collider),target)))
             Press(position,item,tool,target);
-        bool capturedDrag=KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand;
+        bool capturedDrag=(periodicBoard && moving==periodicBoard.transform) ||
+            (KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand);
         if (held && (!overUI || capturedDrag)) Hold(position,ray,item,target);
         else if (!held) StopTorch();
         if (ActiveTool) ActiveTool.Follow(target,gameCamera.transform);
-        if (up) Release();
+        if (up) Release(overUI);
     }
 
     // Hasilnya true kalau klik sudah dipakai oleh blender.
@@ -500,7 +516,7 @@ public class ToolController : MonoBehaviour
         ShowMessage(reason);
     }
 
-    void Release()
+    void Release(bool overUI)
     {
         if (moving)
         {
@@ -510,7 +526,27 @@ public class ToolController : MonoBehaviour
             moved=moveRefused=false;
             if (wasMoved)
             {
+                clipboardClickTime=float.NegativeInfinity;
                 Sfx.Play(Sfx.Kind.Soft,.5f);
+                return;
+            }
+            if (periodicBoard && target==periodicBoard.transform)
+            {
+                if (overUI || !hoveringBoard)
+                {
+                    clipboardClickTime=float.NegativeInfinity;
+                    return;
+                }
+                bool doubleClick=Time.unscaledTime-clipboardClickTime<=DoubleClickTime &&
+                    Vector2.Distance(pressPosition,clipboardClickPosition)<ClickDistance;
+                clipboardClickTime=doubleClick ? float.NegativeInfinity : Time.unscaledTime;
+                clipboardClickPosition=pressPosition;
+                if (doubleClick)
+                {
+                    Sfx.Play(Sfx.Kind.Click);
+                    periodicPanel.Open();
+                    UpdateHoverLabel(null);
+                }
                 return;
             }
             // Klik tanpa geser: alat dipegang dan siap dipakai. Klik pada badan blender sudah ditangani saat ditekan.
@@ -559,6 +595,7 @@ public class ToolController : MonoBehaviour
     List<Bounds> Obstacles()
     {
         var list=new List<Bounds>();
+        if (periodicBoard) list.Add(periodicBoard.bounds);
         foreach (var tool in tools.Values)
             if (tool && tool.Resting && TableTool.Footprint(tool.transform,out var box)) list.Add(box);
         if (Blender && !carryingBlender && blenderFall==null && TableTool.Footprint(Blender.transform,out var body)) list.Add(body);
@@ -599,6 +636,7 @@ public class ToolController : MonoBehaviour
         wanted.y=tool ? tool.RestPosition.y : target.position.y;
         var position=OnTable(target,wanted);
         if (tool) tool.SetRest(position);
+        else if (periodicBoard && target==periodicBoard.transform) target.position=position;
         else Blender.MoveBy(position-target.position);
     }
 
@@ -786,8 +824,8 @@ public class ToolController : MonoBehaviour
     {
         if (!hoverLabel) return;
         var def=item && item.Item ? item.Item.Def : null;
-        string text=def!=null ? def.name : item ? "Box" : null;
-        bool show=text!=null && !dragging && !torching;
+        string text=hoveringBoard ? "Periodic Table" : def!=null ? def.name : item ? "Box" : null;
+        bool show=text!=null && !dragging && !torching && !moving && !Locked;
         if (hoverLabel.gameObject.activeSelf!=show) hoverLabel.gameObject.SetActive(show);
         if (!show) return;
         if (hoverText.text!=text) hoverText.text=text;
@@ -812,6 +850,7 @@ public class ToolController : MonoBehaviour
 
     IEnumerator MessageRoutine(string text)
     {
+        status.transform.parent.gameObject.SetActive(true);
         status.text=text;
         yield return new WaitForSeconds(text.StartsWith("Hint:") ? 5f : 2.4f);
         message=null;
@@ -821,12 +860,7 @@ public class ToolController : MonoBehaviour
     void UpdateStatus()
     {
         if (!status || message!=null) return;
-        status.text=ActiveType switch
-        {
-            ToolType.Knife => "Knife · Click an item to cut it. Right-click to put the tool down.",
-            ToolType.Torch => "Blowtorch · Click and hold an item to heat it.",
-            ToolType.Battery => "Battery · Click an item to attach the clips.",
-            _ => "Hand · Click to open an item or drag to move it.",
-        };
+        status.text="";
+        status.transform.parent.gameObject.SetActive(false);
     }
 }

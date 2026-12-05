@@ -306,7 +306,8 @@ public class GameSession : MonoBehaviour
     {
         HintShown?.Invoke();
         Sfx.Play(Sfx.Kind.Chime,.5f);
-        tools.ShowMessage(Hint());
+        string hint=Hint();
+        if (!hud || !hud.ShowHint(hint)) tools.ShowMessage(hint);
     }
 
     // ---------- Tombol ----------

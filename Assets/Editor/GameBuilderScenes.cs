@@ -39,6 +39,13 @@ public static partial class GameBuilder
         };
     }
 
+    public static void RebuildUiScenes()
+    {
+        var library=AssetDatabase.LoadAssetAtPath<ItemLibrary>(LibraryPath);
+        BuildScenes(library,LoadTools());
+        AssetDatabase.SaveAssets();
+    }
+
     // ---------- Lingkungan meja ----------
     static Camera Environment(Color background,bool makeTable=true)
     {
@@ -157,9 +164,12 @@ public static partial class GameBuilder
         controller.blenderPrefab=tools.blender;
         controller.itemsRoot=interactions.itemsRoot;
 
-        var hud=BuildHud(canvas,controller,camera,sandbox);
+        var hud=BuildHud(canvas,controller,sandbox);
         FreeToolTable(controller);
         var card=BuildCard(canvas,controller);
+        hud.periodic=BuildPeriodicPanel(canvas,card,controller);
+        controller.periodicBoard=PlacePeriodicBoard(systems.transform);
+        controller.periodicPanel=hud.periodic;
         var complete=BuildComplete(canvas,controller);
         var collection=BuildCollection(canvas,card,controller);
         var settings=BuildSettings(canvas);
@@ -195,43 +205,67 @@ public static partial class GameBuilder
         return canvasObject.transform;
     }
 
-    static Hud BuildHud(Transform canvas,ToolController controller,Camera camera,bool sandbox)
+    // Palet HUD: panel kayu gelap bertepi emas, kertas krem untuk petunjuk dan tabel.
+    static readonly Color Wood=Hex("#3A2A20");
+    static readonly Color WoodDeep=Hex("#394433");
+    static readonly Color Gold=Hex("#E3B867");
+    static readonly Color GoldSoft=Hex("#D9B06A");
+    static readonly Color Cream=Hex("#FFF2D8");
+    static readonly Color BrownInk=Hex("#3A2A20");
+    static readonly Color Frame=Hex("#8C5A33");
+    static readonly Color FrameEdge=Hex("#5A3820");
+    static readonly Color SlotLine=Hex("#68674E");
+
+    static Hud BuildHud(Transform canvas,ToolController controller,bool sandbox)
     {
         var root=Stretch(canvas,"HUD");
         var hud=root.gameObject.AddComponent<Hud>();
-        hud.gameCamera=camera;
+        // Keep shipment progress available to the session without a second on-screen grid.
+        var info=Rect(root,"Shipment progress",Vector2.zero,Vector2.zero,Vector2.one,Vector2.zero);
+        hud.title=Text(info,"Title",sandbox ? "Mechanics test" : "Shipment 1",40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,Vector2.zero,Vector2.zero,Vector2.one,Vector2.zero);
+        hud.counter=Text(info,"Count","0/6 elements",24f,Ink,TextAlignmentOptions.Left,FontStyles.Normal,Vector2.zero,Vector2.zero,Vector2.one,Vector2.zero);
+        info.gameObject.SetActive(false);
 
-        // Kiri atas: kiriman dan unsur target.
-        var info=Card(root,"Kiriman",new Vector2(0f,1f),new Vector2(32f,-28f),new Vector2(596f,176f),new Vector2(0f,1f));
-        hud.title=Text(info,"Judul",sandbox ? "Mechanics test" : "Shipment 1",40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(28f,-18f),new Vector2(360f,52f),new Vector2(0f,1f));
-        hud.counter=Text(info,"Jumlah","0/6 elements",24f,Muted,TextAlignmentOptions.Right,FontStyles.Normal,new Vector2(1f,1f),new Vector2(-28f,-28f),new Vector2(200f,36f),new Vector2(1f,1f));
-        var slots=new ElementTile[6];
-        for (int i=0;i<6;i++) slots[i]=Tile(info,new Vector2(0f,1f),new Vector2(28f+i*92f,-82f),new Vector2(80f,80f),false,false,new Vector2(0f,1f));
-        hud.slots=slots;
+        // Feedback is shown only after an action, above the tool tray.
+        var feedback=Card(root,"Tool feedback",new Vector2(.5f,0f),new Vector2(0f,176f),new Vector2(650f,60f),new Vector2(.5f,0f),Cream,false);
+        feedback.Find("Isi").GetComponent<Image>().raycastTarget=false;
+        controller.status=Text(feedback,"Text","",23f,BrownInk,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,.5f),Vector2.zero,new Vector2(620f,56f),new Vector2(.5f,.5f));
+        feedback.gameObject.SetActive(false);
 
-        // Tengah atas: petunjuk alat.
-        var hint=Card(root,"Petunjuk alat",new Vector2(.5f,1f),new Vector2(40f,-36f),new Vector2(720f,64f),new Vector2(.5f,1f));
-        controller.status=Text(hint,"Teks","",24f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,.5f),Vector2.zero,new Vector2(690f,56f),new Vector2(.5f,.5f));
+        // Kanan atas: petunjuk, koleksi, dan menu.
+        hud.collectionButton=HudButton(root,"Koleksi","icon_collection",new Vector2(-142f,-32f));
+        hud.hintButton=HudButton(root,"Petunjuk",null,new Vector2(-252f,-32f));
+        Text(hud.hintButton.transform,"Tanda","?",52f,BrownInk,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),new Vector2(0f,2f),new Vector2(92f,92f),new Vector2(.5f,.5f));
+        hud.pauseButton=HudButton(root,"Menu","icon_menu",new Vector2(-32f,-32f));
 
-        // Kanan atas: koleksi dan menu.
-        hud.collectionButton=IconButton(root,"Koleksi","icon_collection",new Vector2(1f,1f),new Vector2(-142f,-32f),Panel,Ink);
-        hud.hintButton=IconButton(root,"Petunjuk",null,new Vector2(1f,1f),new Vector2(-252f,-32f),Butter,Ink);
-        Text(hud.hintButton.transform,"Tanda","?",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),new Vector2(0f,2f),new Vector2(92f,92f),new Vector2(.5f,.5f));
-        hud.pauseButton=IconButton(root,"Menu","icon_menu",new Vector2(1f,1f),new Vector2(-32f,-32f),Panel,Ink);
-
-        // Bawah: toolbar alat.
-        var bar=Card(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(840f,156f),new Vector2(.5f,0f));
-        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-330f);
-        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-180f);
-        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",-30f);
-        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",120f);
-        var divider=Rect(bar,"Garis",new Vector2(.5f,.5f),new Vector2(215f,0f),new Vector2(3f,96f),new Vector2(.5f,.5f));
-        divider.gameObject.AddComponent<Image>().color=LineColor;
-        var clean=ToolSlot(bar,"Bersihkan","Clear table","icon_clean","",315f);
+        // Bawah: toolbar alat dengan bingkai kayu.
+        var bar=Framed(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(900f,164f),new Vector2(.5f,0f),FrameEdge,Frame,6f);
+        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-340f);
+        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-184f);
+        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",-28f);
+        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",128f);
+        var divider=Rect(bar,"Garis",new Vector2(.5f,.5f),new Vector2(228f,0f),new Vector2(4f,104f),new Vector2(.5f,.5f));
+        divider.gameObject.AddComponent<Image>().color=Hex("#C1A687");
+        var clean=ToolSlot(bar,"Bersihkan","Clear table","icon_clean","",330f);
         clean.ring.enabled=false;
         clean.dot.enabled=false;
         hud.cleanButton=clean.button;
         Object.DestroyImmediate(clean);
+
+        // Kiri atas: kartu petunjuk, muncul saat tombol ? ditekan. Tidak menghalangi klik ke meja.
+        var hintCard=Framed(root,"Kartu petunjuk",new Vector2(0f,1f),new Vector2(36f,-32f),new Vector2(360f,200f),new Vector2(0f,1f),Hex("#B8A481"),Cream,3f);
+        var hintGroup=hintCard.gameObject.AddComponent<CanvasGroup>();
+        hintGroup.blocksRaycasts=false;
+        var bulb=Rect(hintCard,"Lampu",new Vector2(.5f,1f),new Vector2(-46f,-38f),new Vector2(42f,42f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        bulb.sprite=LoadSprite("icon_bulb");
+        bulb.color=Hex("#E8A33A");
+        bulb.raycastTarget=false;
+        Text(hintCard,"Judul","Hint",32f,BrownInk,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-18f,-38f),new Vector2(120f,44f),new Vector2(0f,.5f));
+        var rule=Rect(hintCard,"Garis",new Vector2(.5f,1f),new Vector2(0f,-68f),new Vector2(280f,3f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        rule.color=Hex("#A49B78");
+        rule.raycastTarget=false;
+        hud.hintText=Text(hintCard,"Teks","",24f,BrownInk,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-80f),new Vector2(320f,104f),new Vector2(.5f,1f));
+        hud.hintCard=hintGroup;
 
         // Nama barang yang mengikuti kursor.
         var label=Rect(root,"Nama barang",new Vector2(0f,0f),Vector2.zero,new Vector2(260f,44f),new Vector2(0f,1f));
@@ -239,57 +273,128 @@ public static partial class GameBuilder
         labelImage.sprite=RoundSprite;
         labelImage.type=Image.Type.Sliced;
         labelImage.pixelsPerUnitMultiplier=2.2f;
-        labelImage.color=new Color(.18f,.23f,.25f,.9f);
+        labelImage.color=Cream;
         labelImage.raycastTarget=false;
+        var labelLine=label.gameObject.AddComponent<Outline>();
+        labelLine.effectColor=Hex("#B8A481");
+        labelLine.effectDistance=new Vector2(2f,-2f);
         var fit=label.gameObject.AddComponent<HorizontalLayoutGroup>();
         fit.padding=new RectOffset(18,18,6,6);
         fit.childControlWidth=fit.childControlHeight=true;
         label.gameObject.AddComponent<ContentSizeFitter>().horizontalFit=ContentSizeFitter.FitMode.PreferredSize;
-        Text(label,"Teks","Banana",22f,Color.white,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(220f,34f),new Vector2(.5f,.5f));
+        Text(label,"Teks","Banana",24f,BrownInk,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(220f,34f),new Vector2(.5f,.5f));
         label.gameObject.SetActive(false);
         controller.hoverLabel=label;
+        ApplyHudFont(root);
         return hud;
+    }
+
+    // Panel bertepi: Card berwarna tepi, lalu isi yang lebih kecil di dalamnya (anak bernama "Dalam").
+    static RectTransform Framed(Transform parent,string name,Vector2 anchor,Vector2 position,Vector2 size,Vector2 pivot,Color edge,Color fill,float width,bool shadow=true)
+    {
+        var rect=Card(parent,name,anchor,position,size,pivot,edge,shadow);
+        var inner=Rect(rect,"Dalam",new Vector2(.5f,.5f),Vector2.zero,size-Vector2.one*(width*2f),new Vector2(.5f,.5f));
+        var image=inner.gameObject.AddComponent<Image>();
+        image.sprite=RoundSprite;
+        image.type=Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier=1.4f*size.y/Mathf.Max(1f,size.y-width*2f);
+        image.color=fill;
+        image.raycastTarget=false;
+        return rect;
+    }
+
+    static Button HudButton(Transform parent,string name,string icon,Vector2 position)
+    {
+        var rect=Framed(parent,name,new Vector2(1f,1f),position,new Vector2(92f,92f),new Vector2(1f,1f),Hex("#B8A481"),Cream,3f);
+        var button=rect.gameObject.AddComponent<Button>();
+        button.targetGraphic=rect.Find("Dalam").GetComponent<Image>();
+        Style(button);
+        if (icon==null) return button;
+        var glyph=Rect(rect,"Ikon",new Vector2(.5f,.5f),Vector2.zero,new Vector2(54f,54f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        glyph.sprite=LoadSprite(icon);
+        glyph.color=BrownInk;
+        glyph.raycastTarget=false;
+        return button;
+    }
+
+    // HUD memakai Grandstander tanpa garis tepi (material terpisah dari menu utama), dengan LiberationSans sebagai cadangan glyph.
+    static void ApplyHudFont(Transform root)
+    {
+        var font=MenuFont();
+        const string materialPath=MenuFontFolder+"Grandstander Plain.mat";
+        var plain=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
+        if (!plain)
+        {
+            plain=new Material(font.material) { name="Grandstander Plain" };
+            plain.SetFloat(ShaderUtilities.ID_OutlineWidth,0f);
+            plain.SetFloat(ShaderUtilities.ID_UnderlayDilate,0f);
+            plain.DisableKeyword("UNDERLAY_ON");
+            plain.DisableKeyword("OUTLINE_ON");
+            AssetDatabase.CreateAsset(plain,materialPath);
+        }
+        var fallback=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        font.fallbackFontAssetTable??=new List<TMP_FontAsset>();
+        if (fallback && !font.fallbackFontAssetTable.Contains(fallback))
+        {
+            font.fallbackFontAssetTable.Add(fallback);
+            EditorUtility.SetDirty(font);
+        }
+        foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+        {
+            label.font=font;
+            label.fontSharedMaterial=plain;
+        }
     }
 
     static ToolButton ToolSlot(RectTransform bar,string name,string caption,string icon,string key,float x)
     {
-        var slot=Rect(bar,name,new Vector2(.5f,.5f),new Vector2(x,10f),new Vector2(112f,112f),new Vector2(.5f,.5f));
-        var back=slot.gameObject.AddComponent<Image>();
-        back.sprite=CircleSprite;
-        back.color=Panel2;
+        var slot=Framed(bar,name,new Vector2(.5f,.5f),new Vector2(x,0f),new Vector2(146f,132f),new Vector2(.5f,.5f),SlotLine,WoodDeep,3f,false);
         var button=slot.gameObject.AddComponent<Button>();
-        button.targetGraphic=back;
+        button.targetGraphic=slot.Find("Dalam").GetComponent<Image>();
         Style(button);
         var tool=slot.gameObject.AddComponent<ToolButton>();
         tool.button=button;
-        var ring=Rect(slot,"Cincin",new Vector2(.5f,.5f),Vector2.zero,new Vector2(122f,122f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
-        ring.sprite=RingSprite;
-        ring.color=Terra;
+        var ring=Rect(slot,"Cincin",new Vector2(.5f,.5f),Vector2.zero,new Vector2(166f,152f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        ring.sprite=LoadSprite("ui_outline");
+        ring.type=Image.Type.Sliced;
+        ring.pixelsPerUnitMultiplier=1.6f;
+        ring.color=Gold;
         ring.raycastTarget=false;
         ring.enabled=false;
         tool.ring=ring;
-        var iconRect=Rect(slot,"Ikon",new Vector2(.5f,.5f),new Vector2(0f,4f),new Vector2(96f,96f),new Vector2(.5f,.5f));
+        if (icon=="icon_clean")
+        {
+            var pad=Rect(slot,"Alas ikon",new Vector2(.5f,.5f),new Vector2(0f,14f),new Vector2(76f,76f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+            pad.sprite=RoundSprite;
+            pad.type=Image.Type.Sliced;
+            pad.pixelsPerUnitMultiplier=2.4f;
+            pad.color=Hex("#FBE3C2");
+            pad.raycastTarget=false;
+        }
+        var iconRect=Rect(slot,"Ikon",new Vector2(.5f,.5f),new Vector2(0f,14f),new Vector2(86f,86f),new Vector2(.5f,.5f));
         var iconImage=iconRect.gameObject.AddComponent<Image>();
         iconImage.sprite=LoadSprite(icon);
         iconImage.preserveAspect=true;
         iconImage.raycastTarget=false;
-        if (icon=="icon_clean") { iconImage.color=Terra; iconRect.sizeDelta=new Vector2(64f,64f); }
+        if (icon=="icon_clean") { iconImage.color=Terra; iconRect.sizeDelta=new Vector2(54f,54f); }
         tool.icon=iconRect;
-        var dot=Rect(slot,"Di meja",new Vector2(1f,1f),new Vector2(-12f,-12f),new Vector2(20f,20f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        var dot=Rect(slot,"Di meja",new Vector2(1f,1f),new Vector2(-16f,-16f),new Vector2(18f,18f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         dot.sprite=CircleSprite;
-        dot.color=Hex("#5FBF95");
+        dot.color=Hex("#6BD49A");
         dot.raycastTarget=false;
         dot.enabled=false;
         tool.dot=dot;
-        Text(slot,"Nama",caption,19f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,0f),new Vector2(0f,-22f),new Vector2(150f,28f),new Vector2(.5f,.5f));
+        Text(slot,"Nama",caption,20f,Cream,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,0f),new Vector2(0f,20f),new Vector2(140f,28f),new Vector2(.5f,.5f));
         if (key.Length>0)
         {
-            var badge=Rect(slot,"Tombol",new Vector2(0f,1f),new Vector2(10f,-10f),new Vector2(28f,28f),new Vector2(.5f,.5f));
+            var badge=Rect(slot,"Tombol",new Vector2(0f,1f),new Vector2(20f,-20f),new Vector2(28f,28f),new Vector2(.5f,.5f));
             var badgeImage=badge.gameObject.AddComponent<Image>();
-            badgeImage.sprite=CircleSprite;
-            badgeImage.color=Ink;
+            badgeImage.sprite=RoundSprite;
+            badgeImage.type=Image.Type.Sliced;
+            badgeImage.pixelsPerUnitMultiplier=4f;
+            badgeImage.color=Cream;
             badgeImage.raycastTarget=false;
-            Text(badge,"Angka",key,17f,Color.white,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(28f,28f),new Vector2(.5f,.5f));
+            Text(badge,"Angka",key,18f,BrownInk,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(28f,28f),new Vector2(.5f,.5f));
         }
         return tool;
     }
@@ -519,7 +624,7 @@ public static partial class GameBuilder
         var image=dim.gameObject.AddComponent<Image>();
         image.color=new Color(.14f,.18f,.2f,.55f);
         var group=dim.gameObject.AddComponent<CanvasGroup>();
-        var card=Card(dim,"Kartu",new Vector2(.5f,.5f),Vector2.zero,size,new Vector2(.5f,.5f));
+        var card=Card(dim,"Kartu",new Vector2(.5f,.5f),Vector2.zero,size,new Vector2(.5f,.5f),Cream);
         dim.gameObject.SetActive(false);
         return (group,card);
     }
@@ -559,7 +664,7 @@ public static partial class GameBuilder
         image.sprite=RoundSprite;
         image.type=Image.Type.Sliced;
         image.pixelsPerUnitMultiplier=1.6f;
-        image.color=primary ? Terra : Panel;
+        image.color=primary ? Hex("#37482F") : Hex("#F4E8CD");
         if (!primary)
         {
             var outline=rect.gameObject.AddComponent<Outline>();
@@ -569,7 +674,7 @@ public static partial class GameBuilder
         else
         {
             var shadow=rect.gameObject.AddComponent<Shadow>();
-            shadow.effectColor=new Color(.55f,.32f,.22f,.5f);
+            shadow.effectColor=new Color(.19f,.23f,.14f,.35f);
             shadow.effectDistance=new Vector2(0f,-5f);
         }
         var button=rect.gameObject.AddComponent<Button>();

@@ -49,12 +49,15 @@ public class CardPopup : MonoBehaviour
     }
 
     // Kartu dari koleksi: tanpa label baru dan tanpa antrean.
-    public void Show(ElementInfo info) => Display(info,false);
+    bool keepToolsLocked;
 
-    void Display(ElementInfo info,bool isNew,string path=null)
+    public void Show(ElementInfo info,bool fromCollection=false) => Display(info,false,keepLocked:fromCollection);
+
+    void Display(ElementInfo info,bool isNew,string path=null,bool keepLocked=false)
     {
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
+        keepToolsLocked=keepLocked;
         if (tools) tools.Locked=true;
         var light=Color.Lerp(info.color,Color.white,.55f);
         header.color=light;
@@ -84,6 +87,6 @@ public class CardPopup : MonoBehaviour
     {
         Sfx.Play(Sfx.Kind.Click);
         overlay.gameObject.SetActive(false);
-        if (tools) tools.Locked=false;
+        if (tools) tools.Locked=keepToolsLocked;
     }
 }

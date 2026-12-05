@@ -217,9 +217,9 @@ namespace Urai.Tests
             Assert.AreEqual("segelas_es",ice.id);
 
             session.ShowHint();
-            Assert.AreEqual("Hint: What happens to ice when it gets warm?",tools.status.text);
+            Assert.AreEqual("What happens to ice when it gets warm?",session.hud.hintText.text);
             session.ShowHint();
-            Assert.AreEqual("Hint: Use the Blowtorch to heat the glass of ice.",tools.status.text);
+            Assert.AreEqual("Use the Blowtorch to heat the glass of ice.",session.hud.hintText.text);
             Assert.IsTrue(session.ItemsOnTable().All(item => item.id!="pisang"));
             Assert.IsFalse(director.spotlight.gameObject.activeSelf);
             Shot("d_shipment_1_free_play");

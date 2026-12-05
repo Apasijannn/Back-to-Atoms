@@ -182,8 +182,8 @@ public class TutorialDirector : MonoBehaviour
         yield return Show(Rect(tools.blenderButton),"Blender  ·  3","<b>Drag</b> an item in, then press the button.");
         yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it. Check both clips.");
         yield return Show(Rect(hud.cleanButton),"Clean up","Clear ash and other unusable leftovers.");
-        yield return Show(Rect(hud.title.transform.parent),"Target elements",
-            "Tiles light up as you find elements.");
+        yield return Show(null,"Periodic Table",
+            "Drag the clipboard to move it. Double-click it to see all elements.");
 
         // Tabel periodik: panel koleksi dibuka sebentar.
         yield return Show(Rect(hud.collectionButton),"Collection","Open your periodic table.");
@@ -209,7 +209,7 @@ public class TutorialDirector : MonoBehaviour
 
         yield return Show(Rect(hud.hintButton),"Hint","Press <b>?</b> for a clue. Press again for the tool.");
         yield return Show(Rect(hud.pauseButton),"Menu","Pause, restart, or adjust sound.");
-        yield return Show(Rect(tools.status.transform.parent),"Tool status","Tool controls and experiment results appear here.");
+        yield return Show(Rect(tools.knifeButton.transform.parent),"Put a tool down","Right-click or press Escape to return to your hand.");
         spotlight.Hide();
     }
 

@@ -12,6 +12,7 @@ public class CollectionPanel : MonoBehaviour
     public Button close;
     public CardPopup cardPopup;
     public ToolController tools;
+    public bool periodicLayout;
 
     void Awake()
     {
@@ -24,7 +25,7 @@ public class CollectionPanel : MonoBehaviour
             {
                 if (target.Info==null || !Progress.Has(target.Info.symbol)) return;
                 Sfx.Play(Sfx.Kind.Click);
-                cardPopup.Show(target.Info);
+                cardPopup.Show(target.Info,fromCollection:true);
             });
         }
     }
@@ -37,14 +38,27 @@ public class CollectionPanel : MonoBehaviour
             var info=Elements.All[i];
             bool found=Progress.Has(info.symbol);
             if (found) count++;
-            tiles[i].Set(info,found,false);
+            tiles[i].Set(info,found,periodicLayout);
+            if (periodicLayout)
+            {
+                // The render already contains the uncollected symbols and the gray cells.
+                tiles[i].border.color=Color.clear;
+                tiles[i].background.color=found ? info.color : Color.clear;
+                tiles[i].symbol.enabled=found;
+                tiles[i].button.interactable=found;
+            }
         }
-        counter.text=$"{count} of {Elements.All.Length} elements found";
+        counter.text=periodicLayout ? $"{count}/{Elements.All.Length} discovered" : $"{count} of {Elements.All.Length} elements found";
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
         if (tools) tools.Locked=true;
         StartCoroutine(UiKit.Fade(overlay,1f,.15f));
         StartCoroutine(UiKit.Pop(card));
+    }
+
+    void Update()
+    {
+        if (periodicLayout && !cardPopup.Showing && Input.GetKeyDown(KeyCode.Escape)) Close();
     }
 
     public void Close()

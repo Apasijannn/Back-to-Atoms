@@ -51,6 +51,65 @@ namespace Urai.Tests
             Progress.ResetAll();
         }
 
+        [UnityTest]
+        public IEnumerator WorldClipboardOpensPeriodicTable()
+        {
+            int previousPackage=Progress.SelectedPackage;
+            bool added=Progress.Found.Add("Mg");
+            try
+            {
+                Progress.SelectedPackage=1;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var session=Object.FindFirstObjectByType<GameSession>();
+                var tools=session.tools;
+                var board=tools.periodicBoard;
+                var panel=session.hud.periodic;
+                Assert.IsTrue(board && panel);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf);
+                Assert.AreEqual(18,panel.tiles.Length);
+                Assert.IsNotNull(panel.card.Find("Orthographic clipboard").GetComponent<UnityEngine.UI.RawImage>().texture);
+                Assert.Less(board.bounds.size.y,.2f,"The physical clipboard must lie flat on the workbench.");
+
+                Physics.SyncTransforms();
+                var point=tools.gameCamera.WorldToScreenPoint(board.bounds.center);
+                Assert.IsTrue(point.z>0f && tools.gameCamera.pixelRect.Contains(point),$"Clipboard {point} must be inside {tools.gameCamera.pixelRect}.");
+                tools.HandlePointer(point,true,true,false,true);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"A click on a HUD control should not open the clipboard.");
+                var initialPosition=board.transform.position;
+                tools.HandlePointer(point,true,true,false,false);
+                var end=(Vector2)point+new Vector2(-70f,30f);
+                tools.HandlePointer(end,false,true,false,false);
+                tools.HandlePointer(end,false,false,true,false);
+                Assert.Greater(Vector3.Distance(initialPosition,board.transform.position),.1f,"A left drag should move the board.");
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"Dragging must not open the clipboard.");
+                Physics.SyncTransforms();
+                point=tools.gameCamera.WorldToScreenPoint(board.bounds.center);
+                tools.HandlePointer(point,true,true,false,false);
+                tools.HandlePointer(point,false,false,true,false);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"A single click must not open the clipboard.");
+                tools.HandlePointer(point,true,true,false,false);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"The second press should still allow a drag.");
+                tools.HandlePointer(point,false,false,true,false);
+                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A double click should open the clipboard.");
+                Assert.IsTrue(tools.Locked);
+                var magnesium=panel.tiles.Single(t => t.Info.symbol=="Mg");
+                Assert.AreEqual(Elements.Get("Mg").color,magnesium.background.color);
+                magnesium.button.onClick.Invoke();
+                Assert.IsTrue(session.cards.Showing);
+                session.cards.close.onClick.Invoke();
+                Assert.IsTrue(tools.Locked,"Closing an element card should return to the open clipboard.");
+                panel.Close();
+                Assert.IsFalse(tools.Locked);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf);
+            }
+            finally
+            {
+                Progress.SelectedPackage=previousPackage;
+                if (added) Progress.Found.Remove("Mg");
+            }
+        }
+
         IEnumerator Solve(int package)
         {
             Progress.ResetAll();

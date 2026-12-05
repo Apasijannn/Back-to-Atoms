@@ -31,7 +31,7 @@ Transform:
   m_LocalScale: {x: 3.1592443, y: 3.1592443, z: 6.2832274}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2742497881655957985}
+  m_Father: {fileID: 4461665104729226894}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7624186815276380814
 MeshFilter:
@@ -122,7 +122,7 @@ Transform:
   m_LocalScale: {x: 3.1592443, y: 3.1592443, z: 6.2832274}
   m_ConstrainProportionsScale: 0
   m_Children: []
-  m_Father: {fileID: 2239642759760512780}
+  m_Father: {fileID: 1386505002499036448}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &3908142790135272957
 MeshFilter:
@@ -324,7 +324,7 @@ LineRenderer:
   m_UseWorldSpace: 1
   m_Loop: 0
   m_ApplyActiveColorSpace: 1
---- !u!1 &908048970027400148
+--- !u!1 &1128364371255141668
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -332,38 +332,7 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 3012593105086505852}
-  m_Layer: 0
-  m_Name: Pangkal kabel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &3012593105086505852
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 908048970027400148}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.39322138, z: -0.000000022351742}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 4110287725110528042}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1054946429163480734
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 2742497881655957985}
+  - component: {fileID: 1386505002499036448}
   m_Layer: 0
   m_Name: model
   m_TagString: Untagged
@@ -371,52 +340,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2742497881655957985
+--- !u!4 &1386505002499036448
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1054946429163480734}
+  m_GameObject: {fileID: 1128364371255141668}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.000000029583495, z: -0.13801025}
+  m_LocalPosition: {x: 0, y: 0.000000029583495, z: 0}
   m_LocalScale: {x: 1.9853147, y: 1.9853147, z: 1.9853147}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2104563985694910350}
-  m_Father: {fileID: 2476555215661262972}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!1 &1193163178509814991
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 724574139955275430}
-  m_Layer: 0
-  m_Name: Pangkal kabel
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!4 &724574139955275430
-Transform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1193163178509814991}
-  serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.39322138, z: -0.000000022351742}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 2476555215661262972}
+  - {fileID: 4940800038128030861}
+  m_Father: {fileID: 4110287725110528042}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1581419558260357737
 GameObject:
@@ -782,8 +720,39 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.020000005, y: 0.02, z: 0.019999996}
+  m_Size: {x: 0.020000005, y: 0.02, z: 0.019999994}
   m_Center: {x: 0, y: 5.551115e-17, z: 0}
+--- !u!1 &2713272830373250452
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7256755053189312019}
+  m_Layer: 0
+  m_Name: Pangkal kabel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7256755053189312019
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2713272830373250452}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.39322138, z: -0.000000022351742}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2476555215661262972}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4406313371362663582
 GameObject:
   m_ObjectHideFlags: 0
@@ -813,8 +782,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2742497881655957985}
-  - {fileID: 724574139955275430}
+  - {fileID: 4461665104729226894}
+  - {fileID: 7256755053189312019}
   m_Father: {fileID: 682267948378551757}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4663487602341327624
@@ -1087,8 +1056,8 @@ MonoBehaviour:
   black: {fileID: 2476555215661262972}
   redTerminal: {fileID: 2920980787486146599}
   blackTerminal: {fileID: 6942884718244924674}
-  redEnd: {fileID: 3012593105086505852}
-  blackEnd: {fileID: 724574139955275430}
+  redEnd: {fileID: 621036210068191575}
+  blackEnd: {fileID: 7256755053189312019}
   redCable: {fileID: 5495601230907867680}
   blackCable: {fileID: 6913320113431292840}
   zap: {fileID: 2582419110954528649}
@@ -1220,9 +1189,9 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 0.020000014, y: 0.020000007, z: 0.010647676}
-  m_Center: {x: 0.0000000037252894, y: -0.000000010223895, z: 0.005323836}
---- !u!1 &6756399553433035352
+  m_Size: {x: 0.020000014, y: 0.020000007, z: 0.010647675}
+  m_Center: {x: 0.0000000037252894, y: -0.000000010223895, z: 0.005323828}
+--- !u!1 &6754881098271424808
 GameObject:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1230,7 +1199,38 @@ GameObject:
   m_PrefabAsset: {fileID: 0}
   serializedVersion: 6
   m_Component:
-  - component: {fileID: 2239642759760512780}
+  - component: {fileID: 621036210068191575}
+  m_Layer: 0
+  m_Name: Pangkal kabel
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &621036210068191575
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6754881098271424808}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0.39322138, z: -0.000000022351742}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 4110287725110528042}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &6929881988182346839
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4461665104729226894}
   m_Layer: 0
   m_Name: model
   m_TagString: Untagged
@@ -1238,21 +1238,21 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
---- !u!4 &2239642759760512780
+--- !u!4 &4461665104729226894
 Transform:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6756399553433035352}
+  m_GameObject: {fileID: 6929881988182346839}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.000000029583495, z: 0}
+  m_LocalPosition: {x: 0, y: 0.000000029583495, z: -0.13801025}
   m_LocalScale: {x: 1.9853147, y: 1.9853147, z: 1.9853147}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 4940800038128030861}
-  m_Father: {fileID: 4110287725110528042}
+  - {fileID: 2104563985694910350}
+  m_Father: {fileID: 2476555215661262972}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &7753866464565620776
 GameObject:
@@ -1459,8 +1459,8 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 2239642759760512780}
-  - {fileID: 3012593105086505852}
+  - {fileID: 1386505002499036448}
+  - {fileID: 621036210068191575}
   m_Father: {fileID: 682267948378551757}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &9137712002053468186

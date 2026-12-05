@@ -38,6 +38,10 @@ public static partial class GameBuilder
         Save("icon_collection",128,(x,y) => Fill(Mathf.Min(Mathf.Min(
             RoundRect(x,y,.35f,.35f,.12f,.12f,.04f),RoundRect(x,y,.65f,.35f,.12f,.12f,.04f)),Mathf.Min(
             RoundRect(x,y,.35f,.65f,.12f,.12f,.04f),RoundRect(x,y,.65f,.65f,.12f,.12f,.04f))),128));
+        Save("icon_check",128,(x,y) => Fill(Mathf.Min(Capsule(x,y,.22f,.52f,.42f,.3f,.08f),Capsule(x,y,.42f,.3f,.78f,.72f,.08f)),128));
+        // Bola lampu untuk kartu petunjuk.
+        Save("icon_bulb",128,(x,y) => Fill(Mathf.Min(Mathf.Min(Circle(x,y,.5f,.6f,.24f),RoundRect(x,y,.5f,.3f,.11f,.1f,.04f)),
+            Capsule(x,y,.42f,.15f,.58f,.15f,.035f)),128));
         Save("icon_clean",128,(x,y) => Fill(Mathf.Min(Star(x,y,.42f,.44f,.3f),Star(x,y,.74f,.74f,.14f)),128));
         Save("icon_settings",128,(x,y) =>
         {
