@@ -23,7 +23,8 @@ public class FragmentGroup : MonoBehaviour
         velocity=new Vector3[pieces.Length];
         for (int i=0;i<pieces.Length;i++)
         {
-            homes[i]=pieces[i].localPosition;
+            // Potongan bisa berada di bawah induk yang diskalakan, jadi posisinya dihitung dari akar barang.
+            homes[i]=transform.InverseTransformPoint(pieces[i].position);
             rotations[i]=pieces[i].localRotation;
             current[i]=pieces[i].position;
         }

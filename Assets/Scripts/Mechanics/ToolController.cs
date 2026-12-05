@@ -5,30 +5,48 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-// Mengatur klik, geser, dan pemakaian alat. Kalau tidak ada alat yang aktif, pemain memakai Tangan.
+// Mengatur klik, geser, dan pemakaian alat (DESIGN_SYSTEM 6.1). Kalau tidak ada alat yang aktif, pemain memakai Tangan.
 public class ToolController : MonoBehaviour
 {
     const float ClickDistance=8f;
     const float DoubleClickTime=.35f;
-    // Setengah panjang garis pisau saat tidak mengenai barang.
     const float AirSlashLength=.7f;
 
     public Camera gameCamera;
     public SlashLine slash;
     public TableTool knifePrefab;
     public TableTool torchPrefab;
+    public TableTool batteryPrefab;
     public BlenderMachine blenderPrefab;
-    public Button knifeButton;
-    public Button torchButton;
-    public Button blenderButton;
-    public Button resetButton;
+    public ToolButton knifeButton;
+    public ToolButton torchButton;
+    public ToolButton batteryButton;
+    public ToolButton blenderButton;
     public TMP_Text status;
+    public BoxCollider periodicBoard;
+    public CollectionPanel periodicPanel;
+    bool hoveringBoard;
+    float clipboardClickTime=float.NegativeInfinity;
+    Vector2 clipboardClickPosition;
+    public RectTransform hoverLabel;
     public Transform itemsRoot;
-    public TableItem[] startingItems;
+    [Tooltip("Tool position on the right side of the table. A ToolPlace marker in the scene overrides it.")]
+    public Vector3 knifeSpot=new Vector3(6.7f,.1f,2.3f);
+    public Vector3 torchSpot=new Vector3(6.6f,0f,-.2f);
+    public Vector3 batterySpot=new Vector3(6.7f,0f,-2.7f);
+    [Tooltip("A tool button puts the tool in the hand, and right-click drops it on the table under the cursor. Tools on the table can be dragged anywhere, or clicked to pick them up again. The Blender is carried the same way.")]
+    public bool freeTools;
+
+    // Permukaan meja: x, z, lebar, dan panjang. Di mode bebas, alat dan blender bisa ditaruh di mana saja di dalamnya.
+    static readonly Rect TableTop=new Rect(-8.8f,-6.6f,17.6f,13.2f);
 
     public TableTool ActiveTool { get; private set; }
     public BlenderMachine Blender { get; private set; }
     public ToolType ActiveType => ActiveTool ? ActiveTool.type : ToolType.Hand;
+    public bool Locked { get; set; }
+    public bool KeepDraggingOverUi { get; set; }
+    // Mode bebas: blender sedang dibawa dan belum ditaruh di meja.
+    public bool CarryingBlender => carryingBlender;
 
     readonly Dictionary<ToolType,TableTool> tools=new Dictionary<ToolType,TableTool>();
     TableItem hovered;
@@ -46,131 +64,309 @@ public class ToolController : MonoBehaviour
     float lidStart;
     float blenderClickTime=-1f;
     Vector2 blenderClickPosition;
+    TMP_Text hoverText;
+    // Mode bebas: alat atau blender yang sedang ditekan. Kalau digeser, tempatnya pindah. Kalau hanya diklik, alatnya dipegang.
+    Transform moving;
+    Vector3 moveOffset;
+    bool moved;
+    bool moveRefused;
+    // Tempat terakhir tiap alat di mode bebas, supaya alat yang disimpan lalu dimunculkan lagi kembali ke sana.
+    readonly Dictionary<ToolType,Vector3> lastSpots=new Dictionary<ToolType,Vector3>();
+    // Titik meja di bawah kursor. Di mode bebas, alat yang dilepas jatuh di sini.
+    Vector3 pointer;
+    // Mode bebas: blender yang dibawa mengikuti kursor sampai ditaruh dengan klik.
+    bool carryingBlender;
+    float blenderFloor;
+    Coroutine blenderFall;
+    const float CarryHeight=.6f;
+    // Mode bebas: barang yang tertimpa alat atau blender dicek beberapa kali per detik.
+    float nextRoomCheck;
 
     void Awake()
     {
-        knifeButton.onClick.AddListener(() => ShowTool(ToolType.Knife));
-        torchButton.onClick.AddListener(() => ShowTool(ToolType.Torch));
-        blenderButton.onClick.AddListener(ShowBlender);
-        resetButton.onClick.AddListener(ResetItems);
+        if (knifeButton) knifeButton.button.onClick.AddListener(() => ToggleTool(ToolType.Knife));
+        if (torchButton) torchButton.button.onClick.AddListener(() => ToggleTool(ToolType.Torch));
+        if (batteryButton) batteryButton.button.onClick.AddListener(() => ToggleTool(ToolType.Battery));
+        if (blenderButton) blenderButton.button.onClick.AddListener(ToggleBlender);
+        if (hoverLabel) hoverText=hoverLabel.GetComponentInChildren<TMP_Text>();
+        TableItem.Obstacles=Obstacles;
     }
 
     void Start()
     {
-        ResetItems();
+        if (Interactions.Instance) Interactions.Instance.Message+=ShowMessage;
         UpdateStatus();
+        RefreshButtons();
+    }
+
+    void OnDestroy()
+    {
+        if (Interactions.Instance) Interactions.Instance.Message-=ShowMessage;
+        if (TableItem.Obstacles!=null && TableItem.Obstacles.Target==(object)this) TableItem.Obstacles=null;
     }
 
     void Update()
     {
-        bool overUI=EventSystem.current && EventSystem.current.IsPointerOverGameObject();
-        if (Input.GetMouseButtonDown(1)) ReleaseTool();
-        HandlePointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButton(0),Input.GetMouseButtonUp(0),overUI);
-    }
-
-    public void ResetItems()
-    {
-        StopTorch();
-        CancelDrag();
-        hovered=null;
-        if (Blender) Blender.Contents.Clear();
-        foreach (Transform child in itemsRoot) Destroy(child.gameObject);
-        for (int i=0;i<startingItems.Length;i++)
+        if (freeTools && Time.time>=nextRoomCheck)
         {
-            float x=(i-(startingItems.Length-1)*.5f)*2.2f;
-            Instantiate(startingItems[i],new Vector3(x,0f,0f),Quaternion.identity,itemsRoot);
+            nextRoomCheck=Time.time+.1f;
+            MakeRoom();
         }
+        bool overUI=EventSystem.current && EventSystem.current.IsPointerOverGameObject();
+        if (Locked)
+        {
+            hoveringBoard=false;
+            SetHovered(null);
+            StopTorch();
+            UpdateHoverLabel(null);
+            return;
+        }
+        if (Input.GetMouseButtonDown(1) || Input.GetKeyDown(KeyCode.Escape)) ReleaseTool();
+        if (Input.GetKeyDown(KeyCode.Alpha1)) ToggleTool(ToolType.Knife);
+        if (Input.GetKeyDown(KeyCode.Alpha2)) ToggleTool(ToolType.Torch);
+        if (Input.GetKeyDown(KeyCode.Alpha3)) ToggleBlender();
+        if (Input.GetKeyDown(KeyCode.Alpha4)) ToggleTool(ToolType.Battery);
+        HandlePointer(Input.mousePosition,Input.GetMouseButtonDown(0),Input.GetMouseButton(0),Input.GetMouseButtonUp(0),overUI);
+        UpdateHoverLabel(overUI ? null : hovered);
     }
 
-    // Tombol alat hanya memunculkan alat di meja. Alat baru dipakai setelah diklik di meja.
-    public void ShowTool(ToolType type)
+    // ---------- Tombol alat ----------
+    // Tombol memunculkan alat dan langsung memegangnya. Klik lagi untuk mengembalikannya.
+    // Di mode bebas, klik kanan menjatuhkan alat ke meja di bawah kursor, dan alat di meja diambil lagi dengan mengkliknya.
+    public void ToggleTool(ToolType type)
     {
-        if (tools.ContainsKey(type)) return;
-        tools[type]=Instantiate(type==ToolType.Knife ? knifePrefab : torchPrefab);
-        SetButton(type,false);
-        UpdateStatus();
+        if (tools.TryGetValue(type,out var existing))
+        {
+            if (ActiveTool==existing) StoreTool(existing);
+            else SelectTool(existing);
+            return;
+        }
+        ShowTool(type);
     }
 
-    // Blender tidak dipegang. Tombol dan tutupnya langsung dipakai di meja.
+    public TableTool ShowTool(ToolType type)
+    {
+        if (tools.TryGetValue(type,out var existing)) return existing;
+        var prefab=type==ToolType.Knife ? knifePrefab : type==ToolType.Torch ? torchPrefab : batteryPrefab;
+        var spot=type==ToolType.Knife ? knifeSpot : type==ToolType.Torch ? torchSpot : batterySpot;
+        var rotation=prefab.transform.rotation;
+        var place=Place(type);
+        if (place)
+        {
+            spot=place.transform.position;
+            rotation=place.transform.rotation;
+        }
+        if (lastSpots.TryGetValue(type,out var last)) spot=last;
+        var tool=Instantiate(prefab,spot+Vector3.up*1.5f,rotation);
+        // Bagian bawah pisau dan blowtorch menempel di meja, di mana pun pivot modelnya.
+        if (type!=ToolType.Battery) spot.y=tool.transform.position.y-BoundsOf(tool.transform).min.y;
+        tool.SetRest(spot);
+        StartCoroutine(Drop(tool.transform,spot));
+        tools[type]=tool;
+        Sfx.Play(Sfx.Kind.Whoosh,.6f);
+        // Alat yang baru muncul langsung dipegang supaya pemain tidak perlu klik dua kali.
+        SelectTool(tool);
+        if (freeTools && !tool.Battery)
+            ShowMessage("Right-click to put the "+(type==ToolType.Knife ? "Knife" : "Blowtorch")+" down on the table");
+        return tool;
+    }
+
+    // Penanda tempat alat di scene Gameplay dan Tutorial. Kalau tidak ada, alat memakai posisi bawaan di atas.
+    static ToolPlace Place(ToolType type)
+    {
+        foreach (var place in FindObjectsByType<ToolPlace>(FindObjectsSortMode.None))
+            if (place.type==type) return place;
+        return null;
+    }
+
+    IEnumerator Drop(Transform tool,Vector3 spot)
+    {
+        var from=tool.position;
+        var table=tool.GetComponent<TableTool>();
+        // Berhenti kalau alat sudah dipegang, atau sudah digeser pemain ke tempat lain.
+        bool Stopped() => !tool || table.Held && !table.Battery || table.RestPosition!=spot;
+        for (float t=0f;t<1f;t+=Time.deltaTime/.25f)
+        {
+            if (Stopped()) yield break;
+            tool.position=Vector3.Lerp(from,spot,1f-(1f-t)*(1f-t));
+            yield return null;
+        }
+        if (!Stopped()) tool.position=spot;
+    }
+
+    public void ToggleBlender()
+    {
+        if (freeTools)
+        {
+            // Mode bebas: tombol mengambil blender ke tangan. Kalau sedang dibawa, tombol menyimpannya.
+            if (carryingBlender)
+            {
+                StoreBlender();
+                return;
+            }
+            if (!Blender) ShowBlender();
+            else if (MoveRefusal(Blender.transform) is string reason)
+            {
+                ShowMessage(reason);
+                return;
+            }
+            StartCarry();
+            return;
+        }
+        if (Blender)
+        {
+            if (Blender.IsOn || !Blender.Contents.IsEmpty) ShowMessage("Empty the Blender first");
+            else StoreBlender();
+            return;
+        }
+        ShowBlender();
+    }
+
     public void ShowBlender()
     {
         if (Blender) return;
-        Blender=Instantiate(blenderPrefab);
-        blenderButton.interactable=false;
+        var place=Place(ToolType.Blender);
+        var position=place ? place.transform.position : blenderPrefab.transform.position;
+        var rotation=place ? place.transform.rotation : blenderPrefab.transform.rotation;
+        blenderFloor=position.y;
+        Blender=Instantiate(blenderPrefab,position,rotation);
+        Sfx.Play(Sfx.Kind.Whoosh,.6f);
+        ShowMessage("Drag an item into the Blender and press its button");
+        RefreshButtons();
     }
 
     void StoreBlender()
     {
+        carryingBlender=false;
         Destroy(Blender.gameObject);
         Blender=null;
-        blenderButton.interactable=true;
+        RefreshButtons();
     }
 
     void StoreTool(TableTool tool)
     {
-        if (ActiveTool==tool) ActiveTool=null;
+        if (ActiveTool==tool)
+        {
+            StopTorch();
+            ActiveTool=null;
+        }
+        if (freeTools) lastSpots[tool.type]=tool.RestPosition;
         tools.Remove(tool.type);
-        SetButton(tool.type,true);
         Destroy(tool.gameObject);
         UpdateStatus();
-    }
-
-    void SetButton(ToolType type,bool active)
-    {
-        (type==ToolType.Knife ? knifeButton : torchButton).interactable=active;
+        RefreshButtons();
     }
 
     void SelectTool(TableTool tool)
     {
-        if (ActiveTool) ActiveTool.PutDown();
+        if (tool && carryingBlender) DropBlender();
+        // Di mode bebas, alat yang diganti turun kembali ke tempat terakhirnya di meja.
+        if (ActiveTool)
+        {
+            if (freeTools && !ActiveTool.Battery) ActiveTool.Land(ActiveTool.RestPosition);
+            else ActiveTool.PutDown();
+        }
         ActiveTool=tool;
         if (tool) tool.PickUp();
         UpdateStatus();
+        RefreshButtons();
+    }
+
+    void RefreshButtons()
+    {
+        Refresh(knifeButton,ToolType.Knife);
+        Refresh(torchButton,ToolType.Torch);
+        Refresh(batteryButton,ToolType.Battery);
+        if (blenderButton) blenderButton.SetState(Blender,carryingBlender);
+    }
+
+    void Refresh(ToolButton button,ToolType type)
+    {
+        if (button) button.SetState(tools.ContainsKey(type),ActiveType==type);
     }
 
     // Alat kembali ke tempatnya di meja, dan pemain memakai Tangan lagi.
+    // Di mode bebas, alat dan blender yang dibawa turun ke meja di bawah kursor.
     public void ReleaseTool()
     {
+        if (carryingBlender)
+        {
+            DropBlender();
+            return;
+        }
         if (!ActiveTool) return;
         StopTorch();
         CancelDrag();
+        if (freeTools && !ActiveTool.Battery)
+        {
+            var tool=ActiveTool;
+            ActiveTool=null;
+            DropTool(tool,pointer);
+            UpdateStatus();
+            RefreshButtons();
+            return;
+        }
         SelectTool(null);
     }
 
-    // Barang yang sedang melayang di atas blender dikembalikan ke meja.
     void CancelDrag()
     {
         if (pressed) pressed.Lower();
         if (Blender) Blender.Contents.SetAiming(false);
         pressed=null;
         dragging=overBlender=false;
+        moving=null;
+        moved=moveRefused=false;
     }
 
+    // ---------- Pointer ----------
     // Dipisahkan dari Update supaya bisa dites tanpa mouse.
     public void HandlePointer(Vector2 position,bool down,bool held,bool up,bool overUI)
     {
         var ray=gameCamera.ScreenPointToRay(position);
         bool hasHit=Physics.Raycast(ray,out var hit,100f);
+        hoveringBoard=!overUI && hasHit && periodicBoard && hit.collider==periodicBoard && ActiveType==ToolType.Hand && !carryingBlender && !pressed;
         var item=hasHit ? hit.collider.GetComponentInParent<TableItem>() : null;
         var tool=hasHit ? hit.collider.GetComponentInParent<TableTool>() : null;
         var machine=hasHit ? hit.collider.GetComponentInParent<BlenderMachine>() : null;
         var target=item || machine ? hit.point : PointAtHeight(ray,0f);
+        pointer=PointAtHeight(ray,0f);
+
+        if (carryingBlender && Blender)
+        {
+            // Blender yang dibawa mengikuti kursor. Klik kiri juga menaruhnya di meja.
+            CarryTo(pointer,1f-Mathf.Exp(-18f*Time.deltaTime));
+            SetHovered(null);
+            if (down && !overUI) DropBlender();
+            return;
+        }
+        carryingBlender=false;
+
+        if (down && hoveringBoard && !Locked && periodicPanel)
+        {
+            StartMove(periodicBoard.transform,position);
+            SetHovered(null);
+            return;
+        }
+        if (down) clipboardClickTime=float.NegativeInfinity;
 
         SetHovered(overUI || pressed || holdingLid ? null : item);
-        if (down && !overUI && !(machine && PressBlender(position,machine.PartOf(hit.collider),target)))
+        if (down && !overUI && !(machine && Blender==machine && PressBlender(position,machine.PartOf(hit.collider),target)))
             Press(position,item,tool,target);
-        if (held) Hold(position,ray,item,target);
-        else StopTorch();
+        bool capturedDrag=(periodicBoard && moving==periodicBoard.transform) ||
+            (KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand);
+        if (held && (!overUI || capturedDrag)) Hold(position,ray,item,target);
+        else if (!held) StopTorch();
         if (ActiveTool) ActiveTool.Follow(target,gameCamera.transform);
-        if (up) Release();
+        if (up) Release(overUI);
     }
 
     // Hasilnya true kalau klik sudah dipakai oleh blender.
     bool PressBlender(Vector2 position,BlenderMachine.Part part,Vector3 point)
     {
-        // Tombol dan tutup tetap bisa dipakai saat pemain memegang alat.
         if (part==BlenderMachine.Part.Button)
         {
+            if (Blender.Contents.IsEmpty && !Blender.IsOn) ShowMessage("The Blender is empty");
             Blender.Toggle();
             return true;
         }
@@ -184,30 +380,34 @@ public class ToolController : MonoBehaviour
             return true;
         }
         if (ActiveTool) return false;
-        // Klik gelas untuk mengeluarkan barang yang belum diblender.
         var contents=Blender.Contents;
         if (part==BlenderMachine.Part.Glass && contents.Item && !Blender.IsOn)
         {
             blenderClickTime=-1f;
             if (contents.CanTakeOut) contents.TakeOut();
-            else if (contents.Progress>0f && contents.Progress<1f) ShowMessage("Nyalakan blender lagi sampai selesai");
+            else if (contents.Progress>0f && contents.Progress<1f) ShowMessage("Turn the Blender back on to finish");
             return true;
         }
-        // Klik dua kali pada badan mengembalikan blender ke tombolnya, kecuali saat menyala.
+        // Klik dua kali pada badan mengembalikan blender ke tombolnya.
         bool doubleClick=Time.unscaledTime-blenderClickTime<DoubleClickTime &&
             Vector2.Distance(position,blenderClickPosition)<ClickDistance;
         blenderClickTime=doubleClick ? -1f : Time.unscaledTime;
         blenderClickPosition=position;
-        if (!doubleClick || Blender.IsOn) return true;
+        if (!doubleClick || Blender.IsOn)
+        {
+            // Di mode bebas, badan blender bisa ditekan lalu digeser.
+            if (freeTools) StartMove(Blender.transform,position);
+            return true;
+        }
         if (contents.IsEmpty) StoreBlender();
-        else ShowMessage("Keluarkan isi blender dulu");
+        else ShowMessage("Empty the Blender first");
         return true;
     }
 
     void Press(Vector2 position,TableItem item,TableTool tool,Vector3 point)
     {
-        // Klik dua kali pada alat mengembalikannya ke tombol.
-        bool doubleClick=ActiveTool && Time.unscaledTime-pickTime<DoubleClickTime &&
+        // Klik dua kali pada alat yang sedang dipegang mengembalikannya ke tombol.
+        bool doubleClick=tool && ActiveTool==tool && Time.unscaledTime-pickTime<DoubleClickTime &&
             Vector2.Distance(position,pickPosition)<ClickDistance;
         if (doubleClick)
         {
@@ -216,18 +416,24 @@ public class ToolController : MonoBehaviour
         }
         if (tool)
         {
+            // Di mode bebas, alat di meja bisa digeser. Kalau hanya diklik, alatnya dipegang saat klik dilepas.
+            if (freeTools && tool!=ActiveTool)
+            {
+                StartMove(tool.transform,position);
+                return;
+            }
             SelectTool(tool);
             pickTime=Time.unscaledTime;
             pickPosition=position;
             return;
         }
-        // Sisi kanan meja adalah tempat menaruh alat.
-        if (!item && point.x>TableItem.TableArea.xMax)
+        // Sisi kanan meja adalah tempat alat. Klik di sana untuk kembali ke Tangan.
+        // Di mode bebas, alat bisa di mana saja, jadi alat dilepas dengan klik kanan.
+        if (!freeTools && !item && point.x>TableItem.TableArea.xMax)
         {
             ReleaseTool();
             return;
         }
-        // Blowtorch dan pisau tetap bisa dipakai tanpa mengenai barang.
         if (ActiveType==ToolType.Torch)
         {
             torching=true;
@@ -248,13 +454,30 @@ public class ToolController : MonoBehaviour
 
     void Hold(Vector2 position,Ray ray,TableItem item,Vector3 point)
     {
+        if (moving)
+        {
+            if (!moved && !moveRefused && Vector2.Distance(position,pressPosition)>=ClickDistance)
+            {
+                string reason=MoveRefusal(moving);
+                moved=reason==null;
+                moveRefused=!moved;
+                if (moveRefused) ShowMessage(reason);
+            }
+            if (moved) MoveTool(moving,PointAtHeight(ray,0f)+moveOffset);
+            return;
+        }
         if (torching)
         {
-            if (!item) return;
-            var burnable=item.GetComponent<Burnable>();
-            if (!burnable) item.Shake();
-            // Setelah satu tahap selesai, klik harus dilepas dulu.
-            else if (burnable.Heat(point,Time.deltaTime)) StopTorch();
+            if (item && item.Item)
+            {
+                // Setelah satu tahap selesai, klik harus dilepas dulu.
+                if (Interactions.Instance.Heat(item.Item,point,Time.deltaTime)) StopTorch();
+            }
+            else
+            {
+                Interactions.Instance.EndHeating();
+                if (item) HeatFx.On(item).Heated();
+            }
             return;
         }
         if (!holdingLid && (!pressed || pressed.Busy)) return;
@@ -269,7 +492,7 @@ public class ToolController : MonoBehaviour
         if (dragging) DragItem(ray);
     }
 
-    // Barang yang bisa masuk akan melayang di atas blender. Barang lain tetap di meja.
+    // Barang yang bisa masuk melayang di atas blender. Barang lain tetap di meja.
     void DragItem(Ray ray)
     {
         overBlender=Blender && Blender.Contains(ray);
@@ -285,6 +508,7 @@ public class ToolController : MonoBehaviour
         if (reason==null)
         {
             Blender.Contents.Insert(item);
+            Sfx.Play(Sfx.Kind.Soft);
             return;
         }
         item.Lower();
@@ -292,8 +516,49 @@ public class ToolController : MonoBehaviour
         ShowMessage(reason);
     }
 
-    void Release()
+    void Release(bool overUI)
     {
+        if (moving)
+        {
+            var target=moving;
+            bool wasMoved=moved;
+            moving=null;
+            moved=moveRefused=false;
+            if (wasMoved)
+            {
+                clipboardClickTime=float.NegativeInfinity;
+                Sfx.Play(Sfx.Kind.Soft,.5f);
+                return;
+            }
+            if (periodicBoard && target==periodicBoard.transform)
+            {
+                if (overUI || !hoveringBoard)
+                {
+                    clipboardClickTime=float.NegativeInfinity;
+                    return;
+                }
+                bool doubleClick=Time.unscaledTime-clipboardClickTime<=DoubleClickTime &&
+                    Vector2.Distance(pressPosition,clipboardClickPosition)<ClickDistance;
+                clipboardClickTime=doubleClick ? float.NegativeInfinity : Time.unscaledTime;
+                clipboardClickPosition=pressPosition;
+                if (doubleClick)
+                {
+                    Sfx.Play(Sfx.Kind.Click);
+                    periodicPanel.Open();
+                    UpdateHoverLabel(null);
+                }
+                return;
+            }
+            // Klik tanpa geser: alat dipegang dan siap dipakai. Klik pada badan blender sudah ditangani saat ditekan.
+            var tool=target.GetComponent<TableTool>();
+            if (tool)
+            {
+                SelectTool(tool);
+                pickTime=Time.unscaledTime;
+                pickPosition=pressPosition;
+            }
+            return;
+        }
         if (holdingLid)
         {
             if (Blender && dragging) Blender.ReleaseLid();
@@ -307,15 +572,167 @@ public class ToolController : MonoBehaviour
         pressed=null;
         dragging=overBlender=false;
         if (dropped) DropInBlender(item);
+        else if (item && Blender) Blender.Contents.SetAiming(false);
         if (!clicked) return;
-        if (ActiveType==ToolType.Knife) StartCoroutine(UseKnife(item,pressPoint));
-        else if (ActiveType==ToolType.Hand) item.UseHand();
+        switch (ActiveType)
+        {
+            case ToolType.Knife:
+                StartCoroutine(UseKnife(item,pressPoint));
+                break;
+            case ToolType.Battery:
+                if (item.Item) StartCoroutine(Interactions.Instance.Zap(item.Item,ActiveTool.Battery));
+                else item.Shake();
+                break;
+            default:
+                if (item.Item) Interactions.Instance.Hand(item.Item,pressPoint);
+                else item.UseHand();
+                break;
+        }
+    }
+
+    // ---------- Alat dan blender sebagai penghalang barang ----------
+    // Alat dan blender yang diam di meja. Alat yang dipegang, sedang jatuh, atau blender yang dibawa tidak dihitung.
+    List<Bounds> Obstacles()
+    {
+        var list=new List<Bounds>();
+        if (periodicBoard) list.Add(periodicBoard.bounds);
+        foreach (var tool in tools.Values)
+            if (tool && tool.Resting && TableTool.Footprint(tool.transform,out var box)) list.Add(box);
+        if (Blender && !carryingBlender && blenderFall==null && TableTool.Footprint(Blender.transform,out var body)) list.Add(body);
+        return list;
+    }
+
+    // Barang yang tertimpa alat atau blender melompat ke tempat kosong terdekat.
+    void MakeRoom()
+    {
+        if (!Interactions.Instance || !Interactions.Instance.itemsRoot) return;
+        var blocks=Obstacles();
+        if (blocks.Count==0) return;
+        foreach (Transform child in Interactions.Instance.itemsRoot)
+            if (child.TryGetComponent<TableItem>(out var item) && item!=pressed && item.Resting) item.MakeRoom(blocks);
+    }
+
+    // ---------- Mode bebas: menggeser alat dan blender ----------
+    void StartMove(Transform target,Vector2 position)
+    {
+        moving=target;
+        moved=moveRefused=false;
+        pressPosition=position;
+        moveOffset=target.position-PointAtHeight(gameCamera.ScreenPointToRay(position),0f);
+        moveOffset.y=0f;
+    }
+
+    // Hasilnya null kalau boleh digeser. Blender yang menyala atau berisi tidak bisa dipindah.
+    string MoveRefusal(Transform target)
+    {
+        if (!Blender || target!=Blender.transform) return null;
+        if (Blender.IsOn) return "Turn off the Blender first";
+        return Blender.Contents.IsEmpty ? null : "Empty the Blender first";
+    }
+
+    void MoveTool(Transform target,Vector3 wanted)
+    {
+        var tool=target.GetComponent<TableTool>();
+        wanted.y=tool ? tool.RestPosition.y : target.position.y;
+        var position=OnTable(target,wanted);
+        if (tool) tool.SetRest(position);
+        else if (periodicBoard && target==periodicBoard.transform) target.position=position;
+        else Blender.MoveBy(position-target.position);
+    }
+
+    // Alat yang dipegang turun ke meja di bawah kursor. Seluruh badannya tetap di dalam tepi meja.
+    void DropTool(TableTool tool,Vector3 point)
+    {
+        var heldPosition=tool.transform.position;
+        var heldRotation=tool.transform.rotation;
+        // Ukuran alat diukur dalam posisi diamnya, lalu alat dikembalikan ke tangan sebelum turun.
+        // Bagian bawahnya diletakkan tepat di permukaan meja.
+        tool.transform.SetPositionAndRotation(tool.RestPosition,tool.RestRotation);
+        var bounds=BoundsOf(tool.transform);
+        var center=bounds.center-tool.transform.position;
+        float height=tool.transform.position.y-bounds.min.y;
+        var rest=OnTable(tool.transform,new Vector3(point.x-center.x,height,point.z-center.z));
+        tool.transform.SetPositionAndRotation(heldPosition,heldRotation);
+        tool.Land(rest);
+        Sfx.Play(Sfx.Kind.Soft,.5f);
+    }
+
+    void StartCarry()
+    {
+        if (ActiveTool)
+        {
+            StopTorch();
+            SelectTool(null);
+        }
+        CancelDrag();
+        if (blenderFall!=null) StopCoroutine(blenderFall);
+        blenderFall=null;
+        carryingBlender=true;
+        CarryTo(pointer,1f);
+        ShowMessage("Right-click to put the Blender down on the table");
+        RefreshButtons();
+    }
+
+    // Blender yang dibawa melayang sedikit di atas meja, di bawah kursor.
+    void CarryTo(Vector3 point,float follow)
+    {
+        var target=OnTable(Blender.transform,new Vector3(point.x,blenderFloor+CarryHeight,point.z));
+        Blender.MoveBy((target-Blender.transform.position)*follow);
+    }
+
+    void DropBlender()
+    {
+        carryingBlender=false;
+        if (!Blender) return;
+        blenderFall=StartCoroutine(BlenderFall(Blender));
+        RefreshButtons();
+    }
+
+    IEnumerator BlenderFall(BlenderMachine machine)
+    {
+        float from=machine.transform.position.y;
+        for (float t=0f;t<1f;)
+        {
+            t=Mathf.Min(1f,t+Time.deltaTime/.22f);
+            if (!machine) yield break;
+            float height=Mathf.Lerp(from,blenderFloor,t*t);
+            machine.MoveBy(Vector3.up*(height-machine.transform.position.y));
+            yield return null;
+        }
+        blenderFall=null;
+        Sfx.Play(Sfx.Kind.Soft,.6f);
+    }
+
+    static Bounds BoundsOf(Transform target)
+    {
+        var bounds=new Bounds(target.position,Vector3.zero);
+        bool first=true;
+        foreach (var part in target.GetComponentsInChildren<MeshRenderer>())
+        {
+            if (part.GetComponent<TMP_Text>()) continue;
+            if (first) bounds=part.bounds;
+            else bounds.Encapsulate(part.bounds);
+            first=false;
+        }
+        return bounds;
+    }
+
+    // Seluruh badan alat tetap di atas meja, bukan hanya pivot-nya.
+    static Vector3 OnTable(Transform target,Vector3 position)
+    {
+        var bounds=BoundsOf(target);
+        var offset=bounds.center-target.position;
+        var center=position+offset;
+        center.x=Mathf.Clamp(center.x,TableTop.xMin+bounds.extents.x,TableTop.xMax-bounds.extents.x);
+        center.z=Mathf.Clamp(center.z,TableTop.yMin+bounds.extents.z,TableTop.yMax-bounds.extents.z);
+        return center-offset;
     }
 
     void StopTorch()
     {
         if (!torching) return;
         torching=false;
+        if (Interactions.Instance) Interactions.Instance.EndHeating();
         if (ActiveTool) ActiveTool.SetFlame(false);
     }
 
@@ -323,35 +740,60 @@ public class ToolController : MonoBehaviour
     {
         var view=gameCamera.transform;
         ActiveTool.Swing();
+        Sfx.Play(Sfx.Kind.Whoosh,.5f);
         StartCoroutine(slash.Play(new[] { point+view.up*AirSlashLength,point-view.up*AirSlashLength },view));
     }
 
     IEnumerator UseKnife(TableItem item,Vector3 point)
     {
         ActiveTool.Swing();
-        var opener=item.Opener;
-        var cuttable=item.GetComponent<Cuttable>();
-        bool open=opener && !opener.IsOpening;
-        bool cut=!open && (!opener || opener.IsOpen) && cuttable && cuttable.CanCut;
+        // Kardus tidak punya data barang, jadi hanya bisa dibuka.
+        if (!item.Item)
+        {
+            if (!item.CanOpen)
+            {
+                item.Shake();
+                yield break;
+            }
+            item.Busy=true;
+            yield return slash.Play(SeamLine(item),gameCamera.transform);
+            if (!item) yield break;
+            item.Busy=false;
+            item.UseHand();
+            yield break;
+        }
+
+        var outcome=Interactions.Rule(item.Item,ToolType.Knife);
+        bool open=outcome.change==Change.Open;
+        bool cut=outcome.change==Change.Cut || outcome.change==Change.Slice || outcome.change==Change.Swap;
+        if (outcome.change==Change.Slice)
+        {
+            var cuttable=item.GetComponent<Cuttable>();
+            cut=cuttable && cuttable.CanCut;
+        }
         if (!open && !cut)
         {
-            item.Shake();
+            // Pisau memantul atau hanya meninggalkan garis.
+            if (outcome.fx==Fx.Line || outcome.fx==Fx.Squish)
+                yield return slash.Play(CutLine(item,item.Bounds.center.x),gameCamera.transform);
+            Interactions.Instance.Knife(item.Item,outcome,0f,point);
             yield break;
         }
 
         item.Busy=true;
-        float x=cut ? cuttable.CutPosition(point) : 0f;
+        var cutter=item.GetComponent<Cuttable>();
+        float x=cutter ? cutter.CutPosition(point) : item.Bounds.center.x;
+        Sfx.Play(Sfx.Kind.Knife,.8f);
         yield return slash.Play(open ? SeamLine(item) : CutLine(item,x),gameCamera.transform);
         if (!item) yield break;
         item.Busy=false;
-        if (open) opener.Open();
-        else cuttable.Cut(x);
+        Interactions.Instance.Knife(item.Item,outcome,x,point);
     }
 
     static Vector3[] SeamLine(TableItem item)
     {
         var bounds=item.Bounds;
-        var direction=item.Opener.SeamDirection;
+        var direction=item.Opener ? item.Opener.SeamDirection : item.transform.right;
         float length=Mathf.Abs(direction.x)*bounds.extents.x+Mathf.Abs(direction.z)*bounds.extents.z;
         var center=new Vector3(bounds.center.x,bounds.max.y,bounds.center.z);
         return new[] { center-direction*length,center+direction*length };
@@ -377,6 +819,21 @@ public class ToolController : MonoBehaviour
         if (hovered) hovered.Hovered=true;
     }
 
+    // Nama barang mengikuti kursor, supaya pemain mengenal nama tiap hasil.
+    void UpdateHoverLabel(TableItem item)
+    {
+        if (!hoverLabel) return;
+        var def=item && item.Item ? item.Item.Def : null;
+        string text=hoveringBoard ? "Periodic Table" : def!=null ? def.name : item && item.Opener ? "Box" : null;
+        bool show=text!=null && !dragging && !torching && !moving && !Locked;
+        if (hoverLabel.gameObject.activeSelf!=show) hoverLabel.gameObject.SetActive(show);
+        if (!show) return;
+        if (hoverText.text!=text) hoverText.text=text;
+        var canvas=hoverLabel.GetComponentInParent<Canvas>();
+        float scale=canvas ? canvas.scaleFactor : 1f;
+        hoverLabel.position=(Vector2)Input.mousePosition+new Vector2(18f,-30f)*scale;
+    }
+
     static Vector3 PointAtHeight(Ray ray,float height)
     {
         var plane=new Plane(Vector3.up,new Vector3(0f,height,0f));
@@ -384,7 +841,7 @@ public class ToolController : MonoBehaviour
     }
 
     // Pesan muncul sebentar, lalu petunjuk alat tampil lagi.
-    void ShowMessage(string text)
+    public void ShowMessage(string text)
     {
         if (!status) return;
         if (message!=null) StopCoroutine(message);
@@ -393,18 +850,17 @@ public class ToolController : MonoBehaviour
 
     IEnumerator MessageRoutine(string text)
     {
+        status.transform.parent.gameObject.SetActive(true);
         status.text=text;
-        yield return new WaitForSeconds(2f);
+        yield return new WaitForSeconds(text.StartsWith("Hint:") ? 5f : 2.4f);
         message=null;
         UpdateStatus();
     }
 
     void UpdateStatus()
     {
-        if (!status) return;
-        status.text=ActiveType==ToolType.Knife ? "Pisau: klik untuk memotong, klik kanan untuk menaruh" :
-            ActiveType==ToolType.Torch ? "Blowtorch: tahan klik untuk menyalakan, klik kanan untuk menaruh" :
-            tools.Count>0 ? "Tangan: klik alat di meja untuk memakainya" :
-            "Tangan: klik untuk membuka, geser untuk memindahkan";
+        if (!status || message!=null) return;
+        status.text="";
+        status.transform.parent.gameObject.SetActive(false);
     }
 }

@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using UnityEngine;
 
@@ -12,27 +13,26 @@ public class BlenderContents : MonoBehaviour
     // Tinggi barang dari bibir gelas sebelum masuk dan setelah keluar.
     const float OpeningHeight=.4f;
 
-    [Tooltip("Titik bawah barang di dalam gelas, tepat di atas mata pisau.")]
+    [Tooltip("Base position for items in the jar, just above the blade.")]
     public Transform holder;
-    [Tooltip("Isi bubur atau serbuk. Pivot-nya ada di dasar.")]
+    [Tooltip("Slurry or powder fill with its pivot at the base.")]
     public Transform fill;
-    [Tooltip("Gundukan di atas isi. Hanya tampil untuk serbuk.")]
+    [Tooltip("Mound on top of the fill. Visible for powder only.")]
     public GameObject mound;
     public ParticleSystem chips;
-    public BlendResult slurryPrefab;
-    public BlendResult powderPrefab;
-    public BlendResult fragmentsPrefab;
+    [Tooltip("Material for the jar fill. Its color follows the result.")]
+    public Material fillMaterial;
 
-    [Header("Proses")]
-    [Tooltip("Lama proses sampai selesai (detik).")]
+    [Header("Blending")]
+    [Tooltip("Time to complete blending, in seconds.")]
     [Min(.1f)] public float blendTime=1.6f;
-    [Tooltip("Ukuran terbesar barang di dalam gelas. Harus lebih kecil dari celah tutup.")]
+    [Tooltip("Maximum item size inside the jar. Keep it smaller than the lid opening.")]
     [Min(.1f)] public float itemSize=.5f;
-    [Tooltip("Ukuran kelompok fragmen di dalam gelas.")]
+    [Tooltip("Size of the fragment cluster inside the jar.")]
     [Min(.1f)] public float fragmentsSize=.56f;
     [Min(0f)] public float slurryHeight=.5f;
     [Min(0f)] public float powderHeight=.3f;
-    [Tooltip("Jarak getaran blender.")]
+    [Tooltip("Blender vibration distance.")]
     [Min(0f)] public float vibration=.018f;
 
     public TableItem Item { get; private set; }
@@ -45,13 +45,15 @@ public class BlenderContents : MonoBehaviour
 
     BlenderMachine machine;
     Phase phase;
-    Blendable.Result result;
-    Material material;
+    Outcome outcome;
+    string sourceId;
+    Color color=Color.white;
+    Form form;
+    Material fillInstance;
     FragmentGroup fragments;
     Transform home;
     Quaternion itemRotation;
     Vector3 startPosition;
-    Vector3 statusPosition;
     Vector3 holderStart;
     Vector3 fillScale;
     Vector3 rest;
@@ -62,27 +64,36 @@ public class BlenderContents : MonoBehaviour
     bool aiming;
 
     // Bubur dan serbuk baru menjadi barang setelah keluar. Di dalam gelas, yang terlihat hanya isinya.
-    bool UsesFill => changed && (result==Blendable.Result.Slurry || result==Blendable.Result.Powder);
+    bool Transforms => outcome!=null && outcome.change==Change.Swap;
+    bool UsesFill => changed && (form==Form.Slurry || form==Form.Powder || form==Form.Liquid);
 
     void Awake()
     {
         machine=GetComponent<BlenderMachine>();
         startPosition=transform.position;
-        statusPosition=machine.status.transform.position;
         holderStart=holder.localPosition;
         fillScale=fill.localScale;
         fill.gameObject.SetActive(false);
+        if (fillMaterial)
+        {
+            fillInstance=new Material(fillMaterial);
+            foreach (var part in fill.GetComponentsInChildren<Renderer>(true)) part.sharedMaterial=fillInstance;
+        }
         SetChips(0f);
     }
+
+    // Dipanggil saat blender digeser, karena posisi awalnya disimpan dalam koordinat dunia.
+    public void Shift(Vector3 distance) { startPosition+=distance; }
 
     // Hasilnya null kalau barang bisa masuk.
     public string RejectReason(TableItem item)
     {
-        if (phase!=Phase.Empty) return "Blender masih berisi";
-        if (machine.IsOn) return "Matikan blender dulu";
-        var blendable=item.GetComponent<Blendable>();
-        if (!blendable) return "Barang ini tidak bisa masuk blender";
-        return blendable.tooBig ? "Barang ini terlalu besar untuk blender" : null;
+        if (phase!=Phase.Empty) return "The Blender still has something inside";
+        if (machine.IsOn) return "Turn off the Blender first";
+        if (!item.Item || item.Item.Def==null)
+            return item.Opener ? "The box is too big for the Blender" : "This object can't go in the Blender";
+        var rule=Catalog.Rule(item.Item.Def,ToolType.Blender);
+        return rule.change==Change.Reject ? rule.message : null;
     }
 
     // Tutup terbuka saat barang didekatkan, lalu kembali ke posisi semula kalau barangnya menjauh.
@@ -95,9 +106,10 @@ public class BlenderContents : MonoBehaviour
 
     public void Insert(TableItem item)
     {
-        var blendable=item.GetComponent<Blendable>();
-        result=blendable.result;
-        material=blendable.material;
+        outcome=Catalog.Rule(item.Item.Def,ToolType.Blender);
+        sourceId=item.Item.id;
+        color=item.Item.Def.color;
+        form=Form.Solid;
         home=item.transform.parent;
         itemRotation=item.transform.rotation;
         Progress=0f;
@@ -203,7 +215,7 @@ public class BlenderContents : MonoBehaviour
                 yield return null;
             }
         }
-        Release(item,top,startSize);
+        Release(item,top,startSize,changed && !Transforms);
         yield return new WaitForSeconds(.35f);
         Progress=0f;
         changed=false;
@@ -220,7 +232,7 @@ public class BlenderContents : MonoBehaviour
         return position;
     }
 
-    void Release(TableItem item,Vector3 from,float startSize)
+    void Release(TableItem item,Vector3 from,float startSize,bool unchanged)
     {
         if (fragments) fragments.Stir=0f;
         fragments=null;
@@ -229,9 +241,26 @@ public class BlenderContents : MonoBehaviour
         var blendResult=item.GetComponent<BlendResult>();
         if (blendResult) blendResult.ShowContainer(true);
         SetColliders(item,true);
-        // Barang mendarat di tempat kosong yang paling dekat dengan blender.
-        item.transform.position=new Vector3(TableItem.TableArea.xMin,0f,startPosition.z);
-        item.HopTo(from,item.FreeSpot(item.transform.position),startSize);
+        // Barang mendarat di kanan blender. Kalau kanan blender sudah melewati area barang, barang mendarat di kirinya.
+        // Blender ikut dihindari saat mencari tempat kosong, jadi hasilnya tidak muncul di dalam badan blender.
+        var area=TableItem.TableArea;
+        var spot=startPosition;
+        if (TableTool.Footprint(machine.transform,out var body))
+        {
+            const float side=.7f;
+            spot=new Vector3(body.max.x+side,0f,body.center.z);
+            if (spot.x>area.xMax-side*.5f) spot.x=body.min.x-side;
+        }
+        item.transform.position=new Vector3(Mathf.Clamp(spot.x,area.xMin,area.xMax),0f,Mathf.Clamp(spot.z,area.yMin,area.yMax));
+        // Kartu unsur baru muncul setelah hasilnya mendarat di meja.
+        var result=item.Item;
+        item.HopTo(from,item.FreeSpot(item.transform.position),startSize,
+            onLanded: () =>
+            {
+                if (!result) return;
+                if (unchanged) Interactions.Instance.ReportUnchanged(result,ToolType.Blender);
+                if (result.DeferAnnounce) result.Announce();
+            });
     }
 
     static void SetColliders(TableItem item,bool active)
@@ -258,10 +287,9 @@ public class BlenderContents : MonoBehaviour
         SetChips(phase==Phase.Inside ? power : 0f);
         UpdateFill(power);
 
-        // Badan blender bergetar, tetapi teks statusnya tetap diam.
+        // Badan blender bergetar saat menyala.
         float time=Time.time*70f;
         transform.position=startPosition+new Vector3(Mathf.Sin(time),0f,Mathf.Sin(time*1.3f))*(vibration*power);
-        machine.status.transform.position=statusPosition;
     }
 
     // Saat mata pisau melambat, semua gerakan ikut mengecil sampai barang diam.
@@ -275,7 +303,7 @@ public class BlenderContents : MonoBehaviour
         if (fragments) fragments.Stir=power;
 
         // Barang terkikis sedikit demi sedikit sebelum hancur.
-        bool crushing=!changed && result!=Blendable.Result.None;
+        bool crushing=!changed && Transforms;
         float bite=crushing ? Mathf.SmoothStep(0f,1f,Progress/ChangePoint) : 0f;
         float squash=crushing ? Mathf.Sin(Time.time*38f)*.12f*power : 0f;
         holder.localScale=new Vector3(1f+squash,1f-squash,1f+squash)*(scale*Mathf.Lerp(1f,.45f,bite));
@@ -284,20 +312,21 @@ public class BlenderContents : MonoBehaviour
     void ChangeItem()
     {
         changed=true;
-        if (result==Blendable.Result.None) return;
+        if (!Transforms) return;
+        var next=Interactions.Instance.Spawn(outcome.becomes,holder.position,Item.Item);
+        if (!next) return;
+        if (outcome.tint) next.Tint(color);
+        next.DeferAnnounce=true;
         chips.Emit(30);
-        // Destroy baru berjalan di akhir frame, jadi barang lama disembunyikan dulu.
-        Item.gameObject.SetActive(false);
-        Destroy(Item.gameObject);
-        var prefab=result==Blendable.Result.Slurry ? slurryPrefab :
-            result==Blendable.Result.Powder ? powderPrefab : fragmentsPrefab;
-        var next=Instantiate(prefab);
-        next.SetMaterial(material);
+        Item.Item.Remove();
+        var def=next.Def;
+        form=def.form;
+        if (!outcome.tint) color=def.color;
         itemRotation=next.transform.rotation;
-        PlaceInHolder(next.GetComponent<TableItem>(),fragmentsSize);
+        PlaceInHolder(next.Table,fragmentsSize);
         if (!UsesFill) return;
-        foreach (var part in fill.GetComponentsInChildren<Renderer>(true)) part.sharedMaterial=material;
-        mound.SetActive(result==Blendable.Result.Powder);
+        if (fillInstance) fillInstance.SetColor("_BaseColor",color);
+        mound.SetActive(form==Form.Powder);
         holder.gameObject.SetActive(false);
     }
 
@@ -307,7 +336,7 @@ public class BlenderContents : MonoBehaviour
         level=filling ? Mathf.SmoothStep(0f,1f,(Progress-ChangePoint)/.35f) : Mathf.MoveTowards(level,0f,Time.deltaTime/.25f);
         fill.gameObject.SetActive(level>0f);
         if (level<=0f) return;
-        bool slurry=result==Blendable.Result.Slurry;
+        bool slurry=form!=Form.Powder;
         // Bubur bergelombang, sedangkan serbuk hanya bergetar.
         float wave=slurry ? Mathf.Sin(Time.time*16f)*.16f : Mathf.Sin(Time.time*45f)*.05f;
         float height=(slurry ? slurryHeight : powderHeight)*level*(1f+wave*power);
@@ -318,12 +347,12 @@ public class BlenderContents : MonoBehaviour
     void SetChips(float power)
     {
         var emission=chips.emission;
-        bool active=power>.2f && result!=Blendable.Result.None && material;
-        bool powder=result==Blendable.Result.Powder;
+        bool active=power>.2f && Transforms;
+        bool powder=form==Form.Powder || (!changed && Catalog.Get(outcome?.becomes)?.form==Form.Powder);
         emission.rateOverTime=active ? (powder ? 160f : 70f) : 0f;
         if (!active) return;
         var main=chips.main;
-        main.startColor=material.color;
+        main.startColor=color;
         main.startSize=powder ? new ParticleSystem.MinMaxCurve(.02f,.05f) : new ParticleSystem.MinMaxCurve(.05f,.11f);
     }
 }

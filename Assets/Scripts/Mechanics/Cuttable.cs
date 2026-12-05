@@ -31,7 +31,9 @@ public class Cuttable : MonoBehaviour
     {
         if (HasPieces) SwapToPieces();
         else CutMeshes(x);
-        Destroy(gameObject);
+        Sfx.Play(Sfx.Kind.Knife);
+        if (TryGetComponent<Item>(out var item)) item.Remove();
+        else Destroy(gameObject);
     }
 
     void SwapToPieces()
@@ -40,6 +42,7 @@ public class Cuttable : MonoBehaviour
         {
             if (!pieces[i]) continue;
             var piece=Instantiate(pieces[i],transform.position,transform.rotation,transform.parent);
+            if (piece.Item) piece.Item.TraceFrom(GetComponent<Item>());
             piece.SlideBy(Vector3.right*((i-(pieces.Length-1)*.5f)*slideDistance*2f));
         }
     }
@@ -111,16 +114,22 @@ public class Cuttable : MonoBehaviour
         foreach (var part in renderers) part.transform.SetParent(piece,true);
         piece.SetParent(transform.parent,true);
 
-        var item=piece.gameObject.AddComponent<TableItem>();
+        // Potongan tetap barang yang sama, termasuk kondisi gosongnya.
+        var source=GetComponent<Item>();
+        if (source)
+        {
+            var result=piece.gameObject.AddComponent<Item>();
+            result.id=source.id;
+            result.TraceFrom(source);
+        }
+        var item=piece.GetComponent<TableItem>() ? piece.GetComponent<TableItem>() : piece.gameObject.AddComponent<TableItem>();
         var cuttable=piece.gameObject.AddComponent<Cuttable>();
         cuttable.cutsLeft=cutsLeft-1;
         cuttable.minWidth=minWidth;
         cuttable.slideDistance=slideDistance;
         cuttable.ownedMeshes.AddRange(meshes);
-        var burnable=GetComponent<Burnable>();
-        if (burnable) piece.gameObject.AddComponent<Burnable>().CopyFrom(burnable);
-        var blendable=GetComponent<Blendable>();
-        if (blendable) piece.gameObject.AddComponent<Blendable>().CopyFrom(blendable);
+        var heat=GetComponent<HeatFx>();
+        if (heat) piece.gameObject.AddComponent<HeatFx>().CopyFrom(heat);
         item.SlideBy(direction*slideDistance);
     }
 

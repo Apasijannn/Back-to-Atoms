@@ -59,7 +59,7 @@ public class BoxOpener : MonoBehaviour
     {
 #if UNITY_EDITOR
         // Hanya untuk tes di Editor.
-        if (Input.GetKeyDown(KeyCode.Space)) opening=!opening;
+        if (Input.GetKeyDown(KeyCode.Space) && !GetComponent<Openable>()) opening=!opening;
 #endif
         float next=Mathf.MoveTowards(elapsed,opening ? total : 0f,Time.deltaTime);
         if (Mathf.Approximately(next,elapsed)) return;

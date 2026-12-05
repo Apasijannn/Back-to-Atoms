@@ -8,3 +8,5 @@
 *.slnx
 Build/
 Builds/
+
+/Legacy/

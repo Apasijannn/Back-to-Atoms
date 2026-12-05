@@ -1,777 +1,772 @@
-# Design System: Back to Atoms (Versi 2D Vektor)
+# Design System: Back to Atoms (2D Vector Edition)
 
-Acuan tim untuk aturan main, isi package, tools, teknik, dan aset. Di versi ini, **semua gambar dibuat dengan vektor, lalu diekspor ke PNG**. Sudutnya top-down miring. Judul yang tampil di game saat ini masih "Urai".
+> Archived 2D visual design. The sprite, layer, perspective, and performance specifications below apply to this edition. The active project uses 3D. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for current gameplay and recipes.
 
-- **Versi lain:** [versi 3D](DESIGN_SYSTEM.md). Tim belum memilih salah satunya, jadi status **Fix** untuk tampilan, gambar, dan teknik 2D hanya berlaku kalau versi 2D yang dipilih.
-- **Package, aturan main, dan resepnya sama dengan versi 3D.** Kalau salah satunya diubah, ubah juga di dokumen satunya.
-- **Untuk artist:** lihat [panduan sudut pandang](#82-sudut-pandang--fix), [animasi](#711-animasi-dari-gambar-vektor), dan [daftar gambar](#91-gambar).
+The proposed 2D pipeline exported vector artwork to PNG for a fixed angled top-down camera. See [Perspective](#82-perspective--decided), [Animating vector artwork](#711-animating-vector-artwork), and the [Sprite inventory](#91-sprite-inventory) for the original production plan.
 
-**Arti status**
+**Status key**
 
-| Status | Arti |
+| Status | Meaning |
 |---|---|
-| **Fix** | Sudah diputuskan. |
-| **Usulan** | Belum diputuskan. |
-| **Opsional** | Dikerjakan kalau masih ada waktu. |
+| **Decided** | Approved for this edition. |
+| **Proposed** | Awaiting a decision. |
+| **Optional** | Time permitting. |
 
-**Daftar isi**
+**Contents**
 
-1. [Arah game](#1-arah-game)
-2. [Package](#2-package)
-3. [Aturan interaksi](#3-aturan-interaksi)
-4. [Step tiap package](#4-step-tiap-package)
-5. [Semua interaksi barang utama](#5-semua-interaksi-barang-utama)
+1. [Game direction](#1-game-direction)
+2. [Shipments](#2-shipments)
+3. [Interaction rules](#3-interaction-rules)
+4. [Recipes by shipment](#4-recipes-by-shipment)
+5. [Main item interactions](#5-main-item-interactions)
 6. [Tools](#6-tools)
-7. [Teknik](#7-teknik)
-8. [Aturan membuat aset](#8-aturan-membuat-aset)
-9. [Daftar aset](#9-daftar-aset)
-10. [Cek fakta](#10-cek-fakta)
-11. [Keamanan konten](#11-keamanan-konten)
-12. [Penyesuaian kode](#12-penyesuaian-kode)
-13. [Keputusan terbuka](#13-keputusan-terbuka)
+7. [Technical design](#7-technical-design)
+8. [Asset production rules](#8-asset-production-rules)
+9. [Asset inventory](#9-asset-inventory)
+10. [Fact-checking](#10-fact-checking)
+11. [Content safety](#11-content-safety)
+12. [Planned code changes](#12-planned-code-changes)
+13. [Open decisions](#13-open-decisions)
 
 ---
 
-## 1. Arah game
+## 1. Game direction
 
-Pemain menerima kiriman berisi benda sehari-hari, lalu mengutak-atiknya sampai menemukan unsur di dalamnya. Game harus terasa **cozy, santai, dan satisfying**.
+Players receive shipments containing everyday objects and experiment with them to discover the elements they contain. The game should feel **cozy, relaxed, and satisfying**.
 
-Game ini dibuat untuk **game jam dengan waktu pengerjaan satu minggu**. Pemainnya minimal anak SMA.
+The target audience is high school students and older. The production schedule is **one week for a game jam**.
 
-**Tampilan | Fix:** 2D vektor dengan sudut **top-down miring (¾ view)**. Barang terlihat berdiri ke atas, dengan sisi depan dan sisi atas sama-sama terlihat. Kameranya tetap dan tidak bergerak.
+**Visual direction (Decided).** 2D vector art in a fixed **angled top-down (¾) view**, showing the top and front of upright objects.
 
-| Prinsip | Penerapannya |
+| Principle | Application |
 |---|---|
-| Tanpa tekanan | Tidak ada timer, skor, nyawa, atau layar gagal. Hint disembunyikan dulu. |
-| Interaksi hanya lewat alat | Pemain memakai Tangan, Pisau, Blender, Blowtorch, dan Baterai Setrum. Barang tidak bisa dicampur. |
-| Semua aksi direspons | Barang berubah atau memberi respons visual. Hasilnya tidak harus unsur. |
-| Tidak bisa buntu | Kalau unsur tidak bisa didapat lagi, barang sumbernya dikirim ulang. |
-| Tidak makin sulit | Tiap package berisi 6 unsur, dan jalur utamanya 1–4 langkah. |
-| Satisfying dulu | Realisme boleh dikurangi. Penjelasannya bisa ditaruh di catatan kecil pada kartu. |
+| No pressure | No timer, score, lives, or failure screen. Hints start hidden. |
+| Interact through tools | Use the Hand, Knife, Blender, Blowtorch, or Battery. Items cannot be mixed. |
+| Feedback for every action | Each action changes the item or produces visual feedback. Element discoveries occur on specific routes. |
+| Recoverable progress | Redeliver the source item when an undiscovered element becomes unreachable. |
+| Steady difficulty | Each shipment contains six elements with main routes of one to four steps. |
+| Satisfying interactions | Simplify the science when appropriate. Put explanations in small notes on the cards. |
 
-**Aturan game jam:** aset tidak boleh dibuat dengan AI, tetapi kode boleh. Karena itu, perubahan tampilan dibuat lewat script dan shader sebanyak mungkin. Prefab prototipe dibuat dari bentuk dasar Unity lewat script, jadi ganti dengan gambar buatan tim.
+The game jam allows AI-generated code and requires team-created assets. Use scripts and shaders for as many visual changes as possible. Replace the prototype prefabs, which are generated from Unity primitives, with team-created artwork.
 
 ---
 
-## 2. Package
+## 2. Shipments
 
-### 2.1 Isi package
+### 2.1 Shipment contents
 
-Package hanya diberi nomor, tanpa nama tema. Setiap barang datang satu buah.
+Shipments have numbers. Each contains one of each listed item.
 
-| Package | Barang yang datang | Unsur | Status |
+| Shipment | Items delivered | Elements | Status |
 |---|---|---|---|
-| **Package 1** | Pisang, segelas es batu, garam kubus | C, H, O, Si, Na, Cl | Fix |
-| **Package 2** | Telur, korek api kayu, kembang api kawat, pasta gigi, kaleng soda, sabun cuci | S, P, Mg, F, Al, B | Usulan |
-| **Package 3** | Lampu meja, balon, pupuk, batu zamrud | Li, Ne, Ar, He, N, Be | Usulan |
+| **Shipment 1** | Banana, glass of ice cubes, salt cube | C, H, O, Si, Na, Cl | Decided |
+| **Shipment 2** | Egg, wooden matches, wire sparkler, toothpaste, soda can, laundry soap | S, P, Mg, F, Al, B | Proposed |
+| **Shipment 3** | Disposable camera, light bulb, balloon, fertilizer, emerald | Li, Ne, Ar, He, N, Be | Proposed |
 
-Jumlah package sudah diputuskan, yaitu **tiga dengan 6 unsur di tiap package**. Al dan B masuk ke Package 2, sedangkan Be digabung dengan isi Package 4 sebelumnya menjadi Package 3.
+The plan calls for **three shipments with six elements each**. Al and B moved into Shipment 2. Be joined the contents of the former Shipment 4 in Shipment 3.
 
-**Barang yang menghasilkan beberapa unsur**
-
-| Barang | Unsur |
+| Item | Elements it yields |
 |---|---|
-| Segelas es batu | H dan O dari airnya, lalu Si dari gelas kosongnya |
-| Garam kubus | Na dan Cl |
-| Lampu meja | Li dari baterai, Ne dari lampu indikator, Ar dari bohlam |
+| Glass of ice cubes | H and O from the water, then Si from the empty glass |
+| Salt cube | Na and Cl |
+| Disposable camera | Li from the battery and Ne from the indicator lamp |
 
-Segelas air tidak datang terpisah, karena berasal dari es batu yang mencair. Lampu meja dengan ketiga komponen itu adalah produk fiktif.
+The glass of water comes from melting ice. The light bulb arrives separately as the source of Ar.
 
-### 2.2 Alur package
+### 2.2 Shipment flow
 
-1. Kardus datang ke meja, lalu dibuka.
-2. Barang keluar ke tempat kosong di meja.
-3. Setiap unsur baru menampilkan kartu.
-4. Setelah keenam unsur ditemukan, tombol untuk lanjut muncul. Pemain tidak dipindahkan otomatis.
-5. Package lama bisa dimainkan lagi.
+1. The box arrives at the table and the player opens it.
+2. The items appear in open spaces on the table.
+3. Each new element displays a card.
+4. Finding all six elements reveals a continue button. The player advances manually.
+5. Players can replay earlier shipments.
 
-Semua unsur masuk ke **satu koleksi**. Unsur yang sudah pernah ditemukan hanya menampilkan kilau kecil, tanpa kartu. Contohnya, hidrogen yang muncul lagi di jalur N.
+All elements go into **one collection**. Repeat discoveries show a small sparkle, as with hydrogen on the N route.
 
-### 2.3 Kirim ulang
+### 2.3 Redelivery
 
-Kalau unsur yang belum ditemukan tidak bisa didapat lagi, barangnya otomatis dikirim ulang. **Kalau satu barang menjadi sumber beberapa unsur, kirim satu saja.**
+Automatically redeliver an item when an undiscovered element can no longer be reached. **Send one item when multiple elements share that source.**
 
-| Unsur yang belum ditemukan | Barang yang dikirim |
+| Undiscovered elements | Item delivered |
 |---|---|
-| H, O, Si | Segelas es batu |
-| Na, Cl | Garam kubus |
-| Li | Baterai kancing |
-| Ne | Lampu indikator |
-| Ar | Bohlam |
-| Unsur lain | Barang asalnya |
+| H, O, Si | Glass of ice cubes |
+| Na, Cl | Salt cube |
+| Li | Camera battery |
+| Ne | Indicator lamp |
+| Ar | Light bulb |
+| Other elements | The original source item |
 
 ---
 
-## 3. Aturan interaksi
+## 3. Interaction rules
 
-### 3.1 Urutan aturan
+### 3.1 Rule priority
 
-1. **Resep khusus** di bagian 4 atau 5.
-2. **Aturan jenis barang** di bagian 3.2 kalau tidak ada resep khusus.
-3. **Respons visual** kalau tidak ada perubahan. Barangnya tetap ada.
+1. Use the **specific recipe** in section 4 or 5.
+2. Otherwise, use the **item-type rule** in section 3.2.
+3. If the item remains unchanged, show **visual feedback** and keep the item.
 
-Arti simbol: **→** berubah menjadi barang lain, **~** hanya respons visual.
+**→** indicates a transformation. **~** indicates visual feedback only.
 
-### 3.2 Aturan per jenis barang | Usulan gabungan
+### 3.2 Rules by item type | Combined proposal
 
-| Jenis | Tangan (klik) | Pisau | Blender | Blowtorch | Baterai Setrum |
+| Type | Hand (click) | Knife | Blender | Blowtorch | Battery |
 |---|---|---|---|---|---|
-| `makanan`: kulit pisang, telur matang | ~ goyang | → fragmen | → bubur | → abu | ~ zap |
-| `kering`: kertas, kayu, karet, plastik | ~ goyang | → fragmen | → fragmen | → abu | ~ zap |
-| `keras`: kaca, batu, cangkang telur | ~ berdenting | ~ pisau memantul | → serbuk | ~ memanas, lalu dingin | ~ zap |
-| `logam` | ~ berdenting | ~ pisau memantul | → fragmen | ~ berpijar, lalu dingin | ~ percikan kecil |
-| `komponen`: barang yang bisa dibuka | → bagian-bagiannya | → bagian-bagiannya | → fragmen | ~ bagian luar menghitam | ~ zap |
-| `serbuk` dan kerak dalam gelas beker | ~ bergeser | ~ ada garis, lalu hilang | ~ berputar | ~ memanas, lalu dingin | ~ butiran bergetar |
-| `cairan`: air, lelehan, bubur | ~ beriak | ~ terbelah, lalu menyatu | ~ kembali ke meja | Air → habis. Bubur → abu. Lelehan ~ bergelembung | ~ gelembung kecil |
-| `gas` | ~ menyebar sedikit | ~ terbelah, lalu menyatu | ~ tidak bisa masuk | ~ bergerak karena panas | ~ kilau kecil |
-| `sisa`: abu dan fragmen | ~ bergeser | ~ bergeser | ~ berputar | ~ membara, lalu padam | ~ percikan kecil |
+| Food (`makanan`, banana peel, cooked egg) | ~ Wobbles | → Fragments | → Pulp | → Ash | ~ Zap |
+| Dry material (`kering`, paper, wood, rubber, plastic) | ~ Wobbles | → Fragments | → Fragments | → Ash | ~ Zap |
+| Hard material (`keras`, glass, stone, eggshell) | ~ Clinks | ~ Knife bounces off | → Powder | ~ Heats and cools | ~ Zap |
+| Metal (`logam`) | ~ Clinks | ~ Knife bounces off | → Fragments | ~ Glows and cools | ~ Small sparks |
+| Component item (`komponen`, can be opened) | → Parts | → Parts | → Fragments | ~ Exterior darkens | ~ Zap |
+| Powder (`serbuk`) or residue in a beaker | ~ Shifts | ~ A line appears and fades | ~ Swirls | ~ Heats and cools | ~ Grains vibrate |
+| Liquid (`cairan`, water, melt, pulp) | ~ Ripples | ~ Splits and rejoins | ~ Returns to table | Water → evaporates. Pulp → ash. Melt ~ bubbles | ~ Small bubbles |
+| Gas (`gas`) | ~ Spreads slightly | ~ Splits and rejoins | ~ Cannot enter | ~ Shifts from heat | ~ Small sparkle |
+| Leftovers (`sisa`, ash and fragments) | ~ Shifts | ~ Shifts | ~ Swirls | ~ Smolders and goes out | ~ Small sparks |
 
-- **Barang besar tidak muat di blender:** lampu meja, balon, kaleng soda utuh, dan karung pupuk.
-- Gelas yang masih berisi es atau air juga ditolak blender supaya H dan O tidak hilang.
-- **Barang komponen harus dibuka dengan Tangan atau Pisau.** Kalau diblender, barangnya hancur menjadi fragmen. Unsur di dalamnya hilang, lalu barangnya dikirim ulang.
-- Abu dan fragmen tidak punya kelanjutan, kecuali ada resep khusus. Contohnya, fragmen kaleng bercat.
-- Wadah gelas beker hilang otomatis saat isinya habis. Gelas dari segelas es batu **tetap ada** karena dipakai untuk Si.
+- **Oversized items rejected by the Blender** include the disposable camera, camera body, balloon, intact soda can, and fertilizer sack.
+- The Blender also rejects glasses containing ice or water to preserve access to H and O.
+- **Use the Hand or Knife to open component items.** Blending those items produces fragments and destroys the elements inside, triggering a redelivery.
+- Ash and fragments are terminal unless a specific recipe applies, as with painted can fragments.
+- A beaker disappears when empty. The drinking glass from the ice cubes stays on the table as the source of Si.
 
-#### Bedanya dengan aturan teman
+#### Comparison with the teammate’s rules
 
-Tabel teman **sama dengan aturan di kode saat ini**, yaitu [trash_rules.json](Assets/Data/trash_rules.json). Isinya 18 aturan alat dan 1 aturan campuran.
+The teammate’s table matched the prototype’s [trash_rules.json](Legacy/Data/trash_rules.json), with 18 tool rules and one mixing rule.
 
-| Bagian | Aturan teman | Versi sebelumnya di dokumen | Usulan gabungan |
+| Aspect | Teammate’s rules | Earlier document | Combined proposal |
 |---|---|---|---|
-| Jenis barang | 5 jenis, ditambah sampah dan efek | 12 jenis | 8 jenis, ditambah sisa |
-| Barang tanpa resep | Menjadi sampah dan tidak bisa dilanjutkan | Banyak hasil masih bisa dilanjutkan | Menjadi bubur, serbuk, fragmen, atau abu. Umumnya tidak bisa dilanjutkan |
-| Barang asal hilang | Pada 11 dari 18 aturan alat | Hanya kalau barangnya berubah | Hanya kalau barangnya berubah |
-| Tidak ada efek | Pada 7 dari 18 aturan alat | Selalu ada respons visual | Selalu ada respons visual |
-| Hilang tanpa hasil | Gas di blender dan cairan yang dibakar | Tidak ada | Gas tidak bisa masuk blender. Air yang habis menyisakan gelas |
-| Blowtorch atau baterai pada gas | Belum diatur | Sudah diatur | Sudah diatur |
-| Benda keras dan logam yang dibakar | Hangus dan barang asalnya hilang | Sebagian meleleh atau berubah, sisanya kembali seperti semula | Hanya berpijar, jadi gelas atau komponen tidak hilang |
-| Barang yang bisa dibuka | Belum punya jenis sendiri | Terlepas menjadi komponen di blender | Dibuka dengan Tangan atau Pisau, dan hancur di blender |
-| Campuran tanpa resep | Dua barang hilang menjadi campuran kotor | Barang hanya bergeser | Tidak ada campuran |
-| Tangan | Belum ada | Tahan untuk membuka | Klik untuk membuka |
+| Item types | Five types plus trash and effects | 12 types | Eight types plus leftovers |
+| Items without recipes | Unusable trash | Many results can be processed further | Pulp, powder, fragments, or ash, generally terminal |
+| Source item removed | 11 of 18 tool rules | On transformation | On transformation |
+| No feedback | Seven of 18 tool rules | Always gives visual feedback | Always gives visual feedback |
+| Disappears without a result | Gas in the Blender and heated liquid | Never | Blender rejects gas. Evaporated water leaves the glass |
+| Blowtorch or Battery on gas | Unspecified | Specified | Specified |
+| Heating hard objects and metal | They burn up and disappear | Some melt or transform. The rest return to their original state | They glow. Glass and components stay available |
+| Items that can be opened | No separate type | Blender releases parts | Hand or Knife opens them. Blender destroys them |
+| Mixing without a recipe | Two items disappear into a dirty mixture | The items shift | Mixing removed |
+| Hand | Absent | Hold to open | Click to open |
 
-**Rekomendasi:** pakai struktur aturan teman karena sederhana dan sudah ada di kode. Tambahkan jenis `kering`, `komponen`, dan `serbuk`, lalu pastikan tidak ada barang yang hilang tanpa hasil.
+The proposal retains the prototype’s rule structure, adds dry materials, component items, and powder, and requires every disappearing item to produce a result.
 
-### 3.3 Barang dengan barang | Fix
+### 3.3 Item-to-item interactions | Decided
 
-**Barang tidak bisa dicampur, jadi campuran kotor dihapus.** Barang yang bersentuhan hanya berhenti atau bergeser, dan tidak ada yang rusak.
+**Remove item mixing and dirty mixtures.** Items that touch stop or shift without damage.
 
-Dengan aturan ini, **semua 18 unsur tetap bisa didapat**. Reaksi berikut dihapus atau diganti:
+All 18 elements remain obtainable. The following recipes were replaced or retired.
 
-| Reaksi yang tidak dipakai | Unsur | Penggantinya |
+| Retired interaction | Elements | Replacement |
 |---|---|---|
-| Garam + air | Cl | Garam leleh + Baterai Setrum |
-| Serbuk kaca + arang | Si | Serbuk kaca dilelehkan, lalu disetrum |
-| Cangkang telur + pasta gigi | F | Pasta gigi dilelehkan, lalu disetrum |
-| Kembang api + korek api | Mg | Kembang api + Blowtorch |
-| Serbuk sabun + air | B | Serbuk sabun langsung dibakar |
-| Zamrud leleh + air | Be | Zamrud leleh + Baterai Setrum |
-| Pupuk + air | N | Pupuk dibakar, lalu gasnya disetrum |
-| Gas + mainan gelembung | He, Ar | Gas disetrum sampai menyala |
-| Litium + air | Li | Tidak diperlukan, karena kartu Li muncul dari lembaran litium |
-| Natrium + air | Na | Tidak diperlukan, karena kartu Na muncul setelah natrium dipotong |
-| Batang korek digesek ke kertas gosok | P | Batang korek + Blowtorch. Efek kertas gosok yang aus tidak dipakai |
+| Salt and water | Cl | Molten salt + Battery |
+| Glass powder and charcoal | Si | Melt the glass powder, then apply the battery |
+| Eggshell and toothpaste | F | Melt the toothpaste, then apply the battery |
+| Sparkler and match | Mg | Sparkler + Blowtorch |
+| Soap powder and water | B | Heat the soap powder directly |
+| Molten emerald and water | Be | Molten emerald + Battery |
+| Fertilizer and water | N | Heat fertilizer, then apply the battery to its gas |
+| Gas and a bubble toy | He, Ar | Apply the battery until the gas glows |
+| Lithium and water | Li | Award the Li card when the lithium sheet appears |
+| Sodium and water | Na | Award the Na card after cutting the sodium |
+| Strike matches on striker paper | P | Matchstick + Blowtorch. Drop the striker-paper wear effect |
 
-### 3.4 Kartu unsur | Fix
+### 3.4 Element cards | Decided
 
-- **Kartu muncul saat hasil yang ditandai sebagai unsur keluar.** Hasil ini bisa berupa benda, gas, atau nyala.
-- Ke-18 unsur memakai jenis kartu yang sama, termasuk yang hasilnya belum murni. Label Terpisah/Terdeteksi tidak dipakai.
-- Kalau ada beberapa unsur baru, kartunya muncul bergantian dan ditutup oleh pemain.
-- **Opsional:** catatan kecil di kartu, misalnya "Prosesnya disederhanakan" atau "Di kenyataannya berupa senyawa".
+- **Show the card when a result marked as an element appears.** A result can be an object, gas, or flame.
+- Use the same card type for all 18 elements, including impure results. Omit the “Separated” and “Detected” labels.
+- Queue simultaneous new cards and let the player dismiss them one at a time.
+- **Optional:** Add a short note such as “This process is simplified” or “The real substance is a compound.”
 
 ---
 
-## 4. Step tiap package
+## 4. Recipes by shipment
 
-**Klik** berarti memakai Tangan. Semua langkah Klik juga bisa dilakukan dengan Pisau.
+**Click** means using the Hand. The Knife can also perform every Click step.
 
-### 4.1 Package 1 | Fix
+### 4.1 Shipment 1 | Decided
 
-| Unsur | Step | Kartu muncul saat |
+| Element | Steps | Card trigger |
 |---|---|---|
-| **C** | Pisang + Klik → daging + kulit. Daging atau kulit + Blowtorch → arang dengan bentuk yang sama. Arang + Blender → serbuk arang | Serbuk arang keluar dari blender |
-| **H dan O** | Segelas es batu + Blowtorch → segelas air. Segelas air + Baterai Setrum → gas hidrogen + gas oksigen + gelas kosong | Kedua gas keluar |
-| **Si** | Gelas kosong + Blender → serbuk kaca. Serbuk kaca + Blowtorch → kaca cair. Kaca cair + Baterai Setrum → butiran silikon + gelembung oksigen | Butiran silikon muncul |
-| **Cl** | Garam kubus + Blowtorch → garam leleh. Garam leleh + Baterai Setrum → butiran natrium + gas klorin | Gas klorin keluar |
-| **Na** | Lanjutan jalur Cl: butiran natrium + Pisau → natrium mengilap | Natrium mengilap muncul |
+| **C** | Banana + Click → flesh + peel. Flesh or peel + Blowtorch → charcoal with the same shape. Charcoal + Blender → charcoal powder | Charcoal powder exits the Blender |
+| **H and O** | Glass of ice cubes + Blowtorch → glass of water. Glass of water + Battery → hydrogen gas + oxygen gas + empty glass | Both gases appear |
+| **Si** | Empty glass + Blender → glass powder. Glass powder + Blowtorch → molten glass. Molten glass + Battery → silicon granules + oxygen bubbles | Silicon granules appear |
+| **Cl** | Salt cube + Blowtorch → molten salt. Molten salt + Battery → sodium granules + chlorine gas | Chlorine gas appears |
+| **Na** | Continue the Cl route. Sodium granules + Knife → shiny sodium | Shiny sodium appears |
 
-- **Gas klorin keluar saat garam leleh disetrum, bukan saat garam baru meleleh.** Melelehkan garam saja tidak memisahkan Na dan Cl.
-- Kartu Cl muncul lebih dulu, lalu kartu Na muncul setelah butirannya dipotong. Kalau ingin keduanya muncul bersamaan, pindahkan pemicu Na ke butiran natrium.
-- Garam berbentuk **kubus padat bertulisan GARAM**. Saat dibakar, kubusnya mengecil dan lelehannya muncul langsung di meja.
-- H muncul di capit hitam (−) dan O di capit merah (+). Airnya memakai air biasa. Kebutuhan elektrolit tidak ditampilkan.
-- Gelembung dari kaca cair adalah oksigen. Kalau O belum ditemukan, kartu O juga muncul.
+- Chlorine appears when the Battery acts on molten salt. Melting only changes the salt’s state.
+- The Cl card appears first. The Na card appears after cutting the granules. To award both cards together, move the Na trigger to the granules.
+- The salt is a **solid cube labeled GARAM** (“salt”). Heat shrinks the cube and produces a puddle directly on the table.
+- H appears at the black clamp (−) and O at the red clamp (+). The game shows plain water and omits the electrolyte requirement.
+- The bubbles from the molten glass represent oxygen. Award the O card if it is still undiscovered.
 
-### 4.2 Package 2
+### 4.2 Shipment 2
 
-| Unsur | Status | Step | Kartu muncul saat |
+| Element | Status | Steps | Card trigger |
 |---|---|---|---|
-| **S** | Fix | Telur + Blowtorch → telur matang. Telur matang + Klik → telur kupas + cangkang. Telur kupas + Pisau → putih telur + kuning telur. Putih telur + Blowtorch → putih telur gosong + gas bau telur | Gas keluar |
-| **P** | Fix | Kotak korek + Klik → bungkus + batang korek. Bungkus + Pisau → kertas gosok + kertas bungkus. Kertas gosok + Blender → serbuk merah | Serbuk merah keluar dari blender |
-| **Mg** | Usulan | Kembang api + Blowtorch → percikan putih + kawat sisa | Percikan putih muncul |
-| **F** | Usulan | Pasta gigi + Klik → pasta + tube kosong. Pasta + Blowtorch → pasta kering. Pasta kering + Blowtorch → pasta leleh. Pasta leleh + Baterai Setrum → gas kuning pucat | Gas keluar |
-| **Al** | Usulan | Kaleng soda + Pisau → dua potongan kaleng. Potongan + Blowtorch → catnya hilang. Potongan tanpa cat + Blender → fragmen aluminium | Fragmen aluminium keluar dari blender |
-| **B** | Usulan | Sabun cuci + Blender → serbuk sabun. Serbuk sabun + Blowtorch → kerak putih. Kerak putih + Blowtorch → nyala hijau | Nyala hijau muncul |
+| **S** | Decided | Egg + Blowtorch → cooked egg. Cooked egg + Click → peeled egg + shell. Peeled egg + Knife → egg white + yolk. Egg white + Blowtorch → charred egg white + rotten-egg gas | Gas appears |
+| **P** | Decided | Matchbox + Click → sleeve + matches. Sleeve + Knife → striker paper + wrapper. Striker paper + Blender → red powder | Red powder exits the Blender |
+| **Mg** | Proposed | Sparkler + Blowtorch → white sparks + spent wire | White sparks appear |
+| **F** | Proposed | Toothpaste + Click → paste + empty tube. Paste + Blowtorch → dried paste. Dried paste + Blowtorch → molten paste. Molten paste + Battery → pale yellow gas | Gas appears |
+| **Al** | Proposed | Soda can + Knife → two can pieces. Pieces + Blowtorch → unpainted pieces. Unpainted pieces + Blender → aluminum fragments | Aluminum fragments exit the Blender |
+| **B** | Proposed | Laundry soap + Blender → soap powder. Soap powder + Blowtorch → white residue. White residue + Blowtorch → green flame | Green flame appears |
 
-- Gas bau telur adalah hidrogen sulfida (H₂S), tetapi tetap memunculkan kartu S.
-- **Opsional:** jalur telur mentah (telur ceplok atau dadar), asap putih dari serbuk merah yang dibakar, dan percikan putih dari aluminium.
-- Kaleng datang dalam keadaan kosong, jadi soda tidak perlu dibuat.
+- The rotten-egg gas represents hydrogen sulfide (H₂S) and awards the S card.
+- **Optional:** A raw egg route (fried egg or omelet), white smoke from heated red powder, and white sparks from aluminum.
+- The soda can arrives empty, so the route needs no soda asset.
 
-### 4.3 Package 3 | Usulan
+### 4.3 Shipment 3 | Proposed
 
-**Langkah pembuka:** lampu meja + Klik → rangka lampu + bohlam + lampu indikator + baterai kancing. Langkah ini cukup dilakukan sekali.
+**Shared opening step.** Disposable camera + Click → camera body + indicator lamp + camera battery. One opening supplies both the Li and Ne routes. The light bulb arrives separately for Ar.
 
-| Unsur | Step | Kartu muncul saat |
+| Element | Steps | Card trigger |
 |---|---|---|
-| **Li** | Baterai kancing + Klik → cangkang baterai + lembaran litium | Lembaran litium muncul |
-| **Ne** | Lampu indikator + Baterai Setrum → menyala jingga | Lampu menyala |
-| **Ar** | Bohlam + Klik → kaca + dudukan dan filamen + gas bohlam. Gas bohlam + Baterai Setrum → nyala ungu | Gas menyala |
-| **He** | Balon + Pisau → karet balon + gas balon. Gas balon + Baterai Setrum → nyala merah muda keoranyean | Gas menyala |
-| **N** | Pupuk + Klik → butiran pupuk + karung kosong. Butiran pupuk + Blowtorch → gas pesing. Gas pesing + Baterai Setrum → gas nitrogen + gas hidrogen | Gas nitrogen keluar |
-| **Be** | Batu zamrud + Blender → serbuk zamrud. Serbuk zamrud + Blowtorch → lelehan hijau. Lelehan hijau + Baterai Setrum → butiran berilium abu-abu | Butiran berilium muncul |
+| **Li** | Camera battery + Click → battery casing + lithium sheet | Lithium sheet appears |
+| **Ne** | Indicator lamp + Battery → orange glow | Lamp lights up |
+| **Ar** | Light bulb + Click → glass + base and filament + bulb gas. Bulb gas + Battery → purple glow | Gas lights up |
+| **He** | Balloon + Knife → balloon rubber + balloon gas. Balloon gas + Battery → orange-pink glow | Gas lights up |
+| **N** | Fertilizer sack + Click → fertilizer granules + empty sack. Fertilizer granules + Blowtorch → pungent gas. Pungent gas + Battery → nitrogen gas + hydrogen gas | Nitrogen gas appears |
+| **Be** | Emerald + Blender → emerald powder. Emerald powder + Blowtorch → green melt. Green melt + Battery → gray beryllium granules | Beryllium granules appear |
 
-- **Opsional:** lembaran litium + Blowtorch menghasilkan nyala merah tua.
-- Saat dipecah, gas pesing juga menghasilkan hidrogen. Karena H sudah ditemukan di Package 1, hidrogen hanya menampilkan kilau kecil.
+- **Optional:** A dark red flame from using the Blowtorch on the lithium sheet.
+- The pungent gas also produces hydrogen. The game shows a small sparkle because H is collected in Shipment 1.
 
-### 4.4 Perbandingan 10 jalur | Belum diputuskan
+### 4.4 Comparison of 10 routes | Pending decision
 
-**K** = Klik, **P** = Pisau, **B** = Blender, **T** = Blowtorch, **S** = Baterai Setrum.
+**H** = Hand (Click), **K** = Knife, **B** = Blender, **T** = Blowtorch, **S** = Battery. The older routes describe fictional game interactions that were considered during design.
 
-| Unsur | Versi teman | Versi sebelumnya di dokumen | Usulan gabungan | Alasan |
+| Element | Teammate’s version | Earlier document | Combined proposal | Rationale |
 |---|---|---|---|---|
-| **Mg** | P → kawat + lapisan abu-abu; B → serbuk; korek api → percikan putih | K → kembang api; T → percikan putih | T → percikan putih | Tidak memakai campuran dan paling cepat dibuat. Mengikis dan menggiling lapisannya juga berbahaya kalau ditiru |
-| **F** | T → pasta kering; B → serbuk putih; S → gas kuning pucat | Cangkang telur yang dipanaskan + pasta gigi | K → pasta; T → kering; T → leleh; S → gas | Memakai hasil akhir versi teman. Pasta dilelehkan dulu supaya aturannya sama dengan garam |
-| **Al** | P → kaleng + soda; T → tanpa cat; B → serbuk; T → percikan putih | P → potongan; B → serpihan; T → aluminium | P → potongan; T → tanpa cat; B → fragmen | Mengikuti versi teman, tetapi kartu muncul dari fragmen aluminium. Percikannya opsional |
-| **B** | B → serbuk; air → air sabun; T → kerak; T → nyala hijau | Serbuk + air; T → kristal; T → nyala hijau | B → serbuk; T → kerak; T → nyala hijau | Sama dengan versi teman, tetapi tanpa air |
-| **Li** | Baterai HP: S → menggembung; P → lembaran logam; air → desis; T → nyala merah tua | Baterai kancing: K → litium; P → litium mengilap | Baterai kancing: K → lembaran litium | **Baterai HP biasanya tidak berisi logam litium**, dan adegannya berbahaya. Nyala merah tua dari versi teman menjadi opsional |
-| **Be** | B → serbuk; T → lelehan; S → butiran + kerak kaca | B → serbuk; T → lelehan; air → pecahan | B → serbuk; T → lelehan; S → butiran | Memakai versi teman tanpa kerak kaca. Hasilnya lebih jelas dan bisa memakai aset yang sama dengan Si |
-| **He** | P → gas; T → tidak terbakar; gelembung sabun → melayang | K → gas; S → menyala | P → gas; S → menyala | Cara membukanya dari versi teman, dan nyalanya dari versi sebelumnya |
-| **Ne** | S → menyala; P → gas; S → cahaya merah jingga | K → lampu indikator; S → menyala | K → lampu indikator; S → menyala | Lampu yang menyala sudah menunjukkan neon, jadi tidak perlu dipecahkan |
-| **Ar** | S → bohlam menyala; P → gas; gelembung sabun → tenggelam | K → bohlam; K → gas; S → nyala ungu | K → bohlam; K → gas; S → nyala ungu | Bohlam yang menyala tetap jadi respons saat belum dibuka |
-| **N** | B → serbuk; T → gas pesing; T → gas tak berbau + uap; T → api padam | Pupuk + air; S → nitrogen + hidrogen | K → butiran; T → gas pesing; S → nitrogen + hidrogen | Gas pesing dari versi teman digabung dengan Baterai Setrum. Membakar gas pesing bisa jadi jalur lain |
+| **Mg** | K → wire + gray coating, B → powder, match → white sparks | H → sparkler, T → white sparks | T → white sparks | Fastest to make and requires no mixing. Scraping and grinding the coating would be dangerous to imitate |
+| **F** | T → dry paste, B → white powder, S → pale yellow gas | Heated eggshell + toothpaste | H → paste, T → dry paste, T → molten paste, S → gas | Keeps the teammate’s result. Melting first matches the salt route |
+| **Al** | K → can + soda, T → unpainted surface, B → powder, T → white sparks | K → pieces, B → chips, T → aluminum | K → pieces, T → unpainted pieces, B → fragments | Follows the teammate’s route with the aluminum fragments as the card trigger. Sparks remain optional |
+| **B** | B → powder, water → soapy water, T → residue, T → green flame | Powder + water, T → crystals, T → green flame | B → powder, T → residue, T → green flame | Retains the teammate’s route and drops the water step |
+| **Li** | Phone battery: S → swollen battery, K → metal sheet, water → hiss, T → dark red flame | Coin cell: H → lithium, K → shiny lithium | Disposable camera battery: H → lithium sheet | Phone batteries generally lack lithium metal and the scene would be dangerous to imitate. The dark red flame remains optional |
+| **Be** | B → powder, T → melt, S → granules + glassy residue | B → powder, T → melt, water → shards | B → powder, T → melt, S → granules | Drops the glassy residue, makes the result clearer, and reuses Si assets |
+| **He** | K → gas, T → gas does not burn, soap bubbles → float | H → gas, S → glow | K → gas, S → glow | Uses the opening action from the teammate’s version and the glow from the earlier document |
+| **Ne** | S → glow, K → gas, S → red-orange glow | H → indicator lamp, S → glow | H → indicator lamp, S → glow | The lit indicator is enough to represent neon |
+| **Ar** | S → lit bulb, K → gas, soap bubbles → sink | H → bulb, H → gas, S → purple glow | H → bulb, H → gas, S → purple glow | Lighting the intact bulb remains available as feedback |
+| **N** | B → powder, T → pungent gas, T → odorless gas + vapor, T → flame goes out | Fertilizer + water, S → nitrogen + hydrogen | H → granules, T → pungent gas, S → nitrogen + hydrogen | Combines the teammate’s gas result with the Battery. Heating the gas is an optional route |
 
-Langkah K untuk membuka lampu meja pada Ne dan Ar cukup dilakukan sekali. Jalur Li juga membutuhkannya.
-
-**Hampir semua gambar bisa mulai dibuat sebelum jalur final dipilih**, karena perbedaan jalurnya bisa memakai aset bersama. Pengecualiannya adalah **baterai**, yang bentuknya bergantung pada versi Li yang dipilih.
+Open the disposable camera once for the two routes that share it. **Most artwork can begin before the route decisions**, since the alternatives share assets. The disposable camera battery was already selected for Li.
 
 ---
 
-## 5. Semua interaksi barang utama
+## 5. Main item interactions
 
-**Tebal** berarti jalurnya masih bisa dilanjutkan ke unsur target. Barang yang tidak ada di tabel ini mengikuti bagian 3.2. Bagian untuk 10 unsur di [bagian 4.4](#44-perbandingan-10-jalur--belum-diputuskan) masih Usulan.
+**Bold** marks outcomes that can still lead to the target element. Unlisted items follow section 3.2. The interactions for the ten elements in [section 4.4](#44-comparison-of-10-routes--pending-decision) remain proposed.
 
-| Barang | Tangan | Pisau | Blender | Blowtorch | Baterai Setrum |
+| Item | Hand | Knife | Blender | Blowtorch | Battery |
 |---|---|---|---|---|---|
-| Pisang | **Daging + kulit** | **Daging + kulit** | Bubur pisang | **Arang pisang utuh** | ~ zap |
-| Daging atau kulit pisang | ~ goyang | Fragmen | Bubur pisang | **Arang** | ~ zap |
-| Arang pisang | ~ debu tipis | ~ pisau memantul | **Serbuk arang** | ~ membara, lalu padam | ~ percikan kecil |
-| Segelas es batu | ~ es berdenting | ~ goyang | ~ ditolak | **Segelas air** | ~ es berkilau |
-| Segelas air | ~ beriak | ~ beriak | ~ ditolak | **Gelas kosong** untuk Si | **Hidrogen + oksigen + gelas kosong** |
-| Gelas kosong | ~ berdenting | ~ pisau memantul | **Serbuk kaca** | ~ berpijar, lalu dingin | ~ zap |
-| Serbuk kaca | ~ bergeser | ~ ada garis | ~ berputar | **Kaca cair** | ~ butiran bergetar |
-| Kaca cair | ~ bergoyang | ~ terbelah, lalu menyatu | ~ kembali ke meja | ~ makin terang | **Butiran silikon + oksigen** |
-| Garam kubus | ~ goyang | ~ pisau memantul | **Serbuk garam** | **Garam leleh** | ~ zap |
-| Serbuk garam | ~ bergeser | ~ ada garis | ~ berputar | **Garam leleh dalam gelas beker** | ~ butiran bergetar |
-| Garam leleh | ~ bergoyang | ~ terbelah, lalu menyatu | ~ kembali ke meja | ~ bergelembung | **Butiran natrium + gas klorin** |
-| Butiran natrium | ~ bergeser | **Natrium mengilap** | ~ berputar | ~ nyala kuning singkat | ~ percikan kecil |
-| Telur | ~ goyang | ~ goyang | Bubur telur | **Telur matang** | ~ zap |
-| Telur matang | **Telur kupas + cangkang** | **Telur kupas + cangkang** | Bubur telur | ~ cangkang menghitam | ~ zap |
-| Telur kupas | ~ memantul | **Putih telur + kuning telur** | Bubur telur | **Telur gosong + gas bau telur** | ~ zap |
-| Putih telur | ~ memantul | Fragmen | Bubur telur | **Putih telur gosong + gas bau telur** | ~ zap |
-| Kotak korek | **Bungkus + batang korek** | **Bungkus + batang korek** | Fragmen | ~ tepi menghitam | ~ zap |
-| Bungkus korek | ~ goyang | **Kertas gosok + kertas bungkus** | Fragmen | Abu | ~ zap |
-| Kertas gosok | ~ goyang | Fragmen | **Serbuk merah** | Abu | ~ zap |
-| Batang korek | ~ bergeser | Fragmen | Fragmen | Menyala, lalu menjadi abu | ~ zap |
-| Kembang api | ~ goyang | ~ goyang | ~ keluar lagi dalam keadaan utuh | **Percikan putih + kawat sisa** | ~ zap |
-| Pasta gigi | **Pasta + tube kosong** | **Pasta + tube kosong** | Fragmen | ~ tube menghitam | ~ zap |
-| Pasta | ~ goyang | ~ terbelah, lalu menyatu | ~ berputar | **Pasta kering** | ~ zap |
-| Pasta kering | ~ goyang | ~ pisau memantul | **Serbuk pasta gigi** | **Pasta leleh** | ~ zap |
-| Serbuk pasta gigi | ~ bergeser | ~ ada garis | ~ berputar | **Pasta leleh dalam gelas beker** | ~ butiran bergetar |
-| Pasta leleh | ~ bergoyang | ~ terbelah, lalu menyatu | ~ kembali ke meja | ~ bergelembung | **Gas kuning pucat** |
-| Kaleng soda | ~ berdenting | **Potongan kaleng** | ~ ditolak | **Kaleng tanpa cat** | ~ percikan kecil |
-| Kaleng tanpa cat | ~ berdenting | **Potongan tanpa cat** | ~ ditolak | ~ memanas, lalu dingin | ~ percikan kecil |
-| Potongan kaleng | ~ berdenting | ~ pisau memantul | **Fragmen kaleng bercat** | **Potongan tanpa cat** | ~ percikan kecil |
-| Potongan tanpa cat | ~ berdenting | ~ pisau memantul | **Fragmen aluminium** | ~ memanas, lalu dingin | ~ percikan kecil |
-| Fragmen kaleng bercat | ~ bergeser | ~ bergeser | ~ berputar | **Fragmen aluminium** | ~ percikan kecil |
-| Sabun cuci | ~ busa kecil | **Fragmen sabun** | **Serbuk sabun** | ~ mengilap, lalu kembali | ~ zap |
-| Fragmen sabun | ~ bergeser | ~ bergeser | **Serbuk sabun** | ~ mengilap, lalu kembali | ~ zap |
-| Serbuk sabun | ~ bergeser | ~ ada garis | ~ berputar | **Kerak putih** | ~ butiran bergetar |
-| Kerak putih | ~ bergeser | ~ ada garis | ~ berputar | **Nyala hijau** | ~ zap |
-| Lampu meja | **Komponen lampu** | **Komponen lampu** | ~ ditolak | ~ kap menghitam | ~ bohlam menyala sebentar |
-| Baterai kancing | **Cangkang + lembaran litium** | **Cangkang + lembaran litium** | Fragmen | ~ bagian luar menghitam | ~ percikan kecil |
-| Lampu indikator | ~ berdenting | ~ pisau memantul | Fragmen | ~ kaca memanas, lalu dingin | **Menyala jingga** |
-| Bohlam | **Kaca + dudukan dan filamen + gas bohlam** | **Kaca + dudukan dan filamen + gas bohlam** | Fragmen | ~ kaca memanas, lalu dingin | ~ menyala sebentar |
-| Gas bohlam | ~ menyebar sedikit | ~ terbelah, lalu menyatu | ~ tidak bisa masuk | ~ bergerak | **Nyala ungu** |
-| Balon | ~ memantul | **Karet balon + gas balon** | ~ ditolak | **Karet balon + gas balon** | ~ debu menempel |
-| Gas balon | ~ menyebar sedikit | ~ terbelah, lalu menyatu | ~ tidak bisa masuk | ~ tidak terbakar | **Nyala merah muda keoranyean** |
-| Pupuk | **Butiran pupuk + karung kosong** | **Butiran pupuk + karung kosong** | ~ ditolak | ~ karung menghitam | ~ zap |
-| Butiran pupuk | ~ bergeser | ~ ada garis | **Serbuk pupuk** | **Gas pesing** | ~ butiran bergetar |
-| Serbuk pupuk | ~ bergeser | ~ ada garis | ~ berputar | **Gas pesing** | ~ butiran bergetar |
-| Gas pesing | ~ menyebar sedikit | ~ terbelah, lalu menyatu | ~ tidak bisa masuk | **Gas nitrogen + uap air** | **Gas nitrogen + gas hidrogen** |
-| Batu zamrud | ~ berkilau | ~ pisau memantul | **Serbuk zamrud** | ~ berpijar, lalu dingin | ~ kilau hijau |
-| Serbuk zamrud | ~ bergeser | ~ ada garis | ~ berputar | **Lelehan hijau** | ~ butiran bergetar |
-| Lelehan hijau | ~ bergoyang | ~ terbelah, lalu menyatu | ~ kembali ke meja | ~ bergelembung | **Butiran berilium** |
+| Banana | **Flesh + peel** | **Flesh + peel** | Banana pulp | **Whole banana charcoal** | ~ Zap |
+| Banana flesh or peel | ~ Wobbles | Fragments | Banana pulp | **Charcoal** | ~ Zap |
+| Banana charcoal | ~ Light dust | ~ Knife bounces off | **Charcoal powder** | ~ Smolders and goes out | ~ Small sparks |
+| Glass of ice cubes | ~ Ice clinks | ~ Wobbles | ~ Rejected | **Glass of water** | ~ Ice sparkles |
+| Glass of water | ~ Ripples | ~ Ripples | ~ Rejected | **Empty glass** for Si | **Hydrogen + oxygen + empty glass** |
+| Empty glass | ~ Clinks | ~ Knife bounces off | **Glass powder** | ~ Glows and cools | ~ Zap |
+| Glass powder | ~ Shifts | ~ A line appears | ~ Swirls | **Molten glass** | ~ Grains vibrate |
+| Molten glass | ~ Wobbles | ~ Splits and rejoins | ~ Returns to table | ~ Grows brighter | **Silicon granules + oxygen** |
+| Salt cube | ~ Wobbles | ~ Knife bounces off | **Salt powder** | **Molten salt** | ~ Zap |
+| Salt powder | ~ Shifts | ~ A line appears | ~ Swirls | **Molten salt in beaker** | ~ Grains vibrate |
+| Molten salt | ~ Wobbles | ~ Splits and rejoins | ~ Returns to table | ~ Bubbles | **Sodium granules + chlorine gas** |
+| Sodium granules | ~ Shifts | **Shiny sodium** | ~ Swirls | ~ Brief yellow flame | ~ Small sparks |
+| Egg | ~ Wobbles | ~ Wobbles | Egg pulp | **Cooked egg** | ~ Zap |
+| Cooked egg | **Peeled egg + shell** | **Peeled egg + shell** | Egg pulp | ~ Shell darkens | ~ Zap |
+| Peeled egg | ~ Bounces | **Egg white + yolk** | Egg pulp | **Charred egg + rotten-egg gas** | ~ Zap |
+| Egg white | ~ Bounces | Fragments | Egg pulp | **Charred egg white + rotten-egg gas** | ~ Zap |
+| Matchbox | **Sleeve + matches** | **Sleeve + matches** | Fragments | ~ Edges darken | ~ Zap |
+| Matchbox sleeve | ~ Wobbles | **Striker paper + wrapper** | Fragments | Ash | ~ Zap |
+| Striker paper | ~ Wobbles | Fragments | **Red powder** | Ash | ~ Zap |
+| Matchstick | ~ Shifts | Fragments | Fragments | Lights and turns to ash | ~ Zap |
+| Sparkler | ~ Wobbles | ~ Wobbles | ~ Returns intact | **White sparks + spent wire** | ~ Zap |
+| Toothpaste tube | **Paste + empty tube** | **Paste + empty tube** | Fragments | ~ Tube darkens | ~ Zap |
+| Paste | ~ Wobbles | ~ Splits and rejoins | ~ Swirls | **Dried paste** | ~ Zap |
+| Dried paste | ~ Wobbles | ~ Knife bounces off | **Toothpaste powder** | **Molten paste** | ~ Zap |
+| Toothpaste powder | ~ Shifts | ~ A line appears | ~ Swirls | **Molten paste in beaker** | ~ Grains vibrate |
+| Molten paste | ~ Wobbles | ~ Splits and rejoins | ~ Returns to table | ~ Bubbles | **Pale yellow gas** |
+| Soda can | ~ Clinks | **Can pieces** | ~ Rejected | **Unpainted can** | ~ Small sparks |
+| Unpainted can | ~ Clinks | **Unpainted pieces** | ~ Rejected | ~ Heats and cools | ~ Small sparks |
+| Can pieces | ~ Clinks | ~ Knife bounces off | **Painted can fragments** | **Unpainted pieces** | ~ Small sparks |
+| Unpainted pieces | ~ Clinks | ~ Knife bounces off | **Aluminum fragments** | ~ Heats and cools | ~ Small sparks |
+| Painted can fragments | ~ Shifts | ~ Shifts | ~ Swirls | **Aluminum fragments** | ~ Small sparks |
+| Laundry soap | ~ Small suds | **Soap fragments** | **Soap powder** | ~ Briefly shines | ~ Zap |
+| Soap fragments | ~ Shifts | ~ Shifts | **Soap powder** | ~ Briefly shines | ~ Zap |
+| Soap powder | ~ Shifts | ~ A line appears | ~ Swirls | **White residue** | ~ Grains vibrate |
+| White residue | ~ Shifts | ~ A line appears | ~ Swirls | **Green flame** | ~ Zap |
+| Disposable camera | **Body + indicator lamp + battery** | **Body + indicator lamp + battery** | ~ Rejected | ~ Exterior darkens | ~ Flash fires briefly |
+| Camera body | ~ Clinks | ~ Knife bounces off | ~ Rejected | ~ Heats and cools | ~ Zap |
+| Camera battery | **Casing + lithium sheet** | **Casing + lithium sheet** | Fragments | ~ Exterior darkens | ~ Small sparks |
+| Indicator lamp | ~ Clinks | ~ Knife bounces off | Fragments | ~ Glass heats and cools | **Orange glow** |
+| Light bulb | **Glass + base and filament + bulb gas** | **Glass + base and filament + bulb gas** | Fragments | ~ Glass heats and cools | ~ Lights briefly |
+| Bulb gas | ~ Spreads slightly | ~ Splits and rejoins | ~ Cannot enter | ~ Moves | **Purple glow** |
+| Balloon | ~ Bounces | **Balloon rubber + balloon gas** | ~ Rejected | **Balloon rubber + balloon gas** | ~ Dust sticks |
+| Balloon gas | ~ Spreads slightly | ~ Splits and rejoins | ~ Cannot enter | ~ Fails to ignite | **Orange-pink glow** |
+| Fertilizer sack | **Fertilizer granules + empty sack** | **Fertilizer granules + empty sack** | ~ Rejected | ~ Sack darkens | ~ Zap |
+| Fertilizer granules | ~ Shifts | ~ A line appears | **Fertilizer powder** | **Pungent gas** | ~ Grains vibrate |
+| Fertilizer powder | ~ Shifts | ~ A line appears | ~ Swirls | **Pungent gas** | ~ Grains vibrate |
+| Pungent gas | ~ Spreads slightly | ~ Splits and rejoins | ~ Cannot enter | **Nitrogen gas + water vapor** | **Nitrogen gas + hydrogen gas** |
+| Emerald | ~ Sparkles | ~ Knife bounces off | **Emerald powder** | ~ Glows and cools | ~ Green sparkle |
+| Emerald powder | ~ Shifts | ~ A line appears | ~ Swirls | **Green melt** | ~ Grains vibrate |
+| Green melt | ~ Wobbles | ~ Splits and rejoins | ~ Returns to table | ~ Bubbles | **Beryllium granules** |
 
-Barang yang sudah memunculkan kartu unsurnya bertahan di meja dan hanya memberi respons visual. Contohnya, serbuk arang dan natrium mengilap. Gas hasil akhir hilang sendiri (lihat [bagian 7.8](#78-gas)).
+Items that have awarded their cards stay on the table and give visual feedback only. Examples include charcoal powder and shiny sodium. Terminal gases dissipate on their own (see [section 7.8](#78-gas)).
 
 ---
 
 ## 6. Tools
 
-### 6.1 Kontrol | Fix
+### 6.1 Controls | Decided
 
-Tombol alat di layar dipakai untuk **memunculkan alat di meja**. Tangan tidak punya tombol.
+The on-screen tool buttons **place tools on the table**. The Hand has no button.
 
-| Aksi | Hasil |
+| Action | Result |
 |---|---|
-| Klik tombol alat | Alat muncul di meja |
-| Klik alat di meja | Alat diberi highlight dan siap dipakai |
-| Klik dua kali alat di meja | Alat hilang dari meja dan kembali ke tombolnya |
-| Tidak ada alat yang aktif | Pemain memakai Tangan |
-| Klik barang dengan Tangan | Barang yang bisa dibuka langsung terbuka |
-| Tahan klik, lalu geser | Barang berpindah |
-| Klik barang dengan Pisau atau Baterai Setrum | Alat dipakai pada barang itu |
-| Tahan klik dengan Blowtorch | Barang dipanaskan |
-| Geser barang ke Blender, lalu tekan tombolnya | Barang diblender |
+| Click a tool button | The tool appears on the table |
+| Click a tool on the table | The tool highlights and becomes active |
+| Double-click a tool on the table | The tool leaves the table and returns to its button |
+| Keep all tools deselected | The Hand is active |
+| Click an item with the Hand | An item that can be opened opens immediately |
+| Click and drag | The item moves |
+| Click an item with the Knife or Battery | The tool acts on the item |
+| Hold the mouse button with the Blowtorch | The item heats up |
+| Drag an item into the Blender and press its button | The Blender processes the item |
 
-**Usulan detail**
+**Proposed details**
 
-- Klik area kosong di meja untuk melepas alat dan kembali ke Tangan. Alat tetap aktif setelah dipakai.
-- Bedakan klik dan geser dari jarak gerakan mouse. Kalau kurang dari sekitar 8 piksel, anggap sebagai klik.
-- Klik dua kali hanya berlaku pada **alat di meja**, bukan tombolnya. Dengan begitu, alat tidak langsung hilang saat baru dimunculkan.
+- Click an empty area of the table to deselect the tool and return to the Hand. A tool stays active after use.
+- Distinguish clicks from drags by mouse movement. Treat movement under about 8 pixels as a click.
+- Detect double-clicks on the **tool on the table** so clicking its button twice cannot immediately dismiss it.
 
-### 6.2 Tangan | Fix
+### 6.2 Hand | Decided
 
-- Tangan adalah **kondisi awal** dan aktif saat tidak ada alat lain yang dipilih.
-- Barang dibuka dengan **satu klik**. Pisau juga bisa dipakai untuk membuka.
-- Barang yang bisa dibuka bergerak sedikit saat disorot kursor.
-- Tangan tidak perlu digambar sebagai alat. Cukup ikon kursor.
+- The Hand is the **default state** and is active whenever the player has no other tool selected.
+- Open an item with **one click**. The Knife can also open items.
+- Items that can be opened move slightly when hovered.
+- Represent the Hand with a cursor icon.
 
-### 6.3 Pisau | Fix
+### 6.3 Knife | Decided
 
-1. Titik pegang pisau ada di gagang. Pisau mengikuti kursor dan sedikit miring saat digerakkan.
-2. Saat diklik, gambar pisau berputar sekitar 12° selama kira-kira 0,2 detik.
-3. Garis putih muncul, dan **gambar barang diganti saat garisnya paling terang**.
-4. Potongan bergeser sedikit, lalu berhenti.
+1. Anchor the Knife at the handle. It follows the cursor and tilts slightly as it moves.
+2. On click, rotate the sprite about 12° over roughly 0.2 seconds.
+3. Draw a white line and **swap the item sprite when the line is brightest**.
+4. Move the pieces apart slightly, then stop them.
 
-Kalau pisau dipakai untuk membuka, garis putihnya muncul di sambungan barang.
+When opening an item with the Knife, draw the line along the seam.
 
-### 6.4 Blender | Fix
+### 6.4 Blender | Decided
 
-| Tahap | Tampilan |
+| Stage | Visual |
 |---|---|
-| 1. Barang didekatkan | Tutup terbuka. Barang yang terlalu besar ditolak dan kembali ke meja. |
-| 2. Barang dilepas | Barang mengecil sedikit dan masuk di antara `wadah_belakang` dan `wadah_depan`, lalu tutup terpasang. |
-| 3. Tombol ditekan | Dua frame mata pisau bergantian dan blender bergetar selama sekitar 1,6 detik. |
-| 4. Di tengah putaran | Barang berubah menjadi bubur, serbuk, atau fragmen. |
-| 5. Selesai | **Barang hasilnya keluar.** Kartu hanya muncul kalau hasilnya ditandai sebagai unsur. |
+| 1. An item approaches | The lid opens. Oversized items return to the table. |
+| 2. The player drops the item | The item shrinks slightly and slots between `wadah_belakang` and `wadah_depan`. The lid closes. |
+| 3. The player presses the button | The two blade frames alternate and the Blender shakes for about 1.6 seconds. |
+| 4. Midway through the blend | The item becomes pulp, powder, or fragments. |
+| 5. The blend finishes | **The resulting item comes out.** Show a card if the result is marked as an element. |
 
-| Hasil | Berasal dari | Tampilan |
+| Output | Sources | Appearance |
 |---|---|---|
-| Bubur | Makanan | Dalam gelas beker kecil |
-| Serbuk | Arang, kaca, garam, zamrud, sabun, pupuk, pasta kering, dan kertas gosok | Dalam gelas beker kecil |
-| Fragmen | Logam, kertas, karet, plastik, dan barang komponen | Satu kelompok berisi 10 potongan |
+| Pulp | Food | In a small beaker |
+| Powder | Charcoal, glass, salt, emerald, soap, fertilizer, dried paste, and striker paper | In a small beaker |
+| Fragments | Metal, paper, rubber, plastic, and component items | One group of 10 pieces |
 
-- Blender memproses satu barang dalam satu waktu.
-- Selama di dalam blender, barang menjadi child Sorting Group blender supaya tampil di antara kedua layer wadah.
-- Barang yang ditolak ada di [bagian 3.2](#32-aturan-per-jenis-barang--usulan-gabungan).
+- The Blender processes one item at a time.
+- While inside the Blender, parent the item to its Sorting Group so that it appears between the two jar layers.
+- See [section 3.2](#32-rules-by-item-type--combined-proposal) for rejected items.
 
-### 6.5 Blowtorch | Fix
+### 6.5 Blowtorch | Decided
 
-**Semua efek blowtorch dibuat lewat script, shader, dan partikel.** Kalau bentuk barang berubah total, gambarnya diganti saat tertutup efek.
+**Build Blowtorch effects with scripts, shaders, and particles.** When an item changes shape completely, swap the sprite while the effect covers it.
 
-| Reaksi | Barang | Cara membuat |
+| Reaction | Items | Implementation |
 |---|---|---|
-| Gosong dan jadi arang | Pisang, telur | Warna menggelap dan pola gosong muncul. Gambarnya tetap sama |
-| Berpijar | Kaca, batu, logam | Warna pijar dan gambar `cahaya` muncul, lalu memudar |
-| Cat hilang | Kaleng soda | Layer cat memudar sampai logamnya terlihat |
-| Meleleh di meja | Garam kubus, pasta kering | Barang mengecil dan genangan membesar |
-| Meleleh di gelas beker | Serbuk kaca, zamrud, garam, dan pasta gigi | Isi serbuk diganti isi cairan |
-| Mencair atau habis | Es batu, air | Ukuran es dan posisi air diubah |
-| Terbakar | Korek, kembang api, kertas | Partikel api atau percikan. Barang mengecil atau diganti |
-| Meletus | Balon | Balon membesar sedikit, hilang, lalu karetnya muncul |
+| Charring | Banana, egg | Darken the original sprite and add a char pattern |
+| Glowing | Glass, stone, metal | Tint the item, display the `cahaya` glow sprite, then fade both |
+| Paint removal | Soda can | Fade the paint layers until the metal shows |
+| Melting on the table | Salt cube, dried paste | Shrink the item and grow a puddle |
+| Melting in a beaker | Glass, emerald, salt, and toothpaste powders | Replace the powder fill with a liquid fill |
+| Melting or evaporating | Ice cubes, water | Adjust ice size and water position |
+| Burning | Matches, sparkler, paper | Show fire or spark particles and shrink or replace the item |
+| Popping | Balloon | Grow it slightly, hide it, then reveal the rubber |
 
-- Gambar blowtorch dibalik kiri-kanan kalau perlu, supaya apinya mengarah ke barang.
-- Pemain menahan klik selama 1–2 detik. Progresnya tidak turun saat klik dilepas.
-- Setelah satu tahap selesai, pemanasan berhenti. Pemain harus melepas klik sebelum lanjut ke tahap berikutnya.
+- Flip the Blowtorch sprite horizontally as needed to aim the flame at the item.
+- The player holds the mouse button for 1–2 seconds. Keep progress on release.
+- Stop heating when a stage finishes. Require the player to release the button before continuing to the next stage.
 
-### 6.6 Baterai Setrum | Usulan bentuk
+### 6.6 Battery | Proposed appearance
 
-Bentuknya baterai kotak besar seperti mainan, dengan **capit merah (+)** dan **capit hitam (−)**. Saat barang diklik, capit otomatis menempel pada barang. Kabel dan zap dibuat dengan Line Renderer.
+Use a large, toy-like rectangular battery with a **red clamp (+)** and **black clamp (−)**. On click, the clamps automatically attach to the item. Draw the wires and zap with a Line Renderer.
 
-| Barang | Capit merah (+) | Capit hitam (−) |
+| Item | Red clamp (+) | Black clamp (−) |
 |---|---|---|
-| Air | Oksigen | Hidrogen |
-| Garam leleh | Klorin | Natrium |
-| Kaca cair | Oksigen | Silikon |
-| Pasta leleh | Gas kuning pucat | Busa kecil |
-| Lelehan hijau | Gelembung kecil | Berilium |
+| Water | Oxygen | Hydrogen |
+| Molten salt | Chlorine | Sodium |
+| Molten glass | Oxygen | Silicon |
+| Molten paste | Pale yellow gas | Small foam bubbles |
+| Green melt | Small bubbles | Beryllium |
 
-- Baris pasta leleh dan lelehan hijau disederhanakan supaya pola visualnya sama.
-- Pada gas pesing, zap muncul di antara kedua capit. Gas nitrogen dan hidrogen keluar dari awan yang sama.
-- **Garam, kaca, pasta, dan zamrud harus dilelehkan dulu sebelum dipisahkan dengan setrum.** Dalam bentuk padat, barang itu hanya terkena zap.
-- Jangan membuat area besar berkedip lebih dari 3 kali per detik.
+- The molten paste and green melt use the same simplified visual pattern.
+- For pungent gas, show the zap between the clamps and release nitrogen and hydrogen from the same cloud.
+- **Melt salt, glass, paste, and emerald before the Battery can separate them.** Solids show only the zap.
+- Limit flashes covering a large area to three per second.
 
 ---
 
-## 7. Teknik
+## 7. Technical design
 
-Angka di bagian ini adalah **target awal** dan harus diuji di build WebGL.
+The numbers in this section are **starting targets** to test in a WebGL build.
 
-### 7.1 Scene dan urutan gambar
+### 7.1 Scene and sprite sorting
 
-Game tetap memakai **scene dan kamera yang sekarang**. Model 3D diganti dengan Sprite Renderer, sedangkan collider 3D dan sistem geser tetap dipakai. Tidak perlu pindah ke scene 2D.
+Keep the existing scene, camera, 3D colliders, and drag system. Replace the 3D models with Sprite Renderers.
 
 ```text
-pisang                ItemView, rotasi (0, 0, 0)
-├─ Bayangan           rotasi X 38°, Sorting Layer Bayangan
-├─ Gambar             rotasi X 38°, Sorting Layer Barang, Sorting Group, Box Collider 3D
-│  └─ semua layer barang
-└─ Nama               rotasi X 38°, Sorting Layer Label
+pisang                ItemView, rotation (0, 0, 0)
+├─ Bayangan           X rotation 38°, Sorting Layer Bayangan
+├─ Gambar             X rotation 38°, Sorting Layer Barang, Sorting Group, 3D Box Collider
+│  └─ all item layers
+└─ Nama               X rotation 38°, Sorting Layer Label
 ```
 
-- **Putar child-nya, bukan root.** Rotasi root selalu 0 saat barang muncul ([TableManager.cs](Assets/Scripts/TableManager.cs#L26)).
-- **Sorting Layer**, dari belakang ke depan: `Meja`, `Bayangan`, `Barang`, `Alat`, `Efek`, `Label`.
-- **Sorting Group** membuat semua layer satu barang tampil bersama. Semua barang memakai Order in Layer yang sama, jadi barang yang lebih depan menutupi barang di belakangnya. Naikkan urutannya hanya saat barang digeser.
-- Blender memakai Sorting Layer `Barang` karena berdiri di meja. Pisau, blowtorch, dan capit pindah ke `Alat` saat dipakai.
-- Sesuaikan ukuran Box Collider dengan bagian barang yang terlihat, bukan seluruh canvas.
-- Background `meja` ada di posisi (0, 0, 0) dengan rotasi X 38° dan pivot Center. Mesh meja dan alas lama boleh dihapus, karena sistem geser memakai bidang hitungan di kode.
+- **Rotate the children.** Items spawn with zero root rotation ([TableManager.cs](Legacy/Scripts/TableManager.cs#L26)).
+- Set the **Sorting Layers** from back to front to `Meja`, `Bayangan`, `Barang`, `Alat`, `Efek`, and `Label`.
+- A **Sorting Group** keeps the layers of one item together. Give items the same Order in Layer so front items cover those behind them. Raise an item’s order while it is being dragged.
+- Put the Blender on `Barang` because it sits on the table. Move the Knife, Blowtorch, and clamps to `Alat` while in use.
+- Fit the Box Collider to the visible part of the item.
+- Place the `meja` background at (0, 0, 0), rotated 38° around X, with a Center pivot. The drag system uses a plane calculated in code, so the old table and mat meshes can be removed.
 
-### 7.2 Menyeret barang | Fix
+### 7.2 Dragging items | Decided
 
-- Pemain bebas menggeser barang ke mana saja di atas meja. Barang **selalu menempel di meja**, jadi tidak bisa terlempar, memantul, atau jatuh.
-- Saat mulai digeser, simpan jarak antara kursor dan barang supaya barang tidak meloncat ke kursor.
-- Saat dilepas, kecepatannya langsung nol dan barang tetap di posisi itu.
-- Posisi barang dibatasi oleh tepi meja. Batas belakangnya juga memperhitungkan tinggi gambar supaya barang tidak tertutup Panel status.
-- Barang tidak memakai Rigidbody dinamis. Satu barang punya satu `ItemView` dan satu collider sederhana.
+- Let the player move items anywhere on the table. Keep them attached to the surface, with no throwing, bouncing, or falling.
+- On drag start, preserve the cursor-to-item offset so the item does not jump to the cursor.
+- Set velocity to zero on release and keep the item at its current position.
+- Clamp items to the table edges. Account for sprite height at the back edge so the status panel does not cover items.
+- Give each item one `ItemView` and one simple collider. Omit dynamic Rigidbodies.
 
-### 7.3 Fragmen: satu pilihan, banyak potongan
+### 7.3 Fragment groups
 
-Secara logika, fragmen adalah **satu barang dengan 10 potongan**. Potongannya memakai 3 gambar yang diputar dan dibalik.
+Treat fragments as **one logical item with 10 pieces**. Rotate and flip three sprites to make the pieces.
 
-- **Saat digeser:** tiap potongan mengikuti posisi tujuannya dengan jeda yang sedikit berbeda. Gerakan pegasnya dibuat lewat kode.
-- **Saat keluar dari blender:** potongan menyebar selama sekitar 0,3 detik, lalu diam. Tidak perlu fisika.
+- **While dragging:** Give each piece a slightly different delay as it follows its target position. Implement the spring motion in code.
+- **On exiting the Blender:** Spread the pieces out over about 0.3 seconds and leave them still. Use scripted movement.
 
-### 7.4 Serbuk, bubur, dan cairan | Fix
+### 7.4 Powders, pulps, and liquids | Decided
 
-Serbuk dan bubur memakai **gelas beker kecil**, bukan mangkuk. Tidak ada simulasi cairan.
+Use **small beakers** for powder and pulp. Animate liquid visuals without fluid simulation.
 
-| Bentuk | Cara membuat |
+| Form | Implementation |
 |---|---|
-| Serbuk, bubur, atau cairan di gelas beker | `beker_belakang` → isi → `beker_depan`. Isinya diwarnai lewat kode |
-| Kaca cair dan lelehan hijau | `isi_cairan` ditambah gambar `cahaya` |
-| Air di gelas | `air` dan `permukaan_air` di dalam Sprite Mask ([bagian 7.5](#75-es-batu-mencair)) |
-| Lelehan di meja | `genangan` membesar dari skala 0 |
+| Powder, pulp, or liquid in a beaker | `beker_belakang` → fill → `beker_depan`. Tint the fill in code |
+| Molten glass and green melt | `isi_cairan` with the `cahaya` sprite |
+| Water in a glass | `air` and `permukaan_air` within a Sprite Mask (see [section 7.5](#75-melting-ice)) |
+| Melt on the table | Grow `genangan` from scale 0 |
 
-**Aturan warna:** gambar yang diwarnai lewat kode harus **putih sampai abu-abu muda**, karena `SpriteRenderer.color` mengalikan warna gambar. Highlight-nya juga ikut berubah warna. Kalau harus tetap putih, buat sebagai layer terpisah.
+Use **white to light gray** source sprites for anything tinted in code. `SpriteRenderer.color` multiplies the original colors, including highlights. Put highlights on a separate layer when they need to stay white.
 
-**Aturan lelehan:** barang padat meleleh di meja, sedangkan serbuk meleleh di dalam gelas bekernya. Lelehan tidak mengeras sendiri, jadi tidak ada batas waktu tersembunyi.
+Solids melt on the table. Powders melt within their beakers. Melts stay liquid indefinitely.
 
-### 7.5 Es batu mencair
+### 7.5 Melting ice
 
-**Urutan layer:** `gelas_belakang` → `air` → `permukaan_air` → `es` (dipakai 3 kali) → `gelas_depan`.
+**Layer order:** `gelas_belakang` → `air` → `permukaan_air` → `es` (three instances) → `gelas_depan`.
 
-- `mask_gelas` mengikuti bentuk bagian dalam gelas. Untuk `air`, `permukaan_air`, dan `es`, atur Mask Interaction ke **Visible Inside Mask**. Masukkan mask ke Sorting Group yang sama supaya barang lain tidak ikut terpotong.
-- Buat sisi gelas hampir lurus supaya lebar `permukaan_air` tetap pas saat airnya naik.
-- Simpan progres `cair` dari 0 sampai 1. Progres naik saat dipanaskan dan tidak turun saat klik dilepas.
-- Tiap es mengecil bergiliran: es 1 pada 0–0,7, es 2 pada 0,15–0,85, dan es 3 pada 0,3–1.
-- `air` dan `permukaan_air` naik bersamaan. Es yang tersisa mengikuti permukaannya.
-- Di akhir, ganti ke `segelas_air` dengan posisi gelas dan tinggi air yang sama.
-- Saat disetrum, turunkan air sampai habis, lalu ganti ke `gelas_kosong`.
-- Pakai Sprite Mask **hanya untuk gelas ini**, karena tidak kompatibel dengan SRP Batcher. Kalau bermasalah di WebGL, pakai shader yang memotong gambar air sesuai ketinggiannya.
+- Make `mask_gelas` match the glass interior. Set Mask Interaction to **Visible Inside Mask** on `air`, `permukaan_air`, and `es`. Put the mask in the same Sorting Group so it affects only these layers.
+- Keep the glass sides nearly straight so `permukaan_air` stays the right width as it rises.
+- Store melt progress as `cair` from 0 to 1. Increase it under heat and retain it on release.
+- Shrink the cubes in sequence. The first shrinks over 0–0.7, the second over 0.15–0.85, and the third over 0.3–1.
+- Raise `air` and `permukaan_air` together. Keep remaining ice cubes at the surface.
+- At the end, switch to `segelas_air` with the same glass position and water height.
+- When using the Battery, lower the water until empty, then switch to `gelas_kosong`.
+- Reserve Sprite Mask for this glass because Sprite Mask is incompatible with SRP Batcher. If it causes WebGL problems, clip the water sprite to its height with a shader.
 
-### 7.6 Efek panas
+### 7.6 Heat effects
 
-Gunakan satu Shader Graph **Sprite Unlit** untuk barang yang dipanaskan.
+Use one **Sprite Unlit** Shader Graph for heated items.
 
-| Properti | Fungsi |
+| Property | Purpose |
 |---|---|
-| `_Char` (0–1) | Menggelapkan warna dan menambah pola gosong |
-| `_Heat` (0–1) | Menambah warna merah ke oranye. Tambahkan gambar `cahaya` untuk pijarnya |
+| `_Char` (0–1) | Darkens colors and adds a char pattern |
+| `_Heat` (0–1) | Adds a red-to-orange tint. Use the `cahaya` sprite for the glow |
 
-- Arang dan bagian yang gosong memakai gambar asal. Contohnya, arang daging pisang memakai `daging_pisang` dengan `_Char = 1`.
-- Pola gosong dibuat dengan node noise, jadi tidak perlu gambar tambahan. Cek lagi polanya setelah Sprite Atlas dipasang, karena UV gambar bisa berubah.
-- **Cat kaleng:** buat `cat_atas` dan `cat_bawah` memudar lewat alpha.
-- Aluminium cukup dibuat mengilap, **jangan dibuat berpijar merah terang**.
-- Gunakan instance material hanya saat barang dipanaskan, lalu hapus bersama barangnya. `MaterialPropertyBlock` membuat objek tidak kompatibel dengan SRP Batcher.
-- **Opsional:** gosong menyebar dari titik api.
+- Use the original sprites for charcoal and other burnt items. Banana flesh charcoal uses `daging_pisang` with `_Char = 1`.
+- Generate the char pattern with a noise node. Recheck it after adding the Sprite Atlas because the sprite UVs may change.
+- Fade the alpha of `cat_atas` and `cat_bawah` to remove paint from the soda can.
+- Make aluminum shiny and avoid a bright red glow.
+- Create a material instance only for heated items and dispose of it when removing the item. `MaterialPropertyBlock` makes objects incompatible with the SRP Batcher.
+- **Optional:** Spread charring outward from the point of contact with the flame.
 
-**Tes shader ini dulu di scene Gameplay.** Di kode sumber URP, Shader Graph Sprite Unlit punya pass `UniversalForward`, jadi seharusnya bisa tampil di renderer project. Kode yang dicek berasal dari branch `master`, bukan khusus Unity 6000.3.
+**Test the shader in the Gameplay scene first.** The URP source checked for this plan gave Sprite Unlit Shader Graph a `UniversalForward` pass, suggesting compatibility with the project renderer. The check used the `master` branch. Compatibility with Unity 6000.3 still needed testing.
 
-### 7.7 Pisang dan barang yang bisa dibuka
+### 7.7 The banana and other items that open
 
-1. Barang membesar sedikit selama sekitar 0,1 detik.
-2. Gambar diganti saat tertutup efek kecil.
-3. Hasil muncul dari posisi asalnya, lalu bergeser sedikit.
+1. Enlarge the item slightly for about 0.1 seconds.
+2. Swap the sprite under a small effect.
+3. Spawn the resulting parts at the original position and move them slightly outward.
 
-- **Pisang:** `pisang_utuh` diganti dengan `kulit_terbuka` dan `daging_pisang`. Dua frame tambahan di antaranya opsional. Caranya ada di [bagian 7.11](#711-animasi-dari-gambar-vektor).
-- **Kaleng:** `kaleng_bawah` digambar lengkap dengan tepi dan bagian dalamnya. Saat kaleng masih utuh, bagian itu tertutup `kaleng_atas`.
-- Sebelum dibuka, semua layer masih satu barang. Setelah dibuka, setiap hasil menjadi barang sendiri.
-- Semua potongan digambar tim. Jangan memotong gambar saat game berjalan.
+- **Banana:** Replace `pisang_utuh` with `kulit_terbuka` and `daging_pisang`. See [section 7.11](#711-animating-vector-artwork) for two optional in-between frames.
+- **Can:** Draw `kaleng_bawah` with its complete rim and interior. The intact can’s `kaleng_atas` hides those details.
+- Before opening, all layers make up one item. After opening, each result becomes its own item.
+- Have the team draw every piece as a separate sprite. Avoid cutting sprites at runtime.
 
 ### 7.8 Gas
 
-**Gas tidak memakai tabung.** Gunakan Particle System mode **Billboard** dengan gambar `gas_1` dan `gas_2`.
+Use a **Billboard** Particle System with `gas_1` and `gas_2` sprites for free-floating gases.
 
-| Jenis gas | Contoh | Perilaku |
+| Gas type | Examples | Behavior |
 |---|---|---|
-| **Hasil akhir** | H, O, Cl, gas bau telur, F, N | Gas keluar, kartu muncul, lalu gas hilang setelah sekitar 3 detik |
-| **Masih bisa diproses** | Gas balon, gas bohlam, gas pesing | Tetap menjadi barang, punya collider, dan bisa digeser |
+| **Terminal output** | H, O, Cl, rotten-egg gas, F, N | Gas appears, the card displays, and the gas dissipates after about 3 seconds |
+| **Can be processed** | Balloon gas, bulb gas, pungent gas | Persists as an item with a collider and can be dragged |
 
-- Mulai dari 10–15 partikel per gas, lalu cek performanya.
-- Gas **memudar sambil mengecil** lewat Color over Lifetime dan Size over Lifetime.
-- Supaya tetap bergaya toon, buat tepi gumpalannya jelas dan pakai maksimal dua warna.
-- Cl berwarna kuning kehijauan, sedangkan F kuning pucat. H, O, N, He, Ar, gas bau telur, dan gas pesing sebenarnya tidak berwarna, jadi warnanya di game hanya penanda.
-- Setelah He atau Ar disetrum, gasnya menyala, kartunya muncul, lalu gasnya menghilang.
+- Start with 10–15 particles per gas and check performance.
+- Make the gas **fade and shrink** using Color over Lifetime and Size over Lifetime.
+- Keep the stylized clouds clearly defined and use at most two colors.
+- Use greenish yellow for Cl and pale yellow for F. H, O, N, He, Ar, rotten-egg gas, and pungent gas are colorless in real life. The game colors identify them visually.
+- After using the Battery on He or Ar, show the gas glowing, display its card, then remove the gas.
 
-### 7.9 Urutan satu transisi
+### 7.9 Transition sequence
 
-1. Input barang dikunci sebentar.
-2. Alat dan efek dijalankan.
-3. Gambar diganti saat tertutup efek.
-4. Barang hasil muncul, bergerak sedikit, lalu diam.
-5. Kalau hasilnya ditandai sebagai unsur, kartunya masuk ke antrean.
+1. Briefly lock input for the item being processed.
+2. Play the tool motion and effect.
+3. Swap the sprite while the effect covers it.
+4. Spawn the results, move them slightly, and let them settle.
+5. If a result is marked as an element, queue its card.
 
-Transisi satu barang tidak boleh menghalangi pemain menggeser barang lain.
+Keep other items draggable during a transition.
 
-### 7.10 Target performa awal
+### 7.10 Initial performance targets
 
-Project belum pernah di-build ke WebGL. Tes dengan **30 barang di meja** sambil menjalankan efek gas dan api.
+At the time of this plan, the project had yet to be built for WebGL. Test with **30 items on the table** while running gas and fire effects.
 
-| Bagian | Target |
+| Metric | Target |
 |---|---|
-| Unduhan | Di bawah 15 MB |
-| Memori tab browser | Di bawah 250 MB |
-| FPS | Stabil 60 di laptop dengan GPU integrated |
-| Partikel gas | Sekitar 60 di seluruh layar |
-| Gambar transparan besar | Sesedikit mungkin yang bertumpuk |
+| Download | Under 15 MB |
+| Browser-tab memory | Under 250 MB |
+| Frame rate | Stable 60 FPS on a laptop with integrated graphics |
+| Gas | About 60 particles across the screen |
+| Large transparent sprites | Minimize overlap |
 
-**Setting yang disarankan | Usulan**
+**Proposed settings**
 
-WebGL memakai kualitas **Mobile**, sedangkan Editor sekarang memakai **PC**. Pilih Mobile di Editor saat mengetes.
+WebGL uses **Mobile** quality. Select Mobile in the Editor when testing, as the Editor used **PC** quality at the time.
 
-| Setting | Sekarang | Saran |
+| Setting | Original value | Proposed value |
 |---|---|---|
-| HDR, bayangan, dan Additional Lights di [Mobile_RPAsset](Assets/Settings/Mobile_RPAsset.asset#L26) | Aktif | Matikan setelah semua placeholder 3D diganti |
-| [Render Scale](Assets/Settings/Mobile_RPAsset.asset#L29) | 0,8 | 1, supaya outline tajam |
-| `devicePixelRatio` di [template web](Assets/WebGLTemplates/UraiResponsive/index.html#L22) | Belum dibatasi | 1 paling hemat, 1,5 lebih tajam |
-| Musik | Belum ada | Compressed In Memory |
-| Efek suara pendek | Belum ada | Decompress On Load, mono |
+| HDR, shadows, and Additional Lights in [Mobile_RPAsset](Assets/Settings/Mobile_RPAsset.asset#L26) | Enabled | Disable after replacing the 3D placeholders |
+| [Render Scale](Assets/Settings/Mobile_RPAsset.asset#L29) | 0.8 | 1 for sharper outlines |
+| `devicePixelRatio` in the [web template](Assets/WebGLTemplates/UraiResponsive/index.html#L22) | Uncapped | 1 for lower cost or 1.5 for a sharper image |
+| Music | Pending | Compressed In Memory |
+| Short sound effects | Pending | Decompress On Load, mono |
 
-### 7.11 Animasi dari gambar vektor
+### 7.11 Animating vector artwork
 
-Vektor hanya dipakai saat menggambar. Di Unity, gambarnya sudah menjadi **PNG dan digerakkan lewat kode**. Pakai cara 1 dan 2 sebanyak mungkin.
+Author the artwork as vectors, then **animate the exported PNGs through code in Unity**. Prefer the first two approaches.
 
-| Cara | Contoh | Yang disiapkan di aplikasi vektor |
+| Method | Examples | Vector artwork to prepare |
 |---|---|---|
-| **1. Gerakkan bagiannya** | Pisau, tutup blender, pelatuk, es, air, genangan | Setiap bagian yang bergerak menjadi layer dan PNG terpisah |
-| **2. Ganti gambar** | Telur dikupas, kardus terbuka, balon meletus | Gambar sebelum dan sesudahnya |
-| **3. Pakai beberapa frame** | Mata pisau blender. Opsional: pisang, kardus, api, telur, dan balon | Satu PNG untuk tiap frame |
+| **1. Move parts** | Knife, Blender lid, trigger, ice, water, puddle | Separate layer and PNG for each moving part |
+| **2. Swap sprites** | Egg peeling, box opening, balloon popping | Before-and-after sprites |
+| **3. Use multiple frames** | Blender blade. Optional for banana, box, fire, egg, and balloon | One PNG per frame |
 
-Api dan gas juga memakai Particle System. Efek gosong memakai shader.
+Use Particle Systems for fire and gas, and a shader for charring.
 
-**Membuat frame tambahan, contohnya pisang**
+**Adding in-between frames for the banana**
 
-1. Salin frame atau artboard `pisang_utuh`. Ukuran canvas dan posisi dasar pisangnya tidak berubah.
-2. Beri nama `pisang_buka_1`, lalu geser titik bentuknya sampai kulit mulai terbuka. Gambar juga daging yang mulai terlihat.
-3. Salin lagi menjadi `pisang_buka_2`, lalu buka kulitnya lebih lebar. Frame sebelumnya bisa dibuat transparan sebagai acuan, tetapi sembunyikan saat ekspor.
-4. Samakan posisi `kulit_terbuka` dan `daging_pisang` dengan frame terakhir.
-5. Di Unity, tampilkan tiap frame tambahan sekitar 0,08 detik: `pisang_utuh` → `pisang_buka_1` → `pisang_buka_2` → `kulit_terbuka` + `daging_pisang`.
+1. Duplicate the `pisang_utuh` frame or artboard. Keep the canvas and banana base position identical.
+2. Name the copy `pisang_buka_1`. Move the shape’s points to open the peel slightly and draw the flesh that starts to show.
+3. Duplicate it to make `pisang_buka_2`, opening the peel farther. You can ghost the previous frame as a reference. Hide the reference before exporting.
+4. Match the position of `kulit_terbuka` and `daging_pisang` to the last frame.
+5. In Unity, show each extra frame for about 0.08 seconds. The sequence goes `pisang_utuh` → `pisang_buka_1` → `pisang_buka_2` → `kulit_terbuka` + `daging_pisang`.
 
-**Opsional:** di Inkscape, buka menu Extensions → Generate from Path, lalu pilih Interpolate atau Interpolate Between Paths. Namanya bisa berbeda di tiap versi. Fitur ini menghitung bentuk di antara dua path, jadi ubah objeknya menjadi path dulu dan rapikan hasilnya. Hasil biasanya lebih rapi kalau kedua bentuknya mirip.
+**Optional:** In Inkscape, use Extensions → Generate from Path → Interpolate or Interpolate Between Paths, depending on the version. Convert both objects to paths first, then clean up the interpolated result. Similar shapes generally give cleaner results.
 
-**Aturan animasi**
+**Animation rules**
 
-- **Gambar juga bagian yang tertutup** kalau bagian di depannya bisa bergerak. Contohnya, bibir wadah di bawah tutup blender.
-- Bagian yang berputar ditaruh di dalam GameObject kosong yang posisinya di engsel.
-- Ganti frame mata pisau blender setiap sekitar 0,05 detik.
-- Untuk efek memantul, ubah ukuran gambar sekitar **5–10%** dalam waktu singkat, karena outline ikut menebal atau menipis. Es dan genangan boleh berubah lebih banyak. Outline genangan harus pas di ukuran akhirnya.
-- Titik vektor tidak bisa diubah lagi di Unity. Kalau lengkungannya perlu berubah, buat frame baru.
-- Animasi di Figma hanya untuk mencoba gerakan, karena PNG tidak membawa animasinya.
-- Rigging atau animasi tulang tidak diperlukan.
+- **Draw hidden parts** that may be exposed in motion, such as the jar rim under the Blender lid.
+- Put rotating parts inside an empty GameObject at the hinge.
+- Swap the Blender blade frames about every 0.05 seconds.
+- For a bounce, scale the sprite by about **5–10%** briefly, because the outline scales with it. Ice and puddles can change more. Judge the puddle outline at its final size.
+- Create another frame for changes to a vector path’s shape after export.
+- Use Figma animation as a motion preview. PNG exports carry still images.
+- Use sprite animation without rigging or bones.
 
 ---
 
-## 8. Aturan membuat aset
+## 8. Asset production rules
 
-### 8.1 Gaya visual
+### 8.1 Visual style
 
-Bentuknya **semi-realistis, sederhana, dan membulat**. Barang harus bisa dikenali dari siluetnya.
+Use **simple, rounded, semi-realistic** forms. Each item should be identifiable by its silhouette.
 
-| Bagian | Aturan | Status |
+| Aspect | Rule | Status |
 |---|---|---|
-| Warna barang | Warna dasar, satu bayangan, dan satu highlight | Usulan |
-| Outline | Warna `#2F3A40`, tebal **6 px** di PNG akhir. Di layar 1080p, tebalnya sekitar 3 px | Usulan |
-| Cahaya | Dari **kiri atas**. Bayangan jatuh ke kanan bawah | Usulan |
-| Cara menggambar | **Semua gambar dibuat dengan vektor**, lalu diekspor ke PNG | Fix |
-| Kesan cozy | Sudut membulat, bentuk yang tidak terlalu simetris, dan warna hangat | Usulan |
-| Cahaya dan bayangan lembut | Gradasi transparan di aplikasi vektor | Usulan |
-| Api dan gas | Bentuk vektor sederhana dengan tepi yang jelas | Usulan |
+| Item colors | One base color, one shadow color, and one highlight | Proposed |
+| Outline | `#2F3A40`, **6 px** thick in the final PNG and about 3 px at 1080p | Proposed |
+| Lighting | From the **upper left**, with shadows cast toward the lower right | Proposed |
+| Artwork | **Draw all sprites as vectors** and export them to PNG | Decided |
+| Cozy feel | Rounded corners, slightly asymmetrical forms, and warm colors | Proposed |
+| Soft light and shadow | Transparent gradients in the vector editor | Proposed |
+| Fire and gas | Simple vector shapes with clearly defined edges | Proposed |
 
-**Palet warna**
+**Color palette**
 
-| Pemakaian | Warna | Status |
+| Use | Color | Status |
 |---|---|---|
-| Teks | `#2F3A40` | Sudah ada di game |
-| Panel | `#F4F6F5`, `#FFFFFF` | Sudah ada di game |
-| Garis | `#C7D8D3` | Sudah ada di game |
-| Mint dan alas potong | `#CFE8DF` | Sudah ada di game |
-| Meja | `#E8DCC8` | Sudah ada di game |
-| Kardus | `#C8A27A` | Sudah ada di game |
-| Kuning mentega | `#F3D58A` | Usulan aksen hangat |
-| Terakota | `#D98B6A` | Usulan aksen hangat |
+| Text | `#2F3A40` | Used in the prototype |
+| Panels | `#F4F6F5`, `#FFFFFF` | Used in the prototype |
+| Lines | `#C7D8D3` | Used in the prototype |
+| Mint and cutting mat | `#CFE8DF` | Used in the prototype |
+| Table | `#E8DCC8` | Used in the prototype |
+| Cardboard boxes | `#C8A27A` | Used in the prototype |
+| Butter yellow | `#F3D58A` | Proposed warm accent |
+| Terracotta | `#D98B6A` | Proposed warm accent |
 
-### 8.2 Sudut pandang | Fix
+### 8.2 Perspective | Decided
 
-Game memakai **top-down miring (¾ view)**. Barang terlihat berdiri ke atas, dengan **sisi depan dan sisi atas sama-sama terlihat**. Semua gambar mengikuti kamera game yang tetap di **38°**.
+Use an **angled top-down (¾) view** that shows both top and front faces. All artwork matches the fixed **38°** game camera.
 
-![Panduan perspektif: rumus ukuran, bentuk dasar, contoh benar dan salah, arah cahaya, dan urutan layer](Referensi_Perspektif/panduan_perspektif.png)
+Perspective reference showing size ratios, basic shapes, correct and incorrect examples, lighting direction, and layer order (archived path: `Referensi_Perspektif/panduan_perspektif.png`)
 
-| Bagian barang | Ukuran di gambar |
+| Item dimension or feature | Projected size |
 |---|---|
-| Lebar kiri-kanan | 100% |
-| Kedalaman, yaitu sisi atas, alas, dan permukaan meja | **62%** |
-| Tinggi, yaitu sisi depan | **79%** |
-| Lingkaran di meja atau di sisi atas, misalnya mulut gelas | Elips. Tingginya 62% dari lebar |
-| Lingkaran di sisi depan, misalnya tombol blender | Elips. Tingginya 79% dari lebar |
-| Bola | Tetap bulat |
-| Silinder rebah kiri-kanan | Tebalnya tetap 100% dan ujungnya lurus |
-| Garis miring 45° di meja | Menjadi 32° di gambar, dengan panjang 83% |
+| Left-to-right width | 100% |
+| Depth, including the top face, base, and table surface | **62%** |
+| Height on the front face | **79%** |
+| Circle on the table or top face, such as a glass rim | Ellipse with a height of 62% of its width |
+| Circle on the front face, such as the Blender button | Ellipse with a height of 79% of its width |
+| Sphere | Remains round |
+| Cylinder lying left to right | Keeps 100% of its thickness and straight ends |
+| 45° line on the table | Projects to 32° at 83% of its length |
 
-**Contoh:** kubus garam selebar 128 px punya sisi depan 128 × 101 px dan sisi atas 128 × 79 px. Tinggi totalnya 180 px.
+A salt cube 128 px wide has a 128 × 101 px front face and a 128 × 79 px top face. Its total height is 180 px.
 
-- **Barang menghadap pemain.** Sisi kiri dan kanan kotak tidak terlihat.
-- **Tidak ada titik hilang.** Garis yang sejajar tetap sejajar. Ukuran barang di depan dan belakang juga sama.
-- Pada satu barang, semua elips mendatar harus sama gepengnya. Contohnya, mulut, permukaan air, dan dasar gelas.
-- Pisang, batang korek, dan barang rebah lainnya juga digambar dari sudut ini, bukan lurus dari atas.
-- Tulisan di sisi depan juga dipendekkan menjadi 79%. Contohnya, GARAM.
-- Saat dipegang, pisau dan blowtorch boleh diputar atau dibalik lewat kode.
+- **Face items toward the player.** The left and right faces of a box are hidden.
+- **Keep parallel lines parallel.** Items remain the same scale at the front and back of the table.
+- Use the same horizontal ellipse ratio across each object, such as the rim, water surface, and base of a glass.
+- Draw objects lying flat at the same angle, including the banana and matchsticks.
+- Compress front-facing text vertically to 79%, as with GARAM.
+- The game can rotate or flip the Knife and Blowtorch in code while held.
 
-**File panduan** di folder [Referensi_Perspektif](Referensi_Perspektif/)
+**Reference files** in `Referensi_Perspektif/`
 
-| Kegunaan | Template SVG | PNG cadangan, ukuran 2× |
+| Use | SVG template | 2× PNG fallback |
 |---|---|---|
-| Contoh sudut dan bentuk dasar | – | [panduan_perspektif.png](Referensi_Perspektif/panduan_perspektif.png) (hanya untuk dilihat) |
-| Barang kecil | [kanvas_256.svg](Referensi_Perspektif/kanvas_256.svg) | [kanvas_256_2x.png](Referensi_Perspektif/kanvas_256_2x.png) |
-| Barang sedang, barang besar, dan alat | [kanvas_512.svg](Referensi_Perspektif/kanvas_512.svg) | [kanvas_512_2x.png](Referensi_Perspektif/kanvas_512_2x.png) |
-| Background meja, lengkap dengan area UI dan usulan posisi barang | [kanvas_meja.svg](Referensi_Perspektif/kanvas_meja.svg) | [kanvas_meja_2x.png](Referensi_Perspektif/kanvas_meja_2x.png) |
+| View samples of the perspective and basic shapes | — | `Referensi_Perspektif/panduan_perspektif.png` (reference only) |
+| Small items | `Referensi_Perspektif/kanvas_256.svg` | `Referensi_Perspektif/kanvas_256_2x.png` |
+| Medium and large items and tools | `Referensi_Perspektif/kanvas_512.svg` | `Referensi_Perspektif/kanvas_512_2x.png` |
+| Table background with UI space and proposed item placements | `Referensi_Perspektif/kanvas_meja.svg` | `Referensi_Perspektif/kanvas_meja_2x.png` |
 
-**Cara memakai template**
+**Using a template**
 
-1. Buka template SVG sesuai ukuran barang. Taruh di layer paling atas, lalu kunci. Kalau aplikasinya tidak bisa membuka SVG, pakai PNG cadangan dan kecilkan menjadi 50%.
-2. Letakkan **bagian paling bawah barang di garis hitam** dekat tepi bawah canvas.
-3. Untuk barang bulat, pilih elips yang lebarnya sesuai sebagai dasar. Pakai elips dengan bentuk yang sama untuk mulut dan permukaan airnya.
-4. Untuk kotak, ikuti garis biru. Garis itu menunjukkan kotak persegi di meja yang terlihat dari kamera game.
-5. Sembunyikan template sebelum ekspor.
+1. Open the SVG for the item size. Put it on top and lock the layer. If the editor cannot open SVGs, use the fallback PNG at 50% scale.
+2. Place the **bottom of the item on the black line** near the bottom edge of the canvas.
+3. For a round object, choose an ellipse of a suitable width for the base. Use the same ellipse proportions for the rim and liquid surface.
+4. For boxes, follow the blue lines that show how a square on the table appears through the game camera.
+5. Hide the template before export.
 
-Panduan ini dibuat **AI lewat kode**. Isinya hanya bentuk geometri dan garis bantu.
+The reference was produced **from AI-generated code** and contains only geometric shapes and guide lines.
 
-- **Tanyakan dulu ke panitia** apakah alat bantu buatan AI boleh dipakai. Kalau tidak, jangan pakai filenya. Tim bisa membuat garis bantu sendiri dari tabel ukuran di atas.
-- **Jangan menyalin bentuk contohnya ke gambar final.**
-- **Jangan masukkan file panduan ke `Assets/`** supaya tidak ikut masuk ke game.
+- **Ask the organizers whether they allow AI-generated guides before using the files.** The team can draw guides from the projection ratios above if needed.
+- Keep the sample shapes out of final artwork.
+- Store guide files outside `Assets/` to keep them out of the game.
 
-### 8.3 File dan ekspor
+### 8.3 Source files and export
 
-- Satu file sumber berisi satu keluarga barang. Daftarnya ada di [bagian 9.1](#91-gambar).
-- Semua layer yang ditumpuk menjadi satu barang memakai **ukuran canvas yang sama dan tidak di-crop**. Dengan begitu, posisinya langsung pas di Unity.
-- Ekspor satu PNG transparan per layer pada skala **1×**. Ekspor **seluruh canvas**, bukan hanya objek yang dipilih. Di Figma, ekspor frame-nya. Di Inkscape, pakai area Page.
-- Simpan warna dan outline sebagai style atau swatch bersama supaya semua artist memakai gaya yang sama.
-- Saat mengubah ukuran objek di aplikasi vektor, pastikan outline-nya tetap **6 px**.
-- Simpan file vektor asli di luar `Assets/`. **Yang masuk ke Unity hanya PNG.**
-- Jangan mengimpor SVG ke Unity. Untuk Sprite Renderer, SVG membutuhkan package Vector Graphics tambahan yang masih preview dan belum ada di project.
-- Jangan mengubah ukuran dasar barang di Unity supaya tebal outline tetap sama. Animasi membesar dan mengecil tetap boleh.
-- Pakai huruf kecil dan `_` untuk nama, misalnya `daging_pisang`.
-- Jangan memakai fitur gambar AI, seperti teks ke vektor atau generative fill.
+- Use one source file per item family. See the list in [section 9.1](#91-sprite-inventory).
+- Give all layers of one item the **same uncropped canvas dimensions** so they align in Unity.
+- Export one transparent PNG per layer at **1×**. Export the **full canvas**. In Figma, export the frame. In Inkscape, use the Page area.
+- Save colors and outlines as shared styles or swatches so artists use the same settings.
+- Keep outlines at **6 px** when resizing an object in the vector editor.
+- Keep vector sources outside `Assets/`. Import only PNGs into Unity.
+- Keep SVGs out of Unity. The SVG Sprite Renderer workflow requires the separate Vector Graphics package, which was in preview and absent from the project at the time of the plan.
+- Keep the base item scale in Unity to preserve the outline thickness. Scaling for animation is allowed.
+- Use lowercase names with underscores (`_`), as in `daging_pisang`.
+- Create artwork without AI features such as text-to-vector and generative fill.
 
-### 8.4 Ukuran dan pivot
+### 8.4 Dimensions and pivots
 
-| Jenis | Sisi terpanjang di PNG | Canvas | Ukuran di layar 1080p |
+| Type | Longest side in PNG | Canvas | Size at 1080p |
 |---|---|---|---|
-| Kecil | 120–180 px | 256 × 256 | 64–95 px |
-| Sedang | 200–260 px | 512 × 512 | 106–138 px |
-| Besar dan alat | 320–440 px | 512 × 512 | 169–233 px |
-| Background meja | Seluruh canvas | 2400 × 1080 | 1920 × 1080 px di tengahnya yang terlihat di layar 16:9 |
+| Small | 120–180 px | 256 × 256 | 64–95 px |
+| Medium | 200–260 px | 512 × 512 | 106–138 px |
+| Large items and tools | 320–440 px | 512 × 512 | 169–233 px |
+| Table background | Full canvas | 2400 × 1080 | Center 1920 × 1080 visible on a 16:9 screen |
 
-- **Pixels Per Unit:** 200 untuk semua barang, alat, dan efek. Background memakai **105,88**, yaitu 1080 px dibagi tinggi kamera 10,2 unit.
-- **Pivot Bottom:** barang, blender, baterai setrum, dan kardus. Semua layer satu barang memakai pivot yang sama.
-- **Pivot Center:** background, bayangan, dan efek.
-- **Pivot Custom:** pisau dan blowtorch di gagang, capit di tempat kabelnya tersambung. Badan dan pelatuk blowtorch memakai titik pivot yang sama.
-- Bagian yang berputar, seperti tutup blender, ditaruh di dalam GameObject kosong yang posisinya di engsel.
-- Jarak antarbaris di layar hanya sekitar **108 px**. Barang tinggi bisa menutupi baris di belakangnya, jadi barang besar ditaruh di belakang.
+- **Pixels Per Unit:** 200 for all items, tools, and effects. Use **105.88** for the background (1080 px divided by the 10.2-unit camera height).
+- **Bottom pivot:** Items, Blender, Battery, and cardboard box. Use the same pivot for all layers of an item.
+- **Center pivot:** Background, shadows, and effects.
+- **Custom pivot:** Knife and Blowtorch at the handle. Clamps at the wire attachment. The Blowtorch body and trigger share the same pivot.
+- Put rotating parts, such as the Blender lid, inside an empty GameObject at the hinge.
+- Rows are only about **108 px** apart on screen. Place large items at the back so tall sprites do not obscure the rows behind them.
 
-### 8.5 Layer dan bentuk terbuka
+### 8.5 Layers and opened forms
 
-- **Bentuk utuh dan terbuka biasanya butuh gambar terpisah**, karena sisi dalamnya baru terlihat setelah dibuka. Contohnya pisang, telur, kotak korek, baterai kancing, dan kardus. Kaleng bisa disusun dari dua bagiannya.
-- **Barang kaca** memakai urutan belakang → isi → depan.
-- **Gambar yang dibalik atau diputar**, seperti cangkang, putih telur, natrium, dan fragmen, dibuat tanpa arah cahaya yang jelas. Kalau tidak, highlight-nya bisa pindah ke sisi yang salah.
-- **Bagian yang tertutup** tetap digambar kalau bisa terlihat saat dianimasikan ([bagian 7.11](#711-animasi-dari-gambar-vektor)).
-- **Bayangan di meja** memakai satu gambar `bayangan` untuk semua barang. Jangan digambar langsung di barangnya.
+- **Intact and opened forms usually need separate sprites** because opening exposes the interior. Examples include bananas, eggs, matchboxes, cameras, and cardboard boxes. The can can be assembled from two pieces.
+- Layer **glass objects** in back → contents → front order.
+- Use diffuse highlights for **sprites that rotate or flip**, such as eggshell, egg white, sodium, and fragments. This keeps their apparent lighting consistent.
+- Draw hidden parts that can come into view during animation (see [section 7.11](#711-animating-vector-artwork)).
+- Use one `bayangan` sprite for each item’s table shadow. Keep the item and its shadow on separate sprites.
 
-### 8.6 Setting impor Unity
+### 8.6 Unity import settings
 
-Pasang package **2D Sprite** dulu. Package ini belum ada di project dan dibutuhkan untuk membuka Sprite Editor.
+Install the **2D Sprite** package to open Sprite Editor. The package was absent when this plan was written.
 
-| Setting | Nilai |
+| Setting | Value |
 |---|---|
 | Texture Type | Sprite (2D and UI) |
 | Sprite Mode | Single |
-| Pixels Per Unit dan pivot | Sesuai [bagian 8.4](#84-ukuran-dan-pivot) |
+| Pixels Per Unit and pivot | See [section 8.4](#84-dimensions-and-pivots) |
 | Mesh Type | Tight |
-| Generate Mipmap dan Read/Write | Mati |
-| Compression | DXT5 untuk browser desktop. Matikan hanya untuk gambar yang outline-nya menjadi kotor |
-| Sprite Atlas | Satu untuk alat, hasil bersama, kardus, dan efek, lalu satu untuk tiap package. Background tidak dimasukkan |
+| Generate Mipmap and Read/Write | Off |
+| Compression | DXT5 for desktop browsers. Disable only where compression makes outlines muddy |
+| Sprite Atlas | One for tools, shared outputs, boxes, and effects. One for each shipment. Keep the background separate |
 
-### 8.7 Folder
+### 8.7 Folders
 
 ```text
 Assets/
 ├─ Art/
-│  ├─ Sprites/    PNG
-│  ├─ Atlas/      Sprite Atlas
+│  ├─ Sprites/    PNGs
+│  ├─ Atlas/      Sprite Atlases
 │  ├─ Materials/
 │  └─ VFX/
 └─ Prefabs/
-   └─ Final/      prefab final
-Referensi_Perspektif/    panduan gambar, di luar Assets
-Sumber_Vektor/           file vektor asli kalau tidak disimpan di Figma, di luar Assets
+   └─ Final/      final prefabs
+Referensi_Perspektif/    artwork guides, outside Assets
+Sumber_Vektor/           original vectors outside Assets if stored locally instead of Figma
 ```
 
-**Jangan menyimpan prefab final langsung di `Assets/Prefabs/`.** Menu `Tools → Urai → Build Project` akan menimpa prefab dengan nama yang sama. Simpan di `Assets/Prefabs/Final/`, lalu pasang ke `ItemVisualLibrary`.
+Save final prefabs in `Assets/Prefabs/Final/` and assign them in `ItemVisualLibrary`. Running `Tools → Urai → Build Project` overwrites same-name prefabs directly under `Assets/Prefabs/`.
 
-### 8.8 Checklist sebelum aset diterima
+### 8.8 Asset acceptance checklist
 
-- [ ] Dibuat tim tanpa AI.
-- [ ] Sudutnya sesuai template, dengan sisi depan dan atas terlihat.
-- [ ] Semua elips mendatar punya tinggi 62% dari lebarnya.
-- [ ] Arah cahaya, outline 6 px, dan ukurannya sesuai aturan.
-- [ ] Bagian tertutup yang bisa terlihat saat bergerak sudah digambar.
-- [ ] Template sudah disembunyikan dan background-nya transparan, kecuali gambar `meja`.
-- [ ] Nama, canvas, dan pivotnya benar.
-- [ ] Bentuk asal dan hasilnya tidak melompat saat diganti.
-- [ ] Barang mudah dikenali di layar 1080p.
+- [ ] The team created the asset without AI.
+- [ ] The angle matches the template and shows the front and top.
+- [ ] All horizontal ellipses have a height of 62% of their width.
+- [ ] Lighting direction, 6 px outline, and dimensions follow the specification.
+- [ ] Hidden parts that can become visible in motion are drawn.
+- [ ] The template is hidden. The background is transparent except for `meja`.
+- [ ] Name, canvas, and pivot are correct.
+- [ ] Swapping the original and result sprites causes no position jump.
+- [ ] The item is easy to recognize at 1080p.
 
 ---
 
-## 9. Daftar aset
+## 9. Asset inventory
 
-### 9.1 Gambar
+### 9.1 Sprite inventory
 
-Totalnya **83 gambar dalam 22 file sumber**. Setiap nama di kolom Gambar menjadi satu PNG. Aset untuk jalur opsional belum dihitung.
+The plan calls for **83 sprites in 23 source files**. Each name in the Sprites column corresponds to one PNG. Optional routes are additional.
 
-| Kelompok | File | Gambar |
+| Group | Files | Sprites |
 |---|---:|---:|
-| Package 1 | 3 | 11 |
-| Package 2 | 6 | 21 |
-| Package 3 | 4 | 14 |
-| Hasil bersama | 2 | 13 |
+| Shipment 1 | 3 | 11 |
+| Shipment 2 | 6 | 21 |
+| Shipment 3 | 5 | 14 |
+| Shared results | 2 | 13 |
 | Tools | 4 | 13 |
-| Meja dan kardus | 2 | 3 |
-| Efek | 1 | 8 |
-| **Total** | **22** | **83** |
+| Table and box | 2 | 3 |
+| Effects | 1 | 8 |
+| **Total** | **23** | **83** |
 
-**Package 1 membutuhkan 48 gambar**, termasuk semua hasil bersama, alat, meja, kardus, dan efek. Setelah itu, Package 2 menambah 21 gambar dan Package 3 menambah 14 gambar.
+**Shipment 1 requires 48 sprites**, including all shared results, tools, table, box, and effects. Shipment 2 adds 21 sprites and Shipment 3 adds 14.
 
-**Barang**
+**Items**
 
-| Package | File | Unsur | Gambar | Canvas | Jumlah |
+| Shipment | Source file | Elements | Sprites | Canvas | Count |
 |---:|---|---|---|---|---:|
 | 1 | `gelas` | H, O, Si | `gelas_belakang`, `gelas_depan`, `es`, `air`, `permukaan_air`, `mask_gelas` | 512 | 6 |
 | 1 | `pisang` | C | `pisang_utuh`, `daging_pisang`, `kulit_terbuka` | 512 | 3 |
@@ -779,17 +774,18 @@ Totalnya **83 gambar dalam 22 file sumber**. Setiap nama di kolom Gambar menjadi
 | 2 | `telur` | S | `telur_utuh`, `telur_kupas`, `cangkang`, `putih_telur`, `kuning_telur` | 256 | 5 |
 | 2 | `korek` | P | `kotak_korek`, `bungkus_korek`, `batang_korek`, `kertas_gosok`, `kertas_bungkus` | 256 | 5 |
 | 2 | `kembang_api` | Mg | `kawat`, `lapisan_kembang_api` | 512 | 2 |
-| 2 | `pasta_gigi` | F | `tube_isi`, `tube_kosong`, `tutup_tube`, `pasta` | 512, `pasta` 256 | 4 |
+| 2 | `pasta_gigi` | F | `tube_isi`, `tube_kosong`, `tutup_tube`, `pasta` | 512, or 256 for `pasta` | 4 |
 | 2 | `kaleng` | Al | `kaleng_atas`, `kaleng_bawah`, `cat_atas`, `cat_bawah` | 512 | 4 |
 | 2 | `sabun` | B | `sabun_batang` | 256 | 1 |
-| 3 | `lampu` | Li, Ne, Ar | `rangka_lampu`, `kaca_bohlam`, `dudukan_filamen`, `lampu_indikator`, `baterai_kancing`, `cangkang_atas`, `cangkang_bawah`, `lembaran_litium` | `rangka_lampu` 512, sisanya 256 | 8 |
+| 3 | `kamera` | Li, Ne | `kamera_utuh`, `rangka_kamera`, `lampu_indikator`, `baterai_kamera`, `cangkang_baterai`, `lembaran_litium` | 512 for `kamera_utuh` and `rangka_kamera`, 256 for others | 6 |
+| 3 | `bohlam` | Ar | `kaca_bohlam`, `dudukan_filamen` | 256 | 2 |
 | 3 | `balon` | He | `balon`, `tali_pemberat`, `karet_balon` | 512 | 3 |
 | 3 | `pupuk` | N | `karung_tertutup`, `karung_kosong` | 512 | 2 |
 | 3 | `zamrud` | Be | `batu_zamrud` | 256 | 1 |
 
-**Hasil bersama, tools, meja, dan efek**
+**Shared results, tools, table, and effects**
 
-| File | Gambar | Canvas | Jumlah |
+| Source file | Sprites | Canvas | Count |
 |---|---|---|---:|
 | `beker` | `beker_belakang`, `beker_depan`, `isi_serbuk`, `isi_bubur`, `isi_cairan`, `kerak` | 256 | 6 |
 | `hasil` | `abu`, `genangan`, `butiran`, `fragmen_1`, `fragmen_2`, `fragmen_3`, `bayangan` | 256 | 7 |
@@ -801,106 +797,105 @@ Totalnya **83 gambar dalam 22 file sumber**. Setiap nama di kolom Gambar menjadi
 | `meja` | `meja` | 2400 × 1080 | 1 |
 | `efek` | `gas_1`, `gas_2`, `gelembung`, `api`, `percikan`, `cahaya`, `garis_irisan`, `kilau` | 256 | 8 |
 
-- **Digambar putih sampai abu-abu muda, lalu diwarnai lewat kode:** semua isi beker, `genangan`, `butiran`, semua fragmen, dan semua efek. `kerak` langsung digambar putih.
-- **Dipakai berulang:** `es` 3 kali, `batang_korek` 6 kali, `butiran` 5 kali, dan 3 gambar fragmen untuk 10 potongan. `cangkang`, `putih_telur`, dan `natrium_terpotong` dibalik untuk bagian satunya.
-- **Tidak perlu gambar baru:** telur matang, arang, bagian gosong, kaca cair, dan perubahan warna lainnya.
-- **Tunggu keputusan Li** sebelum menggambar `baterai_kancing`, `cangkang_atas`, `cangkang_bawah`, dan `lembaran_litium`.
+- **Draw in white to light gray for tinting in code:** All beaker fills, `genangan`, `butiran`, all fragments, and all effects. Draw `kerak` white.
+- **Reuse sprites:** Three instances of `es`, six of `batang_korek`, five of `butiran`, and ten fragments from three sprites. Flip `cangkang`, `putih_telur`, and `natrium_terpotong` to make the other piece.
+- **Reuse existing art for** cooked egg, charcoal, other charred parts, molten glass, and color variations.
 
-**Frame tambahan | Opsional**
+**Additional frames | Optional**
 
-| Urutan | Animasi | Gambar tambahan | Jumlah |
+| Priority | Animation | Additional sprites | Count |
 |---:|---|---|---:|
-| 1 | Pisang terbuka | `pisang_buka_1`, `pisang_buka_2` | 2 |
-| 2 | Kardus terbuka | `kardus_buka_1`, `kardus_buka_2` | 2 |
-| 3 | Api blowtorch | `api_2`, `api_3`, `api_4` | 3 |
-| 4 | Telur pecah | `telur_pecah_1`, `telur_pecah_2` | 2 |
-| 5 | Balon meletus | `balon_meletus_1`, `balon_meletus_2` | 2 |
+| 1 | Banana opening | `pisang_buka_1`, `pisang_buka_2` | 2 |
+| 2 | Box opening | `kardus_buka_1`, `kardus_buka_2` | 2 |
+| 3 | Blowtorch flame | `api_2`, `api_3`, `api_4` | 3 |
+| 4 | Egg cracking | `telur_pecah_1`, `telur_pecah_2` | 2 |
+| 5 | Balloon popping | `balon_meletus_1`, `balon_meletus_2` | 2 |
 
-Kalau semuanya dibuat, totalnya menjadi **94 gambar**. Mulai dari tiga animasi pertama, yang menambah 7 gambar.
+All optional frames bring the total to **94 sprites**. Start with the first three animations, which add seven.
 
-[Daftar_Aset_Blender.xlsx](Daftar_Aset_Blender.xlsx) berisi daftar untuk [versi 3D](DESIGN_SYSTEM.md), jadi **jangan dipakai untuk versi 2D**.
+The [Blender asset workbook](Daftar_Aset_Blender.xlsx) is for the [3D edition](DESIGN_SYSTEM.md). Use the inventories above for this edition.
 
-### 9.2 Efek, UI, dan audio
+### 9.2 Effects, UI, and audio
 
-Gambar, ikon, dan audio juga tidak boleh dibuat dengan AI. Gambar UI juga dibuat dengan vektor, tetapi belum termasuk dalam 83 gambar di atas.
+Create artwork, icons, and audio without AI. Draw UI artwork as vectors. UI artwork is additional to the 83 sprites above.
 
-**Efek di Unity**
+**Unity effects**
 
-- [ ] Garis irisan
-- [ ] Zap dan kabel capit dengan Line Renderer, tanpa gambar
-- [ ] Api, percikan, uap, dan gelembung
-- [ ] Gas dengan beberapa warna
-- [ ] Nyala hijau (B), jingga (Ne), ungu (Ar), dan merah muda keoranyean (He)
-- [ ] Kilau untuk unsur baru dan unsur yang ditemukan lagi
+- [ ] Slice line
+- [ ] Zap and clamp wires using a Line Renderer without sprites
+- [ ] Fire, sparks, steam, and bubbles
+- [ ] Several gas colors
+- [ ] Green (B), orange (Ne), purple (Ar), and orange-pink (He) glows
+- [ ] Sparkles for new and repeat discoveries
 
 **UI**
 
-- [ ] Kartu unsur dan koleksi 18 unsur
-- [ ] Pilihan untuk 3 package dan tombol lanjut
-- [ ] Empat tombol alat, highlight, dan ikon kursor Tangan
+- [ ] Element cards and collection for 18 elements
+- [ ] Three shipment choices and a continue button
+- [ ] Four tool buttons, highlights, and Hand cursor icon
 
 **Audio**
 
-- [ ] Pisau, blender, blowtorch, dan setrum
-- [ ] Kardus, membuka barang, menaruh barang, dan kartu unsur
-- [ ] Satu musik santai
+- [ ] Knife, Blender, Blowtorch, and zap sounds
+- [ ] Box, item opening, item placement, and element card sounds
+- [ ] One relaxed music track
 
-### 9.3 Urutan pengerjaan
+### 9.3 Production order
 
-1. **Tes gaya:** gambar `pisang_utuh` dan semua layer gelas dengan template, lalu cek sudut dan outline-nya di kamera game. Setelah cocok, pakai keduanya sebagai contoh untuk aset lain.
-2. **Prototipe Package 1:** segelas es batu, pisang, gelas beker, dan keempat alat untuk jalur C, H, dan O.
-3. Coba prototipe di build WebGL, lalu cocokkan dengan [target performa](#710-target-performa-awal).
-4. Tambahkan garam kubus serta jalur Na, Cl, dan Si. **Di tahap ini, Package 1 sudah bisa dimainkan.**
-5. Buat Package 2, lalu Package 3.
-6. Kerjakan bagian Opsional kalau masih ada waktu.
+1. **Style test:** Draw `pisang_utuh` and all glass layers with the template. Verify the angle and outline through the game camera, then use these two items as art references.
+2. **Shipment 1 prototype:** Produce a glass of ice cubes, banana, beaker, and all four tools to support C, H, and O.
+3. Try the prototype in a WebGL build and compare results with the [performance targets](#710-initial-performance-targets).
+4. Add the salt cube and the Na, Cl, and Si routes. **This makes Shipment 1 playable.**
+5. Create Shipment 2, then Shipment 3.
+6. Add optional features if time permits.
 
 ---
 
-## 10. Cek fakta
+## 10. Fact-checking
 
-**Sesuai** berarti konsep utamanya benar. **Disederhanakan** berarti ada syarat atau proses nyata yang dihilangkan. Kolom terakhir bisa dipakai sebagai bahan catatan kecil di kartu.
+**Accurate** means the main concept is sound. **Simplified** means the game omits real requirements or steps. The explanations can inform short notes on the cards.
 
-| Unsur | Hasil | Penjelasan | Sumber |
+| Elements | Assessment | Explanation | Sources |
 |---|---|---|---|
-| C | Sesuai | Arang kaya karbon, tetapi bukan karbon murni. | [1] |
-| H, O | Disederhanakan | Elektrolisis air menghasilkan H₂ di katode (−) dan O₂ di anode (+). Biasanya perlu elektrolit. | [2] |
-| Na, Cl | Disederhanakan | Na dan Cl₂ terpisah saat **NaCl leleh dialiri listrik**. Melelehkan garam saja tidak menghasilkan Cl₂. Pada suhu itu, Na sebenarnya masih cair. | [3], [4] |
-| Si | Disederhanakan | Penelitian elektrolisis lelehan batuan bulan menyebut oksigen serta terutama besi dan silikon sebagai hasilnya. Di eksperimen lain, silikon **tidak mudah tereduksi**. Keduanya tidak menguji kaca gelas biasa. | [5], [6] |
-| S | Disederhanakan | Gas dari telur adalah H₂S, yaitu senyawa yang mengandung sulfur. | [7], [8] |
-| P | Disederhanakan | Bidang gesek korek mengandung fosfor merah bersama bahan lain, jadi serbuknya tidak murni. | [9] |
-| Mg | Disederhanakan | Lapisan kembang api kawat berisi bahan bakar logam, oksidator, dan perekat. Logamnya tidak selalu magnesium. | [10], [11] |
-| F | Disederhanakan | Fluor memang gas kuning pucat. Moissan mendapatkannya dengan elektrolisis KHF₂ dalam HF tanpa air, **bukan dari pasta gigi**. | [12] |
-| Al | Disederhanakan | Kaleng memakai paduan aluminium, jadi fragmennya bukan Al murni. | [13] |
-| B | Disederhanakan | Boron bisa memberi nyala hijau, tetapi natrium bisa menutupinya dengan warna kuning. Tidak semua sabun cuci mengandung boron. | [14], [15] |
-| Be | Disederhanakan | Zamrud mengandung berilium, tetapi menyetrum zamrud leleh bukan cara produksi yang ditemukan. Di industri, berilium dibuat lewat senyawa lain, misalnya dengan elektrolisis BeCl₂. | [16], [17] |
-| Li | Sesuai | Baterai ion litium umumnya **tidak berisi logam litium**. Baterai kancing Li/MnO₂ memakai logam litium sebagai anode. | [18], [19] |
-| He, Ar | Disederhanakan | Warna nyalanya terlihat pada gas bertekanan rendah dengan tegangan tinggi. Bohlam pijar biasa dapat berisi campuran Ar dan N₂. | [20], [21] |
-| Ne | Disederhanakan | Lampu indikator neon menyala jingga, tetapi perlu tegangan jauh lebih tinggi daripada baterai biasa. | [22] |
-| N | Disederhanakan | Urea yang dipanaskan menghasilkan amonia dan asam isosianat. Percikan listrik bisa memecah amonia menjadi N₂ dan H₂. Hasil lain dari pemanasan urea tidak ditampilkan. | [23], [24] |
+| C | Accurate | Charcoal is rich in carbon and also contains other substances. | [1] |
+| H, O | Simplified | Water electrolysis yields H₂ at the cathode (−) and O₂ at the anode (+). It usually requires an electrolyte. | [2] |
+| Na, Cl | Simplified | Passing an electric current through **molten NaCl** separates Na and Cl₂. Melting changes the state of the salt. The sodium is still liquid at this temperature. | [3], [4] |
+| Si | Simplified | Lunar rock melt electrolysis research describes oxygen and products that are primarily iron and silicon. Another experiment found silicon **difficult to reduce**. Ordinary drinking glass was outside both studies. | [5], [6] |
+| S | Simplified | Rotten-egg gas is H₂S, a sulfur-containing compound. | [7], [8] |
+| P | Simplified | The striker surface contains red phosphorus along with other materials. The powder is a mixture. | [9] |
+| Mg | Simplified | Wire sparklers use a coating with a metal fuel, an oxidizer, and a binder. The metal varies. | [10], [11] |
+| F | Simplified | Fluorine is a pale yellow gas. Moissan’s production method used electrolysis of KHF₂ in anhydrous HF. The toothpaste route is fictional. | [12] |
+| Al | Simplified | Cans use aluminum alloys, so the fragments contain other elements. | [13] |
+| B | Simplified | Boron can produce a green flame, which a yellow sodium flame can mask. Laundry soap formulations vary in boron content. | [14], [15] |
+| Be | Simplified | Emerald contains beryllium. Industrial methods use other compounds, including electrolysis of BeCl₂. The molten emerald route is fictional. | [16], [17] |
+| Li | Simplified | Lithium-ion batteries generally lack metallic lithium. Primary lithium batteries such as Li/MnO₂ use lithium metal as the anode. Disposable cameras generally use alkaline batteries. The game treats the camera battery as a lithium battery. | [18], [19] |
+| He, Ar | Simplified | The glow colors appear in low-pressure gases at high voltage. Ordinary incandescent bulbs can contain a mixture of Ar and N₂. | [20], [21] |
+| Ne | Simplified | A neon indicator glows orange and needs much higher voltage than an ordinary battery supplies. | [22] |
+| N | Simplified | Heating urea produces ammonia and isocyanic acid. An electrical spark can break ammonia down into N₂ and H₂. The game omits other products from heating urea. | [23], [24] |
 
-**Cara mengecek**
+**Original checks**
 
-- **Halamannya dibaca langsung:** [4], [5], [6], [10], [12], [17], dan [18]. Yang dibaca dari [5] dan [6] adalah abstraknya.
-- Sumber lainnya baru dicek lewat ringkasan hasil pencarian.
-- Halaman [23] dan [24] untuk jalur N **gagal dibuka**, jadi isinya juga baru dicek dari ringkasan. Begitu juga dengan pembakaran amonia menjadi nitrogen dan uap air, yang dipakai di jalur lain untuk N.
+- Sources [4], [5], [6], [10], [12], [17], and [18] were opened. The review of [5] and [6] covered their abstracts.
+- Other sources were checked through search summaries.
+- The pages for [23] and [24] failed to open, so the N route relied on search summaries. The alternate N route, which represents ammonia combustion as yielding nitrogen and water vapor, was checked through search summaries as well.
 
-**Belum punya sumber pendukung**
+**Claims with no supporting source in the archive**
 
-- F₂ dari pasta gigi yang dilelehkan, B dari sabun batang, dan Be dari zamrud leleh yang disetrum.
-- Silikon dari **kaca gelas biasa** yang dilelehkan dan disetrum.
-- Lampu meja yang berisi bohlam, lampu neon, dan baterai kancing sekaligus.
+- F₂ from molten toothpaste, B from bar soap, and Be from applying electricity to molten emerald.
+- Silicon from melting and applying electricity to **ordinary drinking glass**.
+- Disposable cameras using lithium batteries.
 
-Jalur **F, B, Be, dan Si** perlu dicek guru atau dosen kimia kalau game akan dipakai untuk belajar.
+Have a chemistry teacher or lecturer review the **F, B, Be, and Si** routes before using the game for instruction.
 
-### Sumber
+### Sources
 
 1. [Britannica: Charcoal](https://www.britannica.com/science/charcoal)
 2. [Wikipedia: Electrolysis of water](https://en.wikipedia.org/wiki/Electrolysis_of_water)
 3. [Wikipedia: Downs cell](https://en.wikipedia.org/wiki/Downs_cell)
-4. [Chemguide: elektrolisis lelehan](https://chemguide.co.uk/14to16/electrolysis/melts.html)
-5. [MIT dan NASA: elektrolisis lelehan batuan bulan](https://ntrs.nasa.gov/api/citations/20110008535/downloads/20110008535.pdf)
-6. [NASA: elektrolisis lelehan silikat (Keller)](https://ntrs.nasa.gov/citations/19930017490)
-7. [University of Nebraska-Lincoln: cincin hijau pada telur](https://food.unl.edu/how-avoid-green-ring-hard-boiled-egg-yolks/)
+4. [Chemguide: Electrolysis of molten compounds](https://chemguide.co.uk/14to16/electrolysis/melts.html)
+5. [MIT and NASA: Electrolysis of molten lunar rock](https://ntrs.nasa.gov/api/citations/20110008535/downloads/20110008535.pdf)
+6. [NASA: Molten silicate electrolysis (Keller)](https://ntrs.nasa.gov/citations/19930017490)
+7. [University of Nebraska-Lincoln: Green rings around egg yolks](https://food.unl.edu/how-avoid-green-ring-hard-boiled-egg-yolks/)
 8. [NIOSH: Hydrogen sulfide](https://www.cdc.gov/niosh/npg/npgd0337.html)
 9. [Britannica: Match](https://www.britannica.com/science/match-tinder)
 10. [Wikipedia: Sparkler](https://en.wikipedia.org/wiki/Sparkler)
@@ -908,109 +903,111 @@ Jalur **F, B, Be, dan Si** perlu dicek guru atau dosen kimia kalau game akan dip
 12. [RSC Education: Fluorine](https://edu.rsc.org/elements/fluorine/2020008.article)
 13. [Taylor & Francis: Aluminium-magnesium alloys](https://taylorandfrancis.com/knowledge/Engineering_and_technology/Chemical_engineering/Aluminium-magnesium_alloys)
 14. [Wikipedia: Flame test](https://en.wikipedia.org/wiki/Flame_test)
-15. [Regulasi Uni Eropa No. 109/2012](https://www.legislation.gov.uk/eur/2012/109/introduction/data.html)
+15. [EU Regulation No. 109/2012](https://www.legislation.gov.uk/eur/2012/109/introduction/data.html)
 16. [US EPA: Beryllium](https://archive.epa.gov/epawaste/nonhaz/industrial/special/web/pdf/id4-ber.pdf)
-17. [Paten US2041131A: elektrolisis berilium](https://patents.google.com/patent/US2041131)
+17. [US Patent US2041131A: Beryllium electrolysis](https://patents.google.com/patent/US2041131)
 18. [Wikipedia: Lithium metal battery](https://en.wikipedia.org/wiki/Lithium_metal_battery)
 19. [Energizer: Lithium Coin Application Manual](https://data.energizer.com/pdfs/lithiumcoin_appman.pdf)
 20. [LibreTexts: Gas Discharge Tubes](https://chem.libretexts.org/Ancillary_Materials/Demos_Techniques_and_Experiments/Lecture_Demonstrations/Additional_Demos/Gas_Discharge_Tubes)
-21. [Lamptech: gas pada bohlam pijar](https://lamptech.co.uk/Documents/IN%20Gases.htm)
+21. [Lamptech: Gases in incandescent bulbs](https://lamptech.co.uk/Documents/IN%20Gases.htm)
 22. [Wikipedia: Neon lamp](https://en.wikipedia.org/wiki/Neon_lamp)
-23. [RSC: penguraian urea karena panas](https://pubs.rsc.org/en/content/articlehtml/2019/cp/c9cp01529a)
-24. [Tesis Caltech (Welge, 1936): penguraian amonia dengan percikan listrik](https://thesis.library.caltech.edu/16845/1/Welge_HJ_1936.pdf)
+23. [RSC: Thermal decomposition of urea](https://pubs.rsc.org/en/content/articlehtml/2019/cp/c9cp01529a)
+24. [Caltech thesis (Welge, 1936): Ammonia decomposition by electrical sparks](https://thesis.library.caltech.edu/16845/1/Welge_HJ_1936.pdf)
 
-**Sumber teknis dan keamanan**
+**Technical and safety references**
 
-Halaman bertanda **(dibaca)** sudah dibuka. Sumber lainnya baru dicek lewat ringkasan hasil pencarian. Angka memori dan ukuran build berasal dari tes pengguna dengan Unity 6.0, sedangkan target di [bagian 7.10](#710-target-performa-awal) adalah perkiraan untuk game ini.
+The original review opened the references marked **Consulted** and checked the others through search summaries. The build-size and memory figures in the references come from Unity 6.0 user tests. The [section 7.10 targets](#710-initial-performance-targets) are estimates for this edition.
 
-- [Unity: urutan tampilan 2D](https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/sprite/sort-sprites/2d-renderer-sorting) **(dibaca)**
-- [Unity: Sorting Group dan urutan sprite](https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/sprite/sort-sprites/sort-sprites) **(dibaca)**
-- [Unity: Sprite Mask](https://docs.unity.com/en-us/engine/6000.0/manual/unity2d/sprite/mask/hide-reveal-parts-sprite-mask) **(dibaca)**. Halaman ini meminta Depth/Stencil Buffer aktif di 2D Renderer. Project ini memakai Universal Renderer, jadi Sprite Mask tetap harus dites
-- [Kode sumber URP: Shader Graph Sprite Unlit](https://raw.githubusercontent.com/Unity-Technologies/Graphics/master/Packages/com.unity.render-pipelines.universal/Editor/2D/ShaderGraph/Targets/UniversalSpriteUnlitSubTarget.cs) **(dibaca, branch `master`)**
-- [Unity: audio di web](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/develop/audio) **(dibaca)**
-- [Ukuran build web Unity 6](https://gist.github.com/aras-p/740c2d4f9977ce92b7de72b1394dd365) **(dibaca)**
-- [Memori build web Unity 6](https://discussions.unity.com/t/web-build-memory-consumption-on-unity-6/1613334) **(dibaca)**
-- [Unity: setting impor sprite](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-type-sprite.html)
-- [Unity: package Vector Graphics untuk SVG](https://docs.unity3d.com/Packages/com.unity.vectorgraphics@3.0/manual/index.html)
-- [Inkscape: Interpolate](https://inkscape-manuals.readthedocs.io/en/1.3/extensions.html) dan [nama menunya yang berbeda](https://inkscape.org/forums/questions/interpolate-extension-missing)
-- [Forum Figma: ekspor animasi](https://forum.figma.com/suggest-a-feature-11/video-gif-export-for-animated-frames-57090)
+- [Unity: 2D renderer sorting](https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/sprite/sort-sprites/2d-renderer-sorting) **(Consulted)**
+- [Unity: Sorting Group and sprite order](https://docs.unity.com/en-us/engine/6000.3/manual/unity2d/sprite/sort-sprites/sort-sprites) **(Consulted)**
+- [Unity: Sprite Mask](https://docs.unity.com/en-us/engine/6000.0/manual/unity2d/sprite/mask/hide-reveal-parts-sprite-mask) **(Consulted)**. The page requires a Depth/Stencil Buffer in 2D Renderer. The project uses Universal Renderer, so test Sprite Mask there.
+- [URP source: Shader Graph Sprite Unlit](https://raw.githubusercontent.com/Unity-Technologies/Graphics/master/Packages/com.unity.render-pipelines.universal/Editor/2D/ShaderGraph/Targets/UniversalSpriteUnlitSubTarget.cs) **(Consulted on the `master` branch)**
+- [Unity: Audio on the web](https://docs.unity.com/en-us/engine/6000.3/manual/platform-specific/webgl/develop/audio) **(Consulted)**
+- [Unity 6 web build sizes](https://gist.github.com/aras-p/740c2d4f9977ce92b7de72b1394dd365) **(Consulted)**
+- [Unity 6 web build memory](https://discussions.unity.com/t/web-build-memory-consumption-on-unity-6/1613334) **(Consulted)**
+- [Unity: Sprite import settings](https://docs.unity3d.com/6000.0/Documentation/Manual/texture-type-sprite.html)
+- [Unity: Vector Graphics package for SVG](https://docs.unity3d.com/Packages/com.unity.vectorgraphics@3.0/manual/index.html)
+- [Inkscape: Interpolate](https://inkscape-manuals.readthedocs.io/en/1.3/extensions.html) and [alternate menu names](https://inkscape.org/forums/questions/interpolate-extension-missing)
+- [Figma forum: Animation export](https://forum.figma.com/suggest-a-feature-11/video-gif-export-for-animated-frames-57090)
 - [Unity: Sprite Atlas](https://docs.unity.com/en-us/engine/6000.5/manual/unity2d/sprite/atlas/atlas-introduction)
-- [Unity: kompresi tekstur web](https://docs.unity3d.com/Manual/webgl-texture-compression.html)
-- [Unity: objek yang tidak kompatibel dengan SRP Batcher](https://docs.unity3d.com/Manual/SRPBatcher-Incompatible.html)
-- [W3C: batas tiga kilatan](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
-- [Honor: baterai HP yang menggembung](https://www.honor.com/uk/blog/phone-battery-swelling-up/)
+- [Unity: Web texture compression](https://docs.unity3d.com/Manual/webgl-texture-compression.html)
+- [Unity: SRP Batcher incompatibility](https://docs.unity3d.com/Manual/SRPBatcher-Incompatible.html)
+- [W3C: Three flashes or below threshold](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
+- [Honor: Swollen phone batteries](https://www.honor.com/uk/blog/phone-battery-swelling-up/)
 
 ---
 
-## 11. Keamanan konten
+## 11. Content safety
 
-**Adegan ledakan dan kecelakaan dijadikan Opsional.** Adegan ini bisa mengajarkan bahwa suatu aksi berbahaya, asalkan akibatnya terlihat jelas.
+**Explosions and accidents are optional.** If included, make the consequences of dangerous actions clear.
 
-| Boleh | Hindari |
+| Allowed | Avoid |
 |---|---|
-| Aksi berbahaya → ledakan kartun → pesan singkat "Jangan ditiru" | Aksi berbahaya menjadi cara untuk mendapatkan kartu unsur |
-| Barang yang rusak dikirim ulang tanpa hukuman | Menampilkan takaran, voltase, atau cara praktiknya |
+| Dangerous action → cartoon explosion → brief “Do not imitate” message | Awarding element cards for dangerous actions |
+| Redeliver damaged items without a penalty | Showing quantities, voltages, or real-world instructions |
 
-**Intinya: kartu unsur adalah hadiah.** Kalau pemain mendapat kartu setelah merusak baterai HP atau menggiling kembang api, pesannya menjadi "cara ini berhasil", bukan "cara ini berbahaya". Karena itu, jalur Mg dan Li dari versi teman tidak dijadikan jalur utama.
+**An element card rewards the action that earned it.** Awarding cards for damaging a phone battery or grinding a sparkler would reward behavior the game is meant to discourage. Keep those earlier Mg and Li routes out of the main game.
 
-- Tampilkan peringatan "Adegan fiktif, jangan ditiru" saat game pertama kali dibuka.
-- Jangan menampilkan orang yang menghirup gas atau memakan hasil percobaan.
-- Jangan memakai merek asli.
-
----
-
-## 12. Penyesuaian kode
-
-Kode game **belum diubah**.
-
-| Bagian | Kondisi sekarang | Yang diperlukan |
-|---|---|---|
-| [DragController.cs](Assets/Scripts/DragController.cs#L39) | Menaruh barang di atas barang lain langsung mencampur keduanya | Hapus interaksi antarbarang |
-| [DragController.cs](Assets/Scripts/DragController.cs#L40) | Barang kembali ke posisi awal kalau dilepas di tempat kosong | Barang tetap di posisi terakhir |
-| [DragController.cs](Assets/Scripts/DragController.cs#L24) | Alat terlepas setelah sekali dipakai | Alat tetap aktif sampai pemain melepasnya |
-| [HintSystem.cs](Assets/Scripts/HintSystem.cs#L36) | Setiap aksi menjalankan `ResetTimer()`, yang juga melepas alat. Semua jalur juga diperiksa [setiap frame](Assets/Scripts/HintSystem.cs#L45) | **Jangan hanya menyembunyikan panelnya.** Lewati pemanggilan `Configure()` di [LevelFlow.cs](Assets/Scripts/LevelFlow.cs#L38), lalu sembunyikan panel hint dan tombol "?" yang dibuat di [UraiSceneFactory.cs](Assets/Editor/UraiSceneFactory.cs#L313) |
-| [RecipeBook.cs](Assets/Scripts/RecipeBook.cs#L46) | Campuran tanpa resep menghasilkan campuran kotor | Hapus bagian campuran, termasuk `combineWithoutRecipe` dan resep antarbarang |
-| [trash_rules.json](Assets/Data/trash_rules.json) | Berisi 5 jenis barang, dan beberapa aturan menghilangkan barang tanpa hasil | Pakai aturan gabungan di bagian 3.2 |
-| [ToolBar.cs](Assets/Scripts/ToolBar.cs#L40) | Tombol langsung memilih alat | Tombol memunculkan alat di meja. Tambahkan highlight, klik dua kali, dan Tangan sebagai kondisi awal |
-| [BoxSpawner.cs](Assets/Scripts/BoxSpawner.cs#L42) | Barang dijumlahkan untuk setiap unsur. Kalau H, O, dan Si hilang, tiga gelas bisa dikirim | Kirim satu barang untuk unsur dengan sumber yang sama |
-| [LevelFlow.cs](Assets/Scripts/LevelFlow.cs#L27) | Unsur dicek saat barang muncul | **Sudah sesuai dengan aturan kartu.** Gas dan nyala juga perlu punya data unsur |
-| [ElementCardPopup.cs](Assets/Scripts/ElementCardPopup.cs#L10) | Kartu baru menimpa kartu sebelumnya dan tertutup setelah 3 detik | Tambahkan antrean dan tombol tutup |
-| [ElementTracker.cs](Assets/Scripts/ElementTracker.cs#L23), [SaveSystem.cs](Assets/Scripts/SaveSystem.cs#L10) | Unsur dicatat dan disimpan per level | Simpan dalam satu koleksi |
-| [InteractionResolver.cs](Assets/Scripts/InteractionResolver.cs#L18) | Barang langsung diganti | Tambahkan transisi |
-| [ItemView.cs](Assets/Scripts/ItemView.cs#L10) | Hanya mendukung satu `Renderer`, dan efek kedip [mengubah warna materialnya](Assets/Scripts/ItemView.cs#L46) | Dukung beberapa `SpriteRenderer`. Ubah `SpriteRenderer.color` di semua layer, lalu kembalikan warna asli tiap layer |
-| [Reachability.cs](Assets/Scripts/Reachability.cs#L43) | Hanya memeriksa rute yang didaftarkan. Satu barang bisa dihitung untuk beberapa unsur | Daftarkan jalur alternatif dan hitung sumber yang dipakai bersama |
-| `level1.json` | Memakai jalur dari prototipe dan barang lama, seperti lemon, gula, dan daun | Ganti dengan data Package 1 |
-| UI dan scene | Masih memakai kata level dan 4 pilihan | Ubah menjadi 3 package |
-
-**Khusus versi 2D**
-
-| Bagian | Kondisi sekarang | Yang diperlukan |
-|---|---|---|
-| [UraiSetup.cs](Assets/Editor/UraiSetup.cs#L20) | Menu Build Project membuat ulang semua scene | **Pasang background dan setup 2D lewat `World()` di [UraiSceneFactory.cs](Assets/Editor/UraiSceneFactory.cs#L147).** Kalau hanya dipasang di scene, setup-nya hilang saat menu dijalankan lagi |
-| [UraiSceneFactory.cs](Assets/Editor/UraiSceneFactory.cs#L155) | Membuat cahaya, meja, dan alas potong 3D | Ganti meja dan alas dengan background `meja`. Hapus cahaya setelah semua placeholder 3D diganti |
-| [TableManager.cs](Assets/Scripts/TableManager.cs#L26) | Barang selalu muncul dengan rotasi 0 | Tidak perlu diubah. Putar child `Gambar`, `Bayangan`, dan `Nama` 38° di prefab |
-| [TableManager.cs](Assets/Scripts/TableManager.cs#L75) | Barang besar di dua baris paling belakang bisa tertutup Panel status. Posisi dihitung dari jumlah barang, jadi bisa menimpa barang lain | **Usulan:** ubah posisi awal z dari −1,5 menjadi **−4,2**. Cari tempat kosong, lalu taruh barang besar di baris belakang |
-| [DragController.cs](Assets/Scripts/DragController.cs#L34) | Barang langsung pindah ke posisi kursor | Simpan jarak awal antara kursor dan barang supaya gambar dengan pivot bawah tidak meloncat |
-| [LogicTests.cs](Assets/Tests/EditMode/LogicTests.cs#L54) | Tes menjaga sudut kamera di 36–40° dan ukurannya di 5–5,2 | Pertahankan sudut **38°** dan ukuran **5,1**. Kalau sudutnya berubah, gambar dan panduan harus dibuat ulang. Kalau ukurannya berubah, hitung ulang Pixels Per Unit background dan `kanvas_meja` |
-| `Packages/manifest.json` | Belum ada package 2D Sprite | Pasang lewat Package Manager |
-| Sorting Layer | Belum dibuat | Tambahkan urutan di [bagian 7.1](#71-scene-dan-urutan-gambar) |
-| Setting WebGL | Belum disesuaikan untuk 2D | Ikuti saran di [bagian 7.10](#710-target-performa-awal) |
-
-Perubahan data juga perlu diterapkan pada prefab dan `LogicTests.cs`.
+- On first launch, display “Fictional scenes. Do not imitate.”
+- Omit scenes where people inhale gas or eat the results of experiments.
+- Use fictional brands.
 
 ---
 
-## 13. Keputusan terbuka
+## 12. Planned code changes
 
-| # | Keputusan | Rekomendasi |
+These notes describe the prototype snapshot that informed the 2D plan. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the active 3D design.
+
+| Area | Prototype behavior | Planned change |
+|---|---|---|
+| [DragController.cs](Legacy/Scripts/DragController.cs#L39) | Dropping an item on another mixes them immediately | Remove interactions between items |
+| [DragController.cs](Legacy/Scripts/DragController.cs#L40) | Dropping on an empty spot returns the item to its original position | Keep the item in its last position |
+| [DragController.cs](Legacy/Scripts/DragController.cs#L24) | Using a tool once deselects it | Keep the tool active until the player deselects it |
+| [HintSystem.cs](Legacy/Scripts/HintSystem.cs#L36) | Every action calls `ResetTimer()`, which also deselects the tool. It checks all routes [every frame](Legacy/Scripts/HintSystem.cs#L45) | Skip `Configure()` in [LevelFlow.cs](Legacy/Scripts/LevelFlow.cs#L38) and hide the hint panel and “?” button created by [UraiSceneFactory.cs](Legacy/Editor/UraiSceneFactory.cs#L313) |
+| [RecipeBook.cs](Legacy/Scripts/RecipeBook.cs#L46) | Combining items without a recipe creates a dirty mixture | Remove mixing, including `combineWithoutRecipe` and item-to-item recipes |
+| [trash_rules.json](Legacy/Data/trash_rules.json) | Five item types, including rules that remove items without producing a result | Use the combined rules in section 3.2 |
+| [ToolBar.cs](Legacy/Scripts/ToolBar.cs#L40) | Buttons select equipment immediately | Place tools on the table from the buttons. Add selection highlights, double-click dismissal, and default to the Hand |
+| [BoxSpawner.cs](Legacy/Scripts/BoxSpawner.cs#L42) | Counts sources per element, so missing H, O, and Si can produce three glasses | Redeliver one source item for elements that share it |
+| [LevelFlow.cs](Legacy/Scripts/LevelFlow.cs#L27) | Checks elements when an item appears, matching the card trigger | Provide element data for gases and flames |
+| [ElementCardPopup.cs](Legacy/Scripts/ElementCardPopup.cs#L10) | Each new card overwrites the previous one and closes after three seconds | Add a queue and a close button |
+| [ElementTracker.cs](Legacy/Scripts/ElementTracker.cs#L23), [SaveSystem.cs](Legacy/Scripts/SaveSystem.cs#L10) | Record and save elements per level | Save all elements to one collection |
+| [InteractionResolver.cs](Legacy/Scripts/InteractionResolver.cs#L18) | Replaces items immediately | Add transitions |
+| [ItemView.cs](Legacy/Scripts/ItemView.cs#L10) | Supports one `Renderer` and [changes the material color](Legacy/Scripts/ItemView.cs#L46) for flashes | Support multiple `SpriteRenderer` components. Update `SpriteRenderer.color` on every layer and restore each layer’s original color |
+| [Reachability.cs](Legacy/Scripts/Reachability.cs#L43) | Checks registered routes only. An item can be counted separately for several elements | Register alternate routes and account for shared sources |
+| `level1.json` | Uses prototype routes and items such as lemon, sugar, and leaf | Replace with Shipment 1 data |
+| UI and scenes | Label the four selections as levels | Show three shipments |
+
+**2D-specific changes**
+
+| Area | Prototype behavior | Planned change |
+|---|---|---|
+| [UraiSetup.cs](Legacy/Editor/UraiSetup.cs#L20) | Build Project regenerates every scene | Install the background and 2D setup through `World()` in [UraiSceneFactory.cs](Legacy/Editor/UraiSceneFactory.cs#L147) so the menu preserves them |
+| [UraiSceneFactory.cs](Legacy/Editor/UraiSceneFactory.cs#L155) | Creates lights, a table, and a 3D cutting mat | Replace the table and mat with the `meja` background. Remove lighting after replacing the 3D placeholders |
+| [TableManager.cs](Legacy/Scripts/TableManager.cs#L26) | Spawns items with zero rotation | Keep spawn rotation and rotate the `Gambar`, `Bayangan`, and `Nama` prefab children 38° |
+| [TableManager.cs](Legacy/Scripts/TableManager.cs#L75) | The status panel can cover large items in the last two rows. Count-based positions can overlap other items | **Proposed:** Move the starting z from −1.5 to **−4.2**. Find open spaces and place large items in the rear row |
+| [DragController.cs](Legacy/Scripts/DragController.cs#L34) | Snaps items to the cursor | Store the initial cursor-to-item offset so sprites with bottom pivots do not jump |
+| [LogicTests.cs](Legacy/Tests/LogicTests.cs#L54) | Keeps the camera at 36–40° with size 5–5.2 | Keep **38°** and size **5.1**. An angle change requires new sprites and guides. A size change requires recalculating the background Pixels Per Unit and updating `kanvas_meja` |
+| `Packages/manifest.json` | Missing the 2D Sprite package | Install it through Package Manager |
+| Sorting Layer | Not configured | Add the layers in [section 7.1](#71-scene-and-sprite-sorting) |
+| WebGL settings | Not tuned for 2D | See [section 7.10](#710-initial-performance-targets) |
+
+Apply data changes to prefabs and `LogicTests.cs` as well.
+
+---
+
+## 13. Open decisions
+
+The following table records the decisions and recommendations from the 2D plan.
+
+| # | Decision | Recommendation |
 |---:|---|---|
-| 1 | Setuju dengan isi Package 2 dan 3? | Ya. Tiap package tetap berisi 6 unsur. |
-| 2 | Jalur mana yang dipakai untuk 10 unsur di bagian 4.4? | Pakai usulan gabungan. |
-| 3 | Pakai baterai apa untuk Li? | Baterai kancing. Putuskan sebelum gambar baterai dibuat. |
-| 4 | Pakai aturan gabungan per jenis barang di bagian 3.2? | Ya. Strukturnya mengikuti aturan teman. |
-| 5 | Kartu Na muncul saat butiran keluar atau setelah dipotong? | Setelah dipotong, sesuai alur saat ini. |
-| 6 | Bagaimana cara membersihkan abu, fragmen, dan barang sisa? | Tambahkan satu tombol untuk menghapus abu dan fragmen yang tidak bisa dilanjutkan. Tanpa campuran, sisa barang tetap bisa menumpuk di meja. |
-| 7 | Setuju dengan bentuk Baterai Setrum? | Ya, berupa baterai kotak besar dengan capit merah dan hitam. |
-| 8 | Apa judul finalnya? | Pilih **Back to Atoms** atau **Urai**, lalu pakai di semua bagian. |
-| 9 | Pakai versi [3D](DESIGN_SYSTEM.md) atau 2D vektor? | Pilih 2D vektor kalau ada artist yang lancar memakai pen tool. Pilih 3D kalau tim jauh lebih lancar memakai Blender. Putuskan sebelum membuat aset, selain untuk tes. |
-| 10 | Apakah panitia mengizinkan panduan perspektif buatan AI? | Tanyakan sebelum panduannya dipakai. Kalau tidak boleh, jangan pakai filenya. Tim bisa membuat garis bantu sendiri dari tabel ukuran di [bagian 8.2](#82-sudut-pandang--fix). |
+| 1 | Approve the contents of Shipments 2 and 3? | Yes. Each shipment keeps six elements. |
+| 2 | Which routes should the ten elements in section 4.4 use? | Use the combined proposal. |
+| 3 | Which battery should provide Li? | **Decided:** The disposable camera battery. |
+| 4 | Adopt the combined item-type rules in section 3.2? | Yes. They follow the teammate’s rule structure. |
+| 5 | Should the Na card appear when the granules come out or after the player cuts them? | After cutting, as specified in the recipe. |
+| 6 | How should players clear ash, fragments, and other leftovers? | Add a button to remove terminal ash and fragments, which can accumulate on the table. |
+| 7 | Approve the Battery design? | Yes. Use a large rectangular battery with red and black clamps. |
+| 8 | What should the final title be? | Choose **Back to Atoms** or **Urai**, then use it consistently. |
+| 9 | Build the [3D edition](DESIGN_SYSTEM.md) or the 2D vector edition? | Choose 2D vector if an artist is comfortable with the pen tool, or 3D if the team is much more comfortable with Blender. Decide before producing assets beyond test artwork. The active project subsequently chose 3D. |
+| 10 | Do the organizers allow the AI-generated perspective guides? | Ask before using the files. The team can draw guides manually from the [section 8.2 ratios](#82-perspective--decided) if needed. |

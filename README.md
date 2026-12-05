@@ -1,41 +1,45 @@
 # Back to Atoms
 
-Panduan pengembangan proyek Unity/C#. Nama `Urai` masih dipakai pada menu, skrip editor, dan template Web.
+A cozy game for Gamevidia Arkavidia 11.0. Take everyday objects apart with the hand, knife, blowtorch, blender, and battery to discover 18 elements across three shipments. See [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md) for the rules and shipment contents, and [PROGRESS.md](PROGRESS.md) for the latest status.
 
-## Jalankan proyek
+## Run the project
 
-1. Pasang **Unity 6000.3.23f1** melalui Unity Hub. Versi proyek tercatat di [`ProjectVersion.txt`](ProjectSettings/ProjectVersion.txt).
-2. Clone repo, lalu buka folder yang berisi `Assets/`, `Packages/`, dan `ProjectSettings/` di Unity Hub. Tunggu impor paket selesai. Daftar dependensi ada di [`Packages/manifest.json`](Packages/manifest.json).
-3. Buka [`MainMenu.unity`](Assets/Scenes/MainMenu.unity), tekan **Play** di editor, lalu klik **Main**. Untuk langsung memeriksa gameplay tanpa lewat menu, buka [`Gameplay.unity`](Assets/Scenes/Gameplay.unity).
+1. Install **Unity 6000.3.23f1** through Unity Hub, then open this folder.
+2. Open [MainMenu.unity](Assets/Scenes/MainMenu.unity) and press **Play**. New players start with a banana demo in [Gameplay.unity](Assets/Scenes/Gameplay.unity) when they open Shipment 1. Carbon from the demo counts toward Shipment 1. The ice and salt then arrive on the same workbench.
+3. Choose **Settings → Replay tutorial** to start the demo again with your existing collection.
 
-## Peta kode
+Run **Tools → Back to Atoms → Build Game** after changing layout generators, models, or prefabs. This regenerates the scenes, UI sprites, and generated prefabs. Make layout changes in the generator code so they survive regeneration.
 
-Alur utama saat scene `Gameplay` dijalankan: `LevelFlow` memuat data dan menyiapkan Box 1. `DragController` meneruskan input ke `InteractionResolver`, yang membaca aturan dari `RecipeBook` dan menerapkan hasilnya lewat `TableManager`. Saat barang muncul, `ElementTracker` memeriksa unsur target dan `SaveSystem` menyimpan penemuannya lewat `PlayerPrefs`.
+See the [tutorial guide](../GAMEVIDIA/tutorial.md) in the workspace's GAMEVIDIA folder.
 
-| Kalau mau mengubah… | Buka file ini |
+## Change the game content
+
+| To change | Edit |
 | --- | --- |
-| Inisialisasi level | [`LevelFlow.cs`](Assets/Scripts/LevelFlow.cs) menghubungkan komponen dan memuat data scene. |
-| Barang, resep, target, atau isi box | [`level1.json`](Assets/Data/level1.json). Skema datanya ada di [`GameData.cs`](Assets/Scripts/GameData.cs). |
-| Hasil interaksi tanpa resep | [`trash_rules.json`](Assets/Data/trash_rules.json) untuk data; [`RecipeBook.cs`](Assets/Scripts/RecipeBook.cs) untuk urutan aturan. |
-| Cara klik, seret, atau pilih alat | [`DragController.cs`](Assets/Scripts/DragController.cs) dan [`ToolBar.cs`](Assets/Scripts/ToolBar.cs). |
-| Petunjuk dan kiriman pengganti | [`Reachability.cs`](Assets/Scripts/Reachability.cs) menghitung rute yang masih bisa dijalankan. Hasilnya dipakai oleh [`HintSystem.cs`](Assets/Scripts/HintSystem.cs) dan [`BoxSpawner.cs`](Assets/Scripts/BoxSpawner.cs). |
-| Model barang | [`ItemVisualLibrary.asset`](Assets/Data/ItemVisualLibrary.asset) memetakan ID barang ke prefab, dengan cadangan berdasarkan kategori. |
-| Layout dan wiring scene | [`UraiSceneFactory.cs`](Assets/Editor/UraiSceneFactory.cs) membuat scene, HUD, dan referensi komponen. |
-| Audio dan pengaturan volume | [`AudioManager.cs`](Assets/Scripts/AudioManager.cs) memutar klip; [`SaveSystem.cs`](Assets/Scripts/SaveSystem.cs) menyimpan volume. |
+| Items, recipes, and tool results | [CatalogItems.cs](Assets/Scripts/Game/CatalogItems.cs) |
+| Default rules for item types such as food, hard objects, and metal | The `Rule` method in [Catalog.cs](Assets/Scripts/Game/Catalog.cs) |
+| Element cards and their notes | [Elements.cs](Assets/Scripts/Game/Elements.cs) |
+| Item models or prefabs | [GameBuilderItems.cs](Assets/Editor/GameBuilderItems.cs). Save final prefabs in `Assets/Prefabs/Final/` and assign them in `Assets/Data/ItemLibrary.asset`. |
+| Tool behavior | [Interactions.cs](Assets/Scripts/Game/Interactions.cs) and [ToolController.cs](Assets/Scripts/Mechanics/ToolController.cs) |
+| Tutorial copy, order, and step requirements | [TutorialDirector.cs](Assets/Scripts/Game/TutorialDirector.cs). Edit [GameBuilderTutorial.cs](Assets/Editor/GameBuilderTutorial.cs) for the tutorial layout. |
+| UI and scene layout | [GameBuilderScenes.cs](Assets/Editor/GameBuilderScenes.cs). Run Build Game afterward. |
+| Sound and music | [generate_audio.py](Tools/generate_audio.py) and [generate_sfx.py](Tools/generate_sfx.py) |
 
-## Ubah data atau scene
+After changing a recipe, run the tests to verify that all three shipments remain solvable.
 
-- Saat menambah barang atau resep, pastikan ID bahan dan hasil menunjuk ke barang yang terdaftar; ID alat mengikuti `ToolBar.cs`. Kalau resepnya bagian dari jalur penemuan unsur, sesuaikan juga `routes` supaya petunjuk dan kiriman ulang membaca jalur yang benar.
-- [`generate_data.py`](generate_data.py) menulis ulang `level1.json` **dan** `trash_rules.json`. Kalau generator akan dijalankan lagi, ubah definisi di skrip juga supaya edit JSON tidak hilang. Python tidak dibutuhkan untuk menjalankan game dari editor.
-- **Tools → Urai → Build Project** menjalankan [`UraiSetup.cs`](Assets/Editor/UraiSetup.cs) untuk membuat ulang tiga scene dan mengatur setelan Web. Ini bukan perintah ekspor dan bisa menimpa edit manual pada scene. Tidak perlu dijalankan untuk membuka proyek.
+## Run tests
 
-## Jalankan tes
+Open **Window → General → Test Runner**.
 
-Buka **Window → General → Test Runner**, pilih **EditMode**, lalu klik **Run All**. Tes ada di [`LogicTests.cs`](Assets/Tests/EditMode/LogicTests.cs) dan mencakup resep, pelacakan unsur, kelayakan rute, serta konfigurasi scene. Untuk perubahan input atau animasi, cek juga scene `Gameplay` dalam Play Mode.
+- **EditMode** verifies that every recipe output exists, all six elements in each shipment are reachable, and every item has a prefab.
+- **PlayMode** covers the menu, all three shipments, and the tutorial. `TutorialTests` covers first-time play, skipping, and replaying with Carbon already in the collection. Screenshots are saved in `Logs/shots`.
 
-## Build Web
+## Build for itch.io
 
-1. Pasang modul **Web Build Support** untuk versi Unity proyek lewat Unity Hub.
-2. Buka **File → Build Profiles**, tambahkan profil **Web**, lalu aktifkan dengan **Switch Profile**.
-3. Pastikan daftar scene dimulai dari `MainMenu`, diikuti `LevelSelect` dan `Gameplay`. Urutan bawaan tercatat di [`EditorBuildSettings.asset`](ProjectSettings/EditorBuildSettings.asset).
-4. Klik **Build And Run** untuk menguji hasilnya di browser. Template proyek ada di [`Assets/WebGLTemplates/UraiResponsive/`](Assets/WebGLTemplates/UraiResponsive/).
+Choose **Tools → Back to Atoms → Build WebGL** or **Build Windows**. The output is in `../Builds/`. For WebGL, zip the contents of `Builds/WebGL`, upload the zip to itch.io, and select **This file will be played in the browser**.
+
+## Asset rules
+
+The competition prohibits generative AI assets. Earlier AI-generated assets are archived in `Legacy/`, outside Unity's `Assets` folder. Keep them there so Unity excludes them from builds.
+
+See [CREDITS.md](CREDITS.md) for asset and font sources.

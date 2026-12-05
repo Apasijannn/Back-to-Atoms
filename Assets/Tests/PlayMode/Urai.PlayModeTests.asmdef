@@ -1,0 +1,9 @@
+{
+  "name": "Urai.PlayModeTests",
+  "rootNamespace": "Urai.Tests",
+  "references": ["Urai.Runtime", "Unity.TextMeshPro", "UnityEngine.UI"],
+  "optionalUnityReferences": ["TestAssemblies"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false
+}

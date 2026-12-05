@@ -15,6 +15,19 @@ public class TableItem : MonoBehaviour
     public bool Busy { get; set; }
     public bool Hovered { get; set; }
     public BoxOpener Opener { get; private set; }
+    public Openable Opening { get; private set; }
+    public Item Item { get; private set; }
+    internal void BindItem(Item item) => Item=item;
+    // Skala tambahan untuk respons visual, misalnya memantul atau menggembung.
+    public Vector3 Squash { get; set; }=Vector3.one;
+    public bool CanOpen
+    {
+        get
+        {
+            if (Item) return !Busy && Item.Def!=null && Catalog.Rule(Item.Def,ToolType.Hand).change==Change.Open;
+            return Opening ? Opening.CanOpen : Opener && !Opener.IsOpening;
+        }
+    }
 
     Vector3 normalScale;
     float size=1f;
@@ -26,20 +39,29 @@ public class TableItem : MonoBehaviour
     Vector3 tablePosition;
 
     bool OnTable => !lifted && size>=1f;
+    // Gas hasil akhir tidak menghalangi barang lain.
+    public bool Solid { get; set; }=true;
+    // Barang diam di meja, jadi boleh dipindah, misalnya karena tertimpa alat.
+    public bool Resting => isActiveAndEnabled && OnTable && !Busy && Solid && !(Item && Item.Leaving) && transform.position.y<.01f;
+
+    // Alat dan blender yang diam di meja ikut menghalangi barang, supaya barang tidak bertumpuk dengan alat.
+    // Diisi oleh ToolController. Kalau kosong, barang hanya menghindari barang lain.
+    public static System.Func<List<Bounds>> Obstacles;
+    static List<Bounds> ObstacleBounds() => Obstacles!=null ? Obstacles() : new List<Bounds>();
 
     void Awake()
     {
         normalScale=transform.localScale;
         Opener=GetComponent<BoxOpener>();
+        Opening=GetComponent<Openable>();
         area=GetComponent<BoxCollider>();
         AddColliders();
     }
 
     void Update()
     {
-        bool canOpen=Opener && !Opener.IsOpening;
-        hover=Mathf.MoveTowards(hover,Hovered && canOpen && !Busy ? 1.04f : 1f,Time.deltaTime*.4f);
-        transform.localScale=normalScale*(size*hover);
+        hover=Mathf.MoveTowards(hover,Hovered && CanOpen && !Busy ? 1.05f : 1f,Time.deltaTime*.5f);
+        transform.localScale=Vector3.Scale(normalScale*(size*hover),Squash);
     }
 
     public Bounds Bounds
@@ -51,6 +73,7 @@ public class TableItem : MonoBehaviour
             bool first=true;
             foreach (var part in GetComponentsInChildren<MeshRenderer>())
             {
+                if (part.GetComponent<TMPro.TMP_Text>()) continue;
                 if (first) bounds=part.bounds;
                 else bounds.Encapsulate(part.bounds);
                 first=false;
@@ -68,6 +91,7 @@ public class TableItem : MonoBehaviour
             float largest=-1f;
             foreach (var part in GetComponentsInChildren<MeshRenderer>())
             {
+                if (part.GetComponent<TMPro.TMP_Text>()) continue;
                 var size=part.bounds.size;
                 float volume=size.x*size.y*size.z;
                 if (volume<=largest) continue;
@@ -81,7 +105,11 @@ public class TableItem : MonoBehaviour
     public void UseHand()
     {
         if (Busy) return;
-        if (Opener && !Opener.IsOpening) Opener.Open();
+        if (CanOpen)
+        {
+            if (Opening) Opening.Open();
+            else Opener.Open();
+        }
         else Shake();
     }
 
@@ -103,11 +131,13 @@ public class TableItem : MonoBehaviour
         var distance=position-transform.position;
         distance.y=0f;
         int steps=Mathf.Clamp(Mathf.CeilToInt(distance.magnitude/.15f),1,32);
+        // Alat dan blender tidak ikut terdorong. Barang berhenti saat menabraknya.
+        var blocks=ObstacleBounds();
         // X dan Z dicoba terpisah, jadi barang yang tertahan masih bisa bergeser ke samping.
         for (int i=0;i<steps;i++)
         {
-            TryStep(boxes,new Vector3(distance.x/steps,0f,0f));
-            TryStep(boxes,new Vector3(0f,0f,distance.z/steps));
+            TryStep(boxes,new Vector3(distance.x/steps,0f,0f),blocks);
+            TryStep(boxes,new Vector3(0f,0f,distance.z/steps),blocks);
         }
         for (int i=0;i<boxes.Length;i++)
         {
@@ -125,7 +155,7 @@ public class TableItem : MonoBehaviour
         foreach (Transform child in transform.parent)
         {
             var other=child.GetComponent<TableItem>();
-            if (other && other!=this && other.OnTable) items.Add(other);
+            if (other && other!=this && other.isActiveAndEnabled && other.OnTable && !(other.Item && other.Item.Leaving) && other.Solid) items.Add(other);
         }
         return items;
     }
@@ -135,6 +165,8 @@ public class TableItem : MonoBehaviour
     {
         const float step=.2f;
         var others=ItemsOnTable().ConvertAll(other => other.Bounds);
+        foreach (var pair in reserved) if (pair.Key && pair.Key!=this) others.Add(pair.Value);
+        others.AddRange(ObstacleBounds());
         var box=Bounds;
         var offset=box.center-transform.position;
         box=Shift(box,wanted-transform.position);
@@ -157,6 +189,17 @@ public class TableItem : MonoBehaviour
         return best;
     }
 
+    // Barang yang tertimpa alat atau blender melompat ke tempat kosong terdekat. Kalau meja penuh, barang tetap di tempatnya.
+    public bool MakeRoom(List<Bounds> blocks)
+    {
+        var box=Bounds;
+        if (!blocks.Exists(block => Overlap(box,block,out _,0f))) return false;
+        var spot=FreeSpot(transform.position);
+        if ((spot-transform.position).sqrMagnitude<.0001f) return false;
+        HopTo(transform.position,spot,1f,.35f);
+        return true;
+    }
+
     // Barang melayang ke titik ini, misalnya di atas blender. Barang lain tidak ikut terdorong.
     public void Lift(Vector3 point)
     {
@@ -173,26 +216,40 @@ public class TableItem : MonoBehaviour
         transform.position=tablePosition;
     }
 
-    public void HopTo(Vector3 from,Vector3 to,float startSize) { StartCoroutine(HopRoutine(from,to,startSize)); }
-    IEnumerator HopRoutine(Vector3 from,Vector3 to,float startSize)
+    // Tempat tujuan barang yang sedang melompat dipesan, supaya dua barang tidak mendarat di tempat yang sama.
+    static readonly Dictionary<TableItem,Bounds> reserved=new Dictionary<TableItem,Bounds>();
+
+    public void HopTo(Vector3 from,Vector3 to,float startSize,float height=.7f,System.Action onLanded=null)
+    {
+        to=FreeSpot(to);
+        reserved[this]=Shift(Bounds,to-transform.position);
+        StartCoroutine(HopRoutine(from,to,startSize,height,onLanded));
+    }
+
+    void OnDisable() { reserved.Remove(this); }
+
+    IEnumerator HopRoutine(Vector3 from,Vector3 to,float startSize,float height,System.Action onLanded)
     {
         Busy=lifted=true;
         for (float t=0f;t<1f;)
         {
             t=Mathf.Min(1f,t+Time.deltaTime/.5f);
             size=Mathf.Lerp(startSize,1f,Mathf.SmoothStep(0f,1f,t));
-            transform.localScale=normalScale*(size*hover);
-            transform.position=Vector3.Lerp(from,to,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*.7f);
+            transform.localScale=Vector3.Scale(normalScale*(size*hover),Squash);
+            transform.position=Vector3.Lerp(from,to,t)+Vector3.up*(Mathf.Sin(t*Mathf.PI)*height);
             yield return null;
         }
         // Tempatnya dicek lagi, karena barang lain bisa digeser ke sana saat barang ini melompat.
+        reserved.Remove(this);
         transform.position=FreeSpot(to);
         Busy=lifted=false;
         Shake();
+        Sfx.Play(Sfx.Kind.Soft,.6f);
+        onLanded?.Invoke();
     }
 
     // Barang yang digerakkan selalu ada di urutan pertama.
-    static void TryStep(Bounds[] boxes,Vector3 step)
+    static void TryStep(Bounds[] boxes,Vector3 step,List<Bounds> blocks)
     {
         if (step==Vector3.zero) return;
         var before=(Bounds[])boxes.Clone();
@@ -213,23 +270,27 @@ public class TableItem : MonoBehaviour
             }
         }
         // Yang dibandingkan adalah selisihnya, jadi barang yang sudah bertumpuk tetap bisa dipisahkan.
-        if (TotalOverlap(boxes)>TotalOverlap(before)+.001f) before.CopyTo(boxes,0);
+        if (TotalOverlap(boxes,blocks)>TotalOverlap(before,blocks)+.001f) before.CopyTo(boxes,0);
     }
 
-    static float TotalOverlap(Bounds[] boxes)
+    static float TotalOverlap(Bounds[] boxes,List<Bounds> blocks)
     {
         float total=0f;
         for (int i=0;i<boxes.Length;i++)
+        {
             for (int k=i+1;k<boxes.Length;k++)
                 if (Overlap(boxes[i],boxes[k],out var push)) total+=push.magnitude;
+            foreach (var block in blocks)
+                if (Overlap(boxes[i],block,out var push)) total+=push.magnitude;
+        }
         return total;
     }
 
     // Push adalah jarak terpendek untuk mengeluarkan b dari a, termasuk jarak antarbarang.
-    static bool Overlap(Bounds a,Bounds b,out Vector3 push)
+    static bool Overlap(Bounds a,Bounds b,out Vector3 push,float gap=Gap)
     {
-        float x=Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x)+Gap;
-        float z=Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z)+Gap;
+        float x=Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x)+gap;
+        float z=Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z)+gap;
         push=x<z ? Vector3.right*(b.center.x>=a.center.x ? x : -x) : Vector3.forward*(b.center.z>=a.center.z ? z : -z);
         return x>.001f && z>.001f;
     }
@@ -279,7 +340,7 @@ public class TableItem : MonoBehaviour
         {
             t=Mathf.Min(1f,t+Time.deltaTime/duration);
             size=Mathf.Lerp(from,to,Mathf.SmoothStep(0f,1f,t));
-            transform.localScale=normalScale*(size*hover);
+            transform.localScale=Vector3.Scale(normalScale*(size*hover),Squash);
             yield return null;
         }
     }
@@ -304,7 +365,7 @@ public class TableItem : MonoBehaviour
         if (area) return;
         foreach (var mesh in GetComponentsInChildren<MeshFilter>())
         {
-            if (!mesh.sharedMesh || mesh.GetComponent<Collider>()) continue;
+            if (!mesh.sharedMesh || mesh.GetComponent<Collider>() || mesh.GetComponent<TMPro.TMP_Text>()) continue;
             var box=mesh.gameObject.AddComponent<BoxCollider>();
             var scale=mesh.transform.lossyScale;
             var bounds=mesh.sharedMesh.bounds;

@@ -1,0 +1,202 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e535845003d414546b9da76b7e0f09db, type: 3}
+  m_Name: ItemLibrary
+  m_EditorClassIdentifier: Urai.Runtime::ItemLibrary
+  items:
+  - id: bubur
+    prefab: {fileID: 5452701951272913894, guid: 90a67e8c06e3a9646b0d72ebc26643e8, type: 3}
+  - id: serbuk
+    prefab: {fileID: 8142593520401081956, guid: 3caec5623848d624782a2cfa9380943c, type: 3}
+  - id: fragmen
+    prefab: {fileID: 7371508539418227640, guid: e817a455e32b2a94b9254423aeb2987c, type: 3}
+  - id: abu
+    prefab: {fileID: 7749641991673621687, guid: cf562d0cca19c9144b98ed143eecc465, type: 3}
+  - id: pisang
+    prefab: {fileID: 2194404045793967057, guid: 7c39682393975f248bf9f26607608fa7, type: 3}
+  - id: daging_pisang
+    prefab: {fileID: 9188701658566701749, guid: b24c278e781b9dd4ea814732b281cc1a, type: 3}
+  - id: kulit_pisang
+    prefab: {fileID: 5620619836443523603, guid: 9669be93b90d2d249869824458a49915, type: 3}
+  - id: arang_pisang
+    prefab: {fileID: 1880762234300138501, guid: 4083b3e58ee6c4e4c80bbfd5347464c7, type: 3}
+  - id: arang_daging
+    prefab: {fileID: 4065880605226872445, guid: 5ea01df05a0ae5f488cf5496bd171266, type: 3}
+  - id: arang_kulit
+    prefab: {fileID: 6205524517665075, guid: 73e92fe2f9867df44840c2d4a6989a51, type: 3}
+  - id: serbuk_arang
+    prefab: {fileID: 1424966337137954382, guid: 87b79440f4ee830428740ee96cb57c8b, type: 3}
+  - id: bubur_pisang
+    prefab: {fileID: 3372764301920204286, guid: 56f738a9b82ecd24dada0a241f824396, type: 3}
+  - id: segelas_es
+    prefab: {fileID: 1715701301821139402, guid: 30841ffdbfbbc0b4dae145ba4d965ace, type: 3}
+  - id: segelas_air
+    prefab: {fileID: 796330394369047123, guid: a50ee81f27ef3e2449baa22eeb3f3b37, type: 3}
+  - id: gelas_kosong
+    prefab: {fileID: 1791846867936052848, guid: 3756804f7223a704ca05f30ce2debfc0, type: 3}
+  - id: serbuk_kaca
+    prefab: {fileID: 8094471355143546418, guid: cf596ffe51312c6478417660ba7cbaec, type: 3}
+  - id: kaca_cair
+    prefab: {fileID: 5258077993034837558, guid: 9b02974fb08c88e468cef87db217cb20, type: 3}
+  - id: butiran_silikon
+    prefab: {fileID: 6262366104582854047, guid: 2a6d768f2536a5e45a21a2c25eeb6517, type: 3}
+  - id: garam
+    prefab: {fileID: 8518197563476504028, guid: 864aa8761e02e4c47b3faf4e05268dcc, type: 3}
+  - id: serbuk_garam
+    prefab: {fileID: 6244749686479048152, guid: 420986be35192504bbe61b091936bb77, type: 3}
+  - id: garam_leleh
+    prefab: {fileID: 9105197715886958698, guid: f2810ff23891d664a8a0b827df7d9def, type: 3}
+  - id: garam_leleh_wadah
+    prefab: {fileID: 1536017956303979863, guid: d8048284d5524da42b35e86fbf129397, type: 3}
+  - id: butiran_natrium
+    prefab: {fileID: 2657809873943406200, guid: 57493c5f829ea1345b2adb3f72d40789, type: 3}
+  - id: natrium_mengilap
+    prefab: {fileID: 3497860278171180028, guid: acec5bbfb4d13b740aff2edd1efee54f, type: 3}
+  - id: gas_hidrogen
+    prefab: {fileID: 2363726290175893600, guid: 366b4f51bff03db4a9d68b33f16a0d8f, type: 3}
+  - id: gas_oksigen
+    prefab: {fileID: 1324500301628803827, guid: c9d14408b68074d49b7506b53d27cbad, type: 3}
+  - id: gas_klorin
+    prefab: {fileID: 8729320268872200780, guid: b549fbce275639a41b12d045159202e9, type: 3}
+  - id: telur
+    prefab: {fileID: 6725107293143836981, guid: 0fbc0274d88707b4b86ba7cbab0dde0b, type: 3}
+  - id: telur_matang
+    prefab: {fileID: 9149373296112849153, guid: e8a51bcb6a090424eb95b1a18826a7b8, type: 3}
+  - id: telur_kupas
+    prefab: {fileID: 7607455721288341528, guid: 9d6e798e658caca4ab1fad90d50ac33a, type: 3}
+  - id: telur_belah
+    prefab: {fileID: 755073250626695864, guid: 7c140ad888e6644478fc96ae7ebff4a7, type: 3}
+  - id: putih_telur
+    prefab: {fileID: 764188099474660543, guid: b94056fe02715e64e85194bea78ed256, type: 3}
+  - id: kuning_telur
+    prefab: {fileID: 598150323061647709, guid: 391e0a6ab3873d947a7bb7e51d83039f, type: 3}
+  - id: telur_gosong
+    prefab: {fileID: 648005235646519324, guid: caa31d4a102029743b11fb37a285de2f, type: 3}
+  - id: putih_telur_gosong
+    prefab: {fileID: 6152883794728894900, guid: a74fe749a2d009f43a70835a701a426d, type: 3}
+  - id: cangkang
+    prefab: {fileID: 6660387756898099103, guid: 1f89bd47ab040944d909e38a2a2c0da0, type: 3}
+  - id: bubur_telur
+    prefab: {fileID: 8842832555055412014, guid: bfd37f44b79fd4d499c9bef10d231575, type: 3}
+  - id: gas_belerang
+    prefab: {fileID: 3767423328757093418, guid: c270e5b08e7cc4142a59cef1a9230c71, type: 3}
+  - id: korek
+    prefab: {fileID: 4560385626853542362, guid: ac7fbfa8d22091e4688920fe88f99bfb, type: 3}
+  - id: bungkus_korek
+    prefab: {fileID: 869165729383902570, guid: 45bd9fa45fd81944c9a34468a538fe9b, type: 3}
+  - id: kertas_gosok
+    prefab: {fileID: 4788219654803836455, guid: 7bfe80985dfb3c749b5cbea6388b3411, type: 3}
+  - id: kertas_bungkus
+    prefab: {fileID: 2184295539740821834, guid: 4177bf5c7f354be4196dae55182d2f9f, type: 3}
+  - id: batang_korek
+    prefab: {fileID: 3419941226793630048, guid: 72e03f0850d14df49ae58e837c7d0250, type: 3}
+  - id: serbuk_merah
+    prefab: {fileID: 4556999670621415873, guid: fd848b5f41a24374b9008a3c0ed77a8e, type: 3}
+  - id: kembang_api
+    prefab: {fileID: 3932318153975900170, guid: 6974bbe42cf09824eacff722d644f93b, type: 3}
+  - id: kawat_sisa
+    prefab: {fileID: 4371887625993071037, guid: fd344f4870ae27144ac07cacb663168a, type: 3}
+  - id: percikan_putih
+    prefab: {fileID: 242866413298698347, guid: 71a955e5cd806294099259638a4e2187, type: 3}
+  - id: pasta_gigi
+    prefab: {fileID: 3040953560362417729, guid: 5bbbc97cb45498a4a9fccb9339e6fdd6, type: 3}
+  - id: pasta
+    prefab: {fileID: 2738437876465994746, guid: f3fc0efcae2cff540aa63762b361ce2f, type: 3}
+  - id: pasta_kering
+    prefab: {fileID: 5009242068535742825, guid: 145192ec946187f49a70ce4a5b1d52fe, type: 3}
+  - id: serbuk_pasta
+    prefab: {fileID: 3783418670582546105, guid: 6c1dcadd144780f4ba0637ed4495c3f3, type: 3}
+  - id: pasta_leleh
+    prefab: {fileID: 1519983522113881161, guid: 8b0a3bb3817b8fe47bd3b84fb9476cf4, type: 3}
+  - id: pasta_leleh_wadah
+    prefab: {fileID: 396653364032258708, guid: aad5181afbe954943b369f4cb5d01b9a, type: 3}
+  - id: tube_kosong
+    prefab: {fileID: 4907925922665582100, guid: a38847016fff6e144a794a8e2e87cd54, type: 3}
+  - id: gas_fluorin
+    prefab: {fileID: 2598593363525765278, guid: 1552f40889b1acc4da0449bb644365bb, type: 3}
+  - id: kaleng_soda
+    prefab: {fileID: 1367515042206441061, guid: 183219429c888744ebd191e9f88adeda, type: 3}
+  - id: kaleng_tanpa_cat
+    prefab: {fileID: 727924024723044992, guid: 6d03cd820043aaa46adbe5f1a5035368, type: 3}
+  - id: potongan_kaleng
+    prefab: {fileID: 1629473418205834218, guid: fae2b96023b14634ca8b11e5ea3511ce, type: 3}
+  - id: potongan_tanpa_cat
+    prefab: {fileID: 1542779361665276448, guid: 764149686f4ceb44686ff2684b278ca9, type: 3}
+  - id: fragmen_kaleng_cat
+    prefab: {fileID: 1186750479315636500, guid: a911cb3bd9764dd4aa0deb04545f7a1f, type: 3}
+  - id: fragmen_aluminium
+    prefab: {fileID: 6210272889188910076, guid: a16fbca3a708fa046971d079d5db7d66, type: 3}
+  - id: sabun
+    prefab: {fileID: 2598515624913268015, guid: 3a666a470bd635b44bfe978113e9e26c, type: 3}
+  - id: fragmen_sabun
+    prefab: {fileID: 6288208092070356395, guid: 6c3ebd059192e71468616e7fa52304b2, type: 3}
+  - id: serbuk_sabun
+    prefab: {fileID: 5303419104758455639, guid: 330edfa2a11552d498d977c4f580caee, type: 3}
+  - id: kerak_putih
+    prefab: {fileID: 7829020460780028093, guid: fd9eb447e35252c40a3fdde24f988e6b, type: 3}
+  - id: nyala_hijau
+    prefab: {fileID: 505417291595020386, guid: a98c413bc7259b94e8d2bad8ad0e978e, type: 3}
+  - id: kamera
+    prefab: {fileID: 6738270245023282869, guid: 38e59c70787a5d946b9e74cfc05451d3, type: 3}
+  - id: rangka_kamera
+    prefab: {fileID: 5853047582371724678, guid: ad393630834aa3b4088ea29386774bd9, type: 3}
+  - id: baterai_kamera
+    prefab: {fileID: 8988842545244116682, guid: 227a506943ad85442b8c4ed4a3974a27, type: 3}
+  - id: cangkang_baterai
+    prefab: {fileID: 6256736296742311677, guid: a72d4a6603cee1f43a7b7c0205aa2846, type: 3}
+  - id: lembaran_litium
+    prefab: {fileID: 2316007764003899929, guid: 26913b5ba7ae4e4499333ffc60e32013, type: 3}
+  - id: lampu_indikator
+    prefab: {fileID: 5924907075992588016, guid: 01cafeb9ce187a1478cbdfbe2da17ac8, type: 3}
+  - id: indikator_menyala
+    prefab: {fileID: 3485534572026397694, guid: b5642bfca07004b4485fe5bf3f28310f, type: 3}
+  - id: bohlam
+    prefab: {fileID: 1072145738155176797, guid: 5107b7eebad5fb249bf3913f24f760ab, type: 3}
+  - id: kaca_bohlam
+    prefab: {fileID: 7140680935655352460, guid: 0dc1d3df40e8b834fb2f92d3306c9302, type: 3}
+  - id: filamen
+    prefab: {fileID: 431040542706630587, guid: 09254cf9725d14a44830724ceb13dd48, type: 3}
+  - id: gas_bohlam
+    prefab: {fileID: 3889393016822640822, guid: a3aad552b2432e4448c8cc15c1b9a362, type: 3}
+  - id: nyala_ungu
+    prefab: {fileID: 6728844635454873483, guid: 699766125918e134b8a30a7bc53b8b1f, type: 3}
+  - id: balon
+    prefab: {fileID: 2158063262906505038, guid: 4ec77c9cb61fc1343bb67da54eb4dc48, type: 3}
+  - id: karet_balon
+    prefab: {fileID: 7651114576826056333, guid: aca288e6a6f682b47ab92424d5d4c3e0, type: 3}
+  - id: gas_balon
+    prefab: {fileID: 3515831387488326199, guid: 6407eb3edf28c1147ab3535610380169, type: 3}
+  - id: nyala_pink
+    prefab: {fileID: 3611710388217908735, guid: d58532cd3bbab3e49990780cd09889f7, type: 3}
+  - id: pupuk
+    prefab: {fileID: 4087274846712558756, guid: ecceb33a27c334943bd5030b4bcbab53, type: 3}
+  - id: karung_kosong
+    prefab: {fileID: 3463315756107057676, guid: 875026e0106a19141a2b25e835ae7984, type: 3}
+  - id: butiran_pupuk
+    prefab: {fileID: 226687788332673391, guid: 0e3bd5692d2d77147983e7a7309cdd11, type: 3}
+  - id: serbuk_pupuk
+    prefab: {fileID: 7384856383406253014, guid: 4e6aa92778f85604493442d6efd68725, type: 3}
+  - id: gas_pesing
+    prefab: {fileID: 5983164028526154871, guid: 2a0a6911df6e46f4fa0c65c7f84e96dc, type: 3}
+  - id: gas_nitrogen
+    prefab: {fileID: 818535462514730237, guid: 80e9c48d0093f9b4387954564966611f, type: 3}
+  - id: uap_air
+    prefab: {fileID: 6022173841091512308, guid: 042e51d7c9ce6494280176adc4ded244, type: 3}
+  - id: zamrud
+    prefab: {fileID: 4312423173076806280, guid: 5708749a83fe69f42956568d317f729a, type: 3}
+  - id: serbuk_zamrud
+    prefab: {fileID: 9182080872368484405, guid: 82d79024bec902247a171988e3ce4d4b, type: 3}
+  - id: lelehan_hijau
+    prefab: {fileID: 3210384014372428682, guid: 70b4358e102e44b49a80395a08a131a9, type: 3}
+  - id: butiran_berilium
+    prefab: {fileID: 4475758085157061238, guid: b7b86ebe7ee1fe843a21c576ed1a732f, type: 3}
+  box: {fileID: 3178798441977942667, guid: 4d1bda2fb6c04b94395a5962ea6c4990, type: 3}

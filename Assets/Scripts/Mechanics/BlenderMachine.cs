@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 
 // Blender di meja. Tutupnya bisa digeser, dan tombolnya menyalakan atau mematikan blender.
@@ -13,27 +12,23 @@ public class BlenderMachine : MonoBehaviour
     public Transform lid;
     public Transform blade;
     public Transform button;
-    public TMP_Text status;
 
-    [Header("Tutup")]
-    [Tooltip("Arah geser tutup, memakai arah lokal blender.")]
+    [Header("Lid")]
+    [Tooltip("Lid travel direction in the Blender's local space.")]
     public Vector3 lidDirection=Vector3.left;
-    [Tooltip("Jarak geser dibanding lebar tutup.")]
+    [Tooltip("Travel distance relative to lid width.")]
     [Range(.1f,1f)] public float lidOpenRatio=.5f;
     [Min(.05f)] public float lidTime=.25f;
 
-    [Header("Tombol")]
-    [Tooltip("Jarak dan arah tombol saat masuk ke badan, memakai arah lokal blender.")]
+    [Header("Button")]
+    [Tooltip("Button travel vector in the Blender's local space.")]
     public Vector3 pressOffset;
     [Min(.01f)] public float pressTime=.12f;
 
-    [Header("Mata pisau")]
-    [Tooltip("Kecepatan putar (derajat per detik).")]
+    [Header("Blade")]
+    [Tooltip("Rotation speed in degrees per second.")]
     public float spinSpeed=1080f;
     [Min(.05f)] public float spinUpTime=.4f;
-
-    public Color onColor=new Color(.18f,.55f,.34f);
-    public Color offColor=new Color(.184f,.227f,.251f);
 
     public bool IsOn { get; private set; }
     // 0 berarti tertutup, 1 berarti terbuka sebagian sesuai lidOpenRatio.
@@ -79,7 +74,6 @@ public class BlenderMachine : MonoBehaviour
         area.Encapsulate(lidBounds);
         area.Encapsulate(new Vector3(transform.position.x,transform.position.y,transform.position.z));
         area.Encapsulate(area.max+Vector3.up*.6f);
-        UpdateStatus();
     }
 
     public Part PartOf(Collider hit)
@@ -91,6 +85,15 @@ public class BlenderMachine : MonoBehaviour
 
     public bool Contains(Ray ray) => area.IntersectRay(ray);
 
+    // Blender digeser di meja. Posisi yang disimpan dalam koordinat dunia ikut bergeser.
+    public void MoveBy(Vector3 distance)
+    {
+        transform.position+=distance;
+        area.center+=distance;
+        OpeningPoint+=distance;
+        Contents.Shift(distance);
+    }
+
     // Dipakai saat barang masuk atau keluar. Selama itu, tutup tidak bisa digeser pemain.
     public void HoldLidOpen(bool hold)
     {
@@ -100,22 +103,18 @@ public class BlenderMachine : MonoBehaviour
 
     public void CloseLid() { lidTarget=0f; }
 
-    public void TurnOff()
-    {
-        IsOn=false;
-        UpdateStatus();
-    }
+    public void TurnOff() { IsOn=false; }
 
     public void Toggle()
     {
         IsOn=!IsOn;
+        Sfx.Play(Sfx.Kind.Click);
         // Saat dinyalakan, tutup otomatis menutup dan terkunci.
         if (IsOn)
         {
             draggingLid=false;
             lidTarget=0f;
         }
-        UpdateStatus();
     }
 
     public void ToggleLid()
@@ -155,12 +154,8 @@ public class BlenderMachine : MonoBehaviour
         SpinSpeed=Mathf.MoveTowards(SpinSpeed,targetSpeed,Mathf.Abs(spinSpeed)*Time.deltaTime/spinUpTime);
         angle=Mathf.Repeat(angle+SpinSpeed*Time.deltaTime,360f);
         blade.rotation=transform.rotation*Quaternion.AngleAxis(angle,Vector3.up)*bladeStart;
+        Sfx.Loop(Sfx.Kind.Blender,SpinPower>.3f);
     }
 
-    void UpdateStatus()
-    {
-        if (!status) return;
-        status.text=IsOn ? "NYALA" : "MATI";
-        status.color=IsOn ? onColor : offColor;
-    }
+    void OnDestroy() { Sfx.Loop(Sfx.Kind.Blender,false); }
 }

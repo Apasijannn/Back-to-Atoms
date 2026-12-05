@@ -7,13 +7,13 @@ EditorBuildSettings:
   m_Scenes:
   - enabled: 1
     path: Assets/Scenes/MainMenu.unity
-    guid: 304512ff52d253e4a8a84f777e5bb92f
-  - enabled: 1
-    path: Assets/Scenes/LevelSelect.unity
-    guid: 1d8ceef4b92db4f419f659b4468dbe57
+    guid: d1e894f9cca5ece49a756e9b8d448930
   - enabled: 1
     path: Assets/Scenes/Gameplay.unity
-    guid: 54f3597981deb1246b390efda482697a
+    guid: 56f33d15f1d7c9743a3ddaadf4f616fe
+  - enabled: 1
+    path: Assets/Scenes/Tutorial.unity
+    guid: 3e83ca61c28768d47a0889b2fd05d94b
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

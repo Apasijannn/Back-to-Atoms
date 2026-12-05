@@ -1,86 +1,100 @@
-# Sound — Back to Atoms
+# Back to Atoms audio
 
-Checklist aset audio untuk desain permainan di [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md#92-efek-ui-dan-audio). Fokus pertama: **satu loop BGM dan SFX Package 1**. Musik menjaga suasana santai; suara benda, alat, dan kartu harus tetap jelas di atasnya.
+This checklist follows the [UI, effects, and audio specification](DESIGN_SYSTEM.md#92-effects-ui-and-audio). The initial priority is **one background music loop and Shipment 1 sound effects**. Keep the music relaxed and leave room for item, tool, and card sounds.
 
-**Sudah ada:** ubah `☐` menjadi `☑` kalau klip sudah masuk ke `Assets/Audio/` dan asal serta izin pakainya sudah dicatat. Satu klip boleh dipakai untuk beberapa kebutuhan.
+Unity loads 15 WAV clips from `Assets/Audio/`. ☑ means the action has a clip, which may be shared. ☐ means a dedicated sound is still open. The final section covers listening tests.
 
-## BGM — prioritas
-
-| Buat apa | Sound | Sudah ada | Deskripsi kebutuhan |
-| --- | --- | :---: | --- |
-| Menu, koleksi, dan gameplay | Instrumental akustik hangat: gitar lembut, piano, atau marimba | ☐ | Pakai satu loop tanpa vokal, jeda, atau lonjakan volume yang menutupi SFX. Jangan mulai ulang saat pindah layar. |
-
-**Kandidat untuk didengar** — pilih satu, bukan tiga aset wajib:
-
-| Kandidat | Cocok buat apa | Catatan |
-| --- | --- | --- |
-| [Easy Lemon — Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1200076) | Pilihan pertama untuk gameplay | Gitar dan marimba, 82 BPM. Coba dulu sambil memainkan jalur pisang. |
-| [Dream Culture — Kevin MacLeod](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1300046) | Alternatif yang lebih tenang, terutama menu atau koleksi | Piano dan perkusi, 70 BPM. |
-| [Pleasant Porridge — Kevin MacLeod](https://wwww.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN2100004) | Alternatif kalau meja ingin terasa lebih hidup | Nuansa kafe; cek apakah drum menutupi bunyi benda yang kecil. |
-
-## SFX — prioritas Package 1
-
-### Kardus dan benda
-
-| Buat apa | Sound | Sudah ada | Deskripsi kebutuhan |
-| --- | --- | :---: | --- |
-| Kardus datang | `duk` empuk di atas meja | ☐ | Mainkan saat kardus menyentuh meja. Pakai ulang untuk kiriman pengganti; jangan terdengar seperti alarm. |
-| Kardus dibuka | Gesekan karton dan bunyi lipatan terbuka | ☐ | Sinkronkan dengan tutup kardus. Tambahkan suara selotip hanya kalau terlihat di animasi. |
-| Barang lunak ditaruh | `tup` lembut | ☐ | Bunyi saat barang seperti pisang dilepas di meja, bukan saat diseret. |
-| Barang keras ditaruh | `tik` pendek dari gelas atau benda keras | ☐ | Bedakan dari barang lunak. Bisa dipakai untuk gelas kosong dan gelas beker. |
-| Pisang dibuka dengan Tangan | Robekan kulit lembut dan sedikit basah | ☐ | Mainkan saat kulit mulai lepas. Satu klip cukup meski animasinya punya beberapa sisi. |
-
-### Empat alat
-
-| Buat apa | Sound | Sudah ada | Deskripsi kebutuhan |
-| --- | --- | :---: | --- |
-| Pisau memotong | `srek-tak` pendek, bukan desing pedang | ☐ | Bunyikan tepat saat potongan terpisah atau model berganti. Satu klip dasar dulu. |
-| Blender berputar | Motor naik → stabil → melambat | ☐ | Sesuaikan dengan animasi sekitar 1,6 detik. Jangan mulai ulang kalau tombol ditekan lagi saat proses berjalan. |
-| Blowtorch menyala | Klik penyalaan kecil | ☐ | Mainkan sekali saat mulai memanaskan, bukan berulang selama klik ditahan. |
-| Blowtorch memanaskan | Loop desis api lembut | ☐ | Hentikan saat klik dilepas atau tahap pemanasan selesai. Pisahkan dari suara benda yang bereaksi. |
-| Baterai Setrum dipakai | `zzt` pendek, tidak melengking | ☐ | Sinkronkan dengan efek zap. Setrum tanpa perubahan boleh berbunyi, tapi tanpa SFX hasil atau chime. |
-
-### Reaksi, UI, dan progres
-
-| Buat apa | Sound | Sudah ada | Deskripsi kebutuhan |
-| --- | --- | :---: | --- |
-| Es mencair / air bergerak | Es beradu ringan atau riak pendek | ☐ | Bedakan dari desis alat. Utamakan momen es berubah menjadi segelas air. |
-| Gelembung atau gas keluar | Beberapa `blup` kecil dengan embusan lembut | ☐ | Pakai satu bunyi reaksi per kejadian, termasuk saat H dan O muncul bersamaan. |
-| Serbuk keluar dari blender | `fsh` kering dan pendek | ☐ | Bunyikan saat hasil keluar, terpisah dari motor. Pakai ulang untuk serbuk arang dan kaca. |
-| Tombol UI ditekan | `tok` kecil dan netral | ☐ | Satu klip untuk Play, pilih paket, pengaturan, dan tutup kartu. Tidak perlu suara saat hover. |
-| Kartu unsur baru tampil | Chime naik dua atau tiga nada | ☐ | Pakai satu motif untuk semua unsur. Mainkan saat masing-masing kartu tampil, bukan bersamaan saat beberapa unsur ditemukan. |
-| Paket selesai | Jingle pendek dari motif penemuan | ☐ | Mainkan saat layar selesai muncul, setelah chime kartu terakhir. |
-
-## Tambahan — setelah audio inti beres
-
-| Buat apa | Sound | Sudah ada | Deskripsi kebutuhan |
-| --- | --- | :---: | --- |
-| Barang ditolak / aksi tanpa hasil | `tuk` tumpul | ☐ | Untuk barang yang tidak muat di blender atau respons netral. Jangan terdengar seperti hukuman. |
-| Unsur yang sudah ditemukan muncul lagi | Kilau satu nada, lebih pelan dari chime | ☐ | Temani kilau visual tanpa memberi kesan ada kartu baru. |
-| Tutup blender dan hasil jatuh | Klik tutup plastik dan ketukan lembut | ☐ | Ikuti momen tutup terpasang dan hasil tiba di meja. Pakai ulang ketukan benda kalau cocok. |
-| Capit Baterai Setrum menempel | Klik logam kecil | ☐ | Mainkan sebelum zap kalau capit terlihat menempel. |
-| Ambience ruangan | Suara latar ruangan yang lembut | ☐ | Tambah hanya kalau meja terasa terlalu hening saat tidak ada aksi. Jangan sampai bersaing dengan BGM. |
-
-## Tambahan — Package 2 dan 3
-
-Cari hanya untuk jalur yang jadi dipakai; gunakan ulang suara alat, gas, dan kartu dari Package 1.
-
-| Buat apa | Sound | Sudah ada | Deskripsi kebutuhan |
-| --- | --- | :---: | --- |
-| Package 2 · Telur dikupas | Retak cangkang tipis | ☐ | Mainkan saat cangkang pertama terlepas. |
-| Package 2 · Kotak korek dibuka | Gesekan karton kecil | ☐ | Tekankan awal gerakan kotak. Bedakan dari kardus kiriman yang lebih berat. |
-| Package 2 · Pasta gigi dipencet | `squish` pendek | ☐ | Sinkronkan dengan pasta yang keluar dari tube. |
-| Package 2 · Kaleng dipotong / fragmen keluar | Kerisik logam tipis | ☐ | Lapis dengan SFX pisau atau pakai sendiri saat fragmen keluar. Jangan terlalu keras. |
-| Package 2 · Percikan atau nyala muncul | Kresek halus | ☐ | Mainkan saat efek visual mulai, tanpa bunyi ledakan besar. |
-| Package 3 · Lampu atau komponen dibuka | Klik klip plastik atau logam kecil | ☐ | Bunyikan ketika bagian terlepas. Bisa dipakai ulang untuk casing. |
-| Package 3 · Gas balon keluar | Desis udara singkat | ☐ | Mainkan saat balon dipotong. Pakai `pop` lembut hanya kalau animasinya menunjukkan letusan. |
-| Package 3 · Butiran pupuk keluar | Gemerisik butiran kering | ☐ | Mainkan saat karung dibuka atau isinya tumpah. |
-| Package 3 · Gas atau lampu menyala | Dengung pendek dan lembut | ☐ | Sinkronkan dengan nyala visual tanpa menutupi chime kartu. |
-
-## Sumber dan cek di game
-
-| Topik | Catatan |
+| Group | Wired clips |
 | --- | --- |
-| Rekam sendiri | Mulai dari kardus, kulit pisang, gelas, air, dan ketukan meja. Audio buatan AI tidak diizinkan menurut desain proyek. |
-| Aset pihak ketiga | Cek aturan jam dan lisensi sebelum dipakai. Catat judul, pembuat, sumber, lisensi, dan perubahan seperti pemotongan loop. [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) bisa jadi kandidat untuk klik UI. |
-| Tes pertama | Mainkan jalur pisang dengan BGM aktif. Pastikan kulit terbuka, alat bekerja, hasil keluar, dan kartu Karbon terdengar sebagai empat momen berbeda. Cek juga sambungan loop dan berhentinya desis blowtorch saat klik dilepas. |
+| Music | `music`, one loop shared across scenes |
+| Item movement and actions | `whoosh`, `soft`, `clink`, `open`, `pop` |
+| Tools and reactions | `knife`, `blender`, `torch`, `battery`, `sizzle`, `bubble` |
+| UI and progress | `click`, `chime`, `discovered` |
+
+The project synthesizes audio with [generate_audio.py](Tools/generate_audio.py) and [generate_sfx.py](Tools/generate_sfx.py). See [CREDITS.md](CREDITS.md) for sources.
+
+## Background music
+
+| Use | Sound | Wired | Requirement |
+| --- | --- | :---: | --- |
+| Menu, collection, and gameplay | Warm acoustic instrumental with soft guitar, piano, or marimba | ☑ | Use one continuous loop with no vocals, gaps, or volume peaks that mask sound effects. Continue playback across screens. |
+
+The current build plays the generator's `music.wav`. These alternatives were considered earlier.
+
+| Candidate | Use | Notes |
+| --- | --- | --- |
+| [Easy Lemon by Kevin MacLeod](https://incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1200076) | First gameplay candidate | Guitar and marimba at 82 BPM. Try it alongside the banana route. |
+| [Dream Culture by Kevin MacLeod](https://remote.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN1300046) | Calmer menu or collection alternative | Piano and percussion at 70 BPM. |
+| [Pleasant Porridge by Kevin MacLeod](https://wwww.incompetech.com/music/royalty-free/index.html?Search=Search&isrc=USUAN2100004) | Livelier workbench alternative | Café feel. Check whether the drums mask small item sounds. |
+
+## Shipment 1 sound effects
+
+### Delivery box and items
+
+| Action | Sound | Wired | Requirement |
+| --- | --- | :---: | --- |
+| Box arrives | Soft thud on the workbench | ☑ | Time it to contact. Reuse it for redelivery and keep the sound gentle. |
+| Box opens | Cardboard scrape and flap release | ☑ | Sync with the lid. Add tape only when visible in the animation. |
+| Soft item placed | Gentle tap | ☐ | `soft.wav` covers several item actions. A dedicated drop sound is still open. |
+| Hard item placed | Short glass or hard-object clink | ☐ | Give it a distinct sound. Reuse for the empty glass and beakers. |
+| Banana peels with the hand | Soft, slightly wet peel tear | ☑ | This uses the shared `open.wav` clip. Check whether it reads as peeling. |
+
+### Tools
+
+| Action | Sound | Wired | Requirement |
+| --- | --- | :---: | --- |
+| Knife cuts | Short slice and tap | ☑ | Sync with the pieces splitting or the model swap. Start with one base clip. |
+| Blender runs | Motor spins up, levels out, then slows | ☑ | Match the roughly 1.6-second animation. Ignore repeat presses while the motor runs. |
+| Blowtorch ignites | Small ignition click | ☐ | Play once when heating starts. |
+| Blowtorch heats | Soft flame hiss loop | ☑ | Loop `torch.wav` while the flame is on. Use `sizzle.wav` for a separate reaction. |
+| Battery zaps | Short, soft buzz | ☑ | Sync with the zap. A zap with no reaction can make this sound on its own. |
+
+### Reactions, UI, and progress
+
+| Action | Sound | Wired | Requirement |
+| --- | --- | :---: | --- |
+| Ice melts or water moves | Light ice rattle or short ripple | ☐ | Make it distinct from the torch hiss. Prioritize the transition from ice to water. |
+| Bubbles or gas appear | Small bubbles and a soft puff | ☑ | Play once per reaction, including when H and O appear together. |
+| Powder exits the blender | Dry, short puff | ☐ | Play it when the output appears, separately from the motor. Reuse it for charcoal and glass powder. |
+| UI button pressed | Small, neutral click | ☑ | Use one clip across Start Game, shipment selection, settings, and card dismissal. |
+| A new element card opens | Two- or three-note rising chime | ☑ | Use one theme for all elements. Play it when each card appears. |
+| Shipment complete | Short jingle based on the discovery theme | ☑ | Play at the completion screen, after the final card chime. |
+
+## Additional sounds after the core set
+
+| Action | Sound | Wired | Requirement |
+| --- | --- | :---: | --- |
+| Item rejected or action has no result | Muted tap | ☐ | Use for blender rejection or neutral responses. Keep it gentle. |
+| An element is rediscovered | One sparkle note, quieter than the chime | ☑ | Accompany the sparkle without suggesting a new card. |
+| Blender lid closes and output lands | Plastic click and soft tap | ☐ | Sync with the lid and landing. Reuse the item tap if it fits. |
+| Battery clip attaches | Small metallic click | ☑ | Play before the zap when clips visibly connect. |
+| Room ambience | Soft room tone | ☐ | Use only if the workbench feels too quiet between actions. Keep it below the music. |
+
+## Additional sounds for Shipments 2 and 3
+
+Use the active routes and reuse Shipment 1 tool, gas, and card sounds.
+
+| Action | Sound | Wired | Requirement |
+| --- | --- | :---: | --- |
+| Shipment 2 · Peel the egg | Light shell crack | ☐ | Play as the first shell piece comes off. |
+| Shipment 2 · Open the matchbox | Small cardboard scrape | ☐ | Accent the opening motion and distinguish it from the heavier delivery box. |
+| Shipment 2 · Squeeze the toothpaste | Short squish | ☐ | Sync with the paste coming out of the tube. |
+| Shipment 2 · Cut the can or eject fragments | Light metallic rattle | ☐ | Layer with the knife or play it on its own when fragments appear. |
+| Shipment 2 · Sparks or flame appear | Soft crackle | ☐ | Start with the visual effect and keep it subtle. |
+| Shipment 3 · Open the camera, bulb, or component | Small plastic or metal clip click | ☐ | Sync with separation. Reuse for casings. |
+| Shipment 3 · Release gas from the balloon | Short air hiss | ☐ | Play when cut. Use the soft `pop` only for a visible burst. |
+| Shipment 3 · Fertilizer granules spill | Dry granular rustle | ☐ | Play when the bag opens or its contents spill. |
+| Shipment 3 · Gas or lamp lights up | Short, soft hum | ☐ | Sync with the glow and leave room for the card chime. |
+
+## Sources and playtest
+
+| Topic | Notes |
+| --- | --- |
+| Team recordings | Start with cardboard, banana peel, glass, water, and workbench taps. The project rules prohibit AI-generated audio. |
+| Third-party assets | Check the jam rules and license. Record the title, author, source, license, and edits such as loop trimming. [Kenney Interface Sounds](https://kenney.nl/assets/interface-sounds) was a UI click candidate. |
+| First sound check | Play the banana route with music enabled. Check that peeling, heating, blender output, and the Carbon card sound distinct. Listen for the loop seam and release the mouse button to check the blowtorch hiss stops. |
+
+- Replay with Carbon already collected and listen for the brief rediscovery sparkle.
+- Check that the blender motor stops at the end of the cycle and music continues across scene changes.
+- Repeat in WebGL to check playback after the first interaction, volume balance, and the loop seam. Clip presence and code call sites have been checked. Manual listening remains open.
+

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16e125177058d94439d3fb0a4853fdd9, type: 3}
+  m_Name: ToonSettings
+  m_EditorClassIdentifier: Urai.Runtime::ToonSettings
+  shadeColor: {r: 1, g: 1, b: 1, a: 1}
+  lightColor: 1
+  castShadow: 1
+  bandDark: 0
+  bandLight: 0.62
+  softness: 0.001
+  middle: 0.5
+  charColor: {r: 0.112, g: 0.094, b: 0.086, a: 1}
+  charSpotColor: {r: 0.22, g: 0.19, b: 0.172, a: 1}
+  emberColor: {r: 0.8632076, g: 0.3050099, b: 0.1547259, a: 1}
+  emberCoreColor: {r: 1, g: 0.82, b: 0.247, a: 1}
+  patternSize: 4
+  emberWidth: 0.16
+  charSpots: 0.42
+  emberSpots: 0.26
