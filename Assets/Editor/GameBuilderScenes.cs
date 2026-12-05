@@ -280,7 +280,6 @@ public static partial class GameBuilder
         Text(label,"Teks","Banana",24f,BrownInk,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(220f,34f),new Vector2(.5f,.5f));
         label.gameObject.SetActive(false);
         controller.hoverLabel=label;
-        ApplyHudFont(root);
         return hud;
     }
 
@@ -312,8 +311,8 @@ public static partial class GameBuilder
         return button;
     }
 
-    // HUD memakai Grandstander tanpa garis tepi (material terpisah dari menu utama), dengan LiberationSans sebagai cadangan glyph.
-    static void ApplyHudFont(Transform root)
+    // Match the menu's font family while keeping small labels free of outlines.
+    static void SetUiFont(TMP_Text label)
     {
         var font=MenuFont();
         const string materialPath=MenuFontFolder+"Grandstander Plain.mat";
@@ -334,11 +333,8 @@ public static partial class GameBuilder
             font.fallbackFontAssetTable.Add(fallback);
             EditorUtility.SetDirty(font);
         }
-        foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
-        {
-            label.font=font;
-            label.fontSharedMaterial=plain;
-        }
+        label.font=font;
+        label.fontSharedMaterial=plain;
     }
 
     static ToolButton ToolSlot(RectTransform bar,string name,string caption,string icon,string key,float x)
@@ -601,7 +597,7 @@ public static partial class GameBuilder
     static TMP_Text Text(Transform parent,string name,string text,float size,Color color,TextAlignmentOptions alignment,FontStyles style,Vector2 anchor,Vector2 position,Vector2 box,Vector2 pivot)
     {
         var label=Rect(parent,name,anchor,position,box,pivot).gameObject.AddComponent<TextMeshProUGUI>();
-        label.font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        SetUiFont(label);
         label.text=text;
         label.fontSize=size;
         label.color=color;

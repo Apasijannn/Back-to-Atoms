@@ -145,7 +145,7 @@ public static partial class GameBuilder
         panel.cardPopup=card;
         panel.tools=controller;
         panel.periodicLayout=true;
-        panel.counter=Text(board,"Count","0/18 discovered",25f,Cream,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,0f),new Vector2(0f,-13f),new Vector2(550f,35f),center);
+        panel.counter=Text(board,"Count","0/18 discovered",25f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,center,new Vector2(30f,178f),new Vector2(550f,35f),center);
         panel.close=IconButton(board,"Close","icon_close",new Vector2(1f,1f),new Vector2(36f,11f),Cream,BrownInk);
 
         // These hit areas follow the original print UVs through the Blender orthographic camera.
