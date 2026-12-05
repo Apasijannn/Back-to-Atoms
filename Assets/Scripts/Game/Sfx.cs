@@ -7,6 +7,10 @@ public class Sfx : MonoBehaviour
 
     public static Sfx Instance { get; private set; }
 
+    const float MusicMaxGain=.5f;
+    const float LoopGain=.55f;
+    const float MinVolumeDb=-40f;
+
     public AudioClip soft, clink, pop, bubble, zap, sizzle, chime, knife, blender, torch, discover, click, open, whoosh;
     public AudioClip music;
 
@@ -17,13 +21,26 @@ public class Sfx : MonoBehaviour
     public static float MusicVolume
     {
         get => PlayerPrefs.GetFloat("atoms.music",.55f);
-        set { PlayerPrefs.SetFloat("atoms.music",value); if (Instance) Instance.musicSource.volume=value*.5f; }
+        set { PlayerPrefs.SetFloat("atoms.music",value); if (Instance) Instance.musicSource.volume=VolumeGain(value)*MusicMaxGain; }
     }
 
     public static float EffectVolume
     {
         get => PlayerPrefs.GetFloat("atoms.sfx",.8f);
-        set { PlayerPrefs.SetFloat("atoms.sfx",value); if (Instance) Instance.effects.volume=value; }
+        set
+        {
+            PlayerPrefs.SetFloat("atoms.sfx",value);
+            if (Instance) Instance.ApplyEffectGain(VolumeGain(value));
+        }
+    }
+
+    // Posisi slider merata dalam dB; AudioSource memakai gain linear.
+    static float VolumeGain(float value) => value<=0f ? 0f : Mathf.Pow(10f,Mathf.Lerp(MinVolumeDb,0f,value)/20f);
+
+    void ApplyEffectGain(float gain)
+    {
+        effects.volume=gain;
+        foreach (var source in loops.Values) source.volume=gain*LoopGain;
     }
 
     void Awake()
@@ -37,10 +54,10 @@ public class Sfx : MonoBehaviour
         DontDestroyOnLoad(gameObject);
         effects=gameObject.AddComponent<AudioSource>();
         effects.playOnAwake=false;
-        effects.volume=EffectVolume;
+        effects.volume=VolumeGain(EffectVolume);
         musicSource=gameObject.AddComponent<AudioSource>();
         musicSource.loop=true;
-        musicSource.volume=MusicVolume*.5f;
+        musicSource.volume=VolumeGain(MusicVolume)*MusicMaxGain;
         musicSource.clip=music;
         if (music) musicSource.Play();
     }
@@ -77,13 +94,11 @@ public class Sfx : MonoBehaviour
             source.loop=true;
             source.playOnAwake=false;
             source.clip=Instance.Clip(kind);
+            source.volume=Instance.effects.volume*LoopGain;
             Instance.loops[kind]=source;
         }
         if (on && !source.isPlaying)
-        {
-            source.volume=EffectVolume*.55f;
             source.Play();
-        }
         else if (!on && source.isPlaying) source.Stop();
     }
 }
