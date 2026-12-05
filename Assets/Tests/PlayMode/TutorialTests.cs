@@ -21,6 +21,27 @@ namespace Urai.Tests
         ToolController tools;
         Interactions interactions;
 
+        [UnityTest]
+        public IEnumerator IntroTypingPlaysTicksWithoutPlayerInput()
+        {
+            Progress.ResetAll();
+            Progress.SelectedPackage=0;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Scene,new LoadSceneParameters(LoadSceneMode.Single));
+            var guide=Object.FindFirstObjectByType<TutorialDirector>();
+            yield return Wait(() => guide.Step==1);
+            var effects=Sfx.Instance.GetComponents<AudioSource>().First(s => !s.loop);
+            yield return Wait(() => effects.isPlaying,1.5f);
+            Assert.IsTrue(effects.isPlaying,"Typing plays on the effects channel without a button press");
+            yield return new WaitForSecondsRealtime(Sfx.Instance.click.length+.06f);
+            yield return Wait(() => effects.isPlaying,.6f);
+            Assert.IsTrue(effects.isPlaying,"Typing plays another tick as more letters appear");
+            guide.introNext.onClick.Invoke();
+            yield return new WaitForSecondsRealtime(.3f);
+            Assert.IsFalse(effects.isPlaying,"Completing the line stops the ticks");
+            guide.skip.onClick.Invoke();
+            Progress.ResetAll();
+        }
+
         [UnityTest,Timeout(400000)]
         public IEnumerator TutorialRunsFromStartToFinish()
         {
@@ -105,12 +126,28 @@ namespace Urai.Tests
                 yield return new WaitForSeconds(.5f);
                 yield return Wait(() => director.spotlight.body.maxVisibleCharacters==int.MaxValue);
                 Debug.Log($"[tutorial] tour {tour+1}: {director.Heading} t={Time.realtimeSinceStartup:F1}");
+                Assert.IsEmpty(director.spotlight.stepLabel.text);
+                Assert.IsFalse(director.cards.Showing || director.collection.overlay.gameObject.activeSelf);
+                StringAssert.DoesNotContain("Check both clips",director.spotlight.body.text);
+                if (tour==6)
+                {
+                    Assert.AreEqual("Periodic Table",director.Heading);
+                    director.spotlight.Refresh();
+                    var focus=director.spotlight.mask.material.GetVector("_FocusA");
+                    Assert.Greater(focus.z,0f,"The clipboard must actually be lit");
+                    var rect=director.spotlight.mask.rectTransform;
+                    var center=RectTransformUtility.WorldToScreenPoint(null,rect.TransformPoint(rect.rect.min+new Vector2(focus.x,focus.y)));
+                    var projected=SpotlightOverlay.ScreenRect(director.gameCamera,tools.periodicBoard.bounds).Value;
+                    Assert.IsTrue(projected.Contains(center));
+                }
+                if (tour==7) Assert.IsTrue(session.hud.periodic.overlay.gameObject.activeSelf);
                 Shot($"b_tour_{++tour:00}");
                 int before=director.Step;
                 director.spotlight.OnPointerClick(null);
                 yield return Wait(() => director.Step>before || director.Current!=TutorialDirector.Phase.Tour);
             }
-            Assert.AreEqual(13,tour,"The UI tour should highlight all planned controls");
+            Assert.AreEqual(11,tour,"Only the physical table and its real panel are shown");
+            Assert.IsFalse(session.hud.periodic.overlay.gameObject.activeSelf);
 
             // 3. Banana demo.
             yield return Click("c_demo_00");
@@ -176,9 +213,20 @@ namespace Urai.Tests
             tools.HandlePointer(to,false,false,true,false);
             Assert.AreEqual(charcoal.Table,contents.Item,"Charcoal can be dropped into the blender from its own spotlight");
             yield return Wait(() => contents.CanTakeOut);
-            tools.Blender.Toggle();
+            yield return Wait(() => director.Heading=="Start the Blender");
+            Assert.AreEqual("Start the Blender",director.Heading);
+            yield return Snap("c_demo_07_power_button");
+            Canvas.ForceUpdateCanvases();
+            director.spotlight.Refresh();
+            Vector2 power=camera.WorldToScreenPoint(tools.Blender.button.GetComponent<Renderer>().bounds.center);
+            var buttonFocus=mask.material.GetVector("_FocusA");
+            Assert.IsFalse(mask.Raycast(power,null),$"Power button {power} must accept the click: viewport={camera.pixelRect}, focus={buttonFocus}");
+            Assert.IsTrue(mask.Raycast(to,null),"The jar is no longer highlighted");
+            tools.HandlePointer(power,true,true,false,false);
+            tools.HandlePointer(power,false,false,true,false);
+            Assert.IsTrue(tools.Blender.IsOn);
 
-            yield return Wait(() => director.cards.Showing || director.Finished);
+            yield return Wait(() => director.cards.Showing || director.Heading=="Tutorial complete");
             if (carbonAlreadyCollected)
             {
                 Assert.IsFalse(director.cards.Showing,"Carbon already in the collection should not open a new card");
@@ -191,6 +239,10 @@ namespace Urai.Tests
                 director.cards.close.onClick.Invoke();
             }
 
+            yield return Wait(() => director.Heading=="Tutorial complete");
+            Assert.AreEqual("Tutorial complete",director.Heading);
+            Assert.IsFalse(director.Finished);
+            yield return Click("c_demo_09_ready");
             yield return Wait(() => director.Finished);
             Assert.IsFalse(director.spotlight.gameObject.activeSelf);
             Assert.IsFalse(director.skip.gameObject.activeSelf);

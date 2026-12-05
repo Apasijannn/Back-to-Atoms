@@ -47,7 +47,7 @@ public class TutorialDirector : MonoBehaviour
     float cameraSize;
     float cameraFov;
     readonly HashSet<string> announced=new HashSet<string>();
-    const int TourStepCount=13;
+    const float TypingTickInterval=.16f;
 
     static readonly (string title,string body)[] IntroPages=
     {
@@ -129,9 +129,18 @@ public class TutorialDirector : MonoBehaviour
     IEnumerator TypeLine(TMP_Text label,int length)
     {
         float duration=Mathf.Clamp(length*.025f,.25f,2.7f);
+        float nextTick=0f;
+        int previous=0;
         for (float elapsed=0f;elapsed<duration;elapsed+=Time.unscaledDeltaTime)
         {
-            label.maxVisibleCharacters=Mathf.FloorToInt(length*elapsed/duration);
+            int visible=Mathf.FloorToInt(length*elapsed/duration);
+            label.maxVisibleCharacters=visible;
+            if (visible>previous && elapsed>=nextTick && !char.IsWhiteSpace(label.textInfo.characterInfo[visible-1].character))
+            {
+                Sfx.Play(Sfx.Kind.Click,.18f);
+                nextTick=elapsed+TypingTickInterval;
+            }
+            previous=visible;
             yield return null;
         }
         label.maxVisibleCharacters=int.MaxValue;
@@ -180,32 +189,15 @@ public class TutorialDirector : MonoBehaviour
         yield return Show(Rect(tools.knifeButton),"Knife  ·  1","Click an item to <b>cut</b> it open or slice it.");
         yield return Show(Rect(tools.torchButton),"Blowtorch  ·  2","<b>Click and hold</b> to heat an item.");
         yield return Show(Rect(tools.blenderButton),"Blender  ·  3","<b>Drag</b> an item in, then press the button.");
-        yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it. Check both clips.");
+        yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it.");
         yield return Show(Rect(hud.cleanButton),"Clean up","Clear ash and other unusable leftovers.");
-        yield return Show(null,"Periodic Table",
-            "Drag the clipboard to move it. Click it to see all elements.");
+        yield return ShowFocus(() => World(tools.periodicBoard.bounds),"Periodic Table",
+            "Drag the clipboard to move it. Double-click it to see all elements.");
 
-        // Tabel periodik: panel koleksi dibuka sebentar.
-        yield return Show(Rect(hud.collectionButton),"Collection","Open your periodic table.");
-        collection.Open();
-        tools.Locked=true;
-        yield return new WaitForSeconds(.3f);
-        yield return Show(collection.card,"Periodic table",
-            "Click a colored tile to read its card.");
-        collection.overlay.gameObject.SetActive(false);
-
-        // Contoh kartu unsur.
-        var sample=Elements.Get("O");
-        cards.Show(sample);
-        var badge=cards.badge.transform.parent.gameObject;
-        badge.SetActive(false);
-        cards.note.text=cards.note.text.Replace("₂","<sub>2</sub>");
-        tools.Locked=true;
-        yield return new WaitForSeconds(.3f);
-        yield return Show(cards.card,"Element card",
-            "See the element's number, group, and source.");
-        cards.overlay.gameObject.SetActive(false);
-        badge.SetActive(true);
+        hud.periodic.OpenTutorialPreview();
+        yield return Show(hud.periodic.card,"Your periodic table",
+            "Each element you discover lights up here. Select a colored tile later to read its card.");
+        hud.periodic.EndTutorialPreview();
 
         yield return Show(Rect(hud.hintButton),"Hint","Press <b>?</b> for a clue. Press again for the tool.");
         yield return Show(Rect(hud.pauseButton),"Menu","Pause, restart, or adjust sound.");
@@ -252,15 +244,24 @@ public class TutorialDirector : MonoBehaviour
         yield return new WaitForSeconds(.4f);
 
         tools.KeepDraggingOverUi=true;
+        var blender=tools.Blender;
+        var jar=blender.glass.GetComponent<Renderer>();
+        var power=blender.button.GetComponent<Renderer>();
         Guide(() => World(FindAny("arang_kulit","arang_daging","arang_pisang")),"Grind the charcoal",
-            "<b>Drag</b> the charcoal into the jar, then click the base button.",
-            secondTarget: () => World(tools.Blender));
-        yield return Until(() => announced.Contains("serbuk_arang"),Ensure("arang_kulit","arang_daging","arang_pisang"));
+            "<b>Drag</b> the charcoal into the highlighted jar.",secondTarget: () => World(jar.bounds));
+        yield return Until(() => !blender.Contents.IsEmpty,Ensure("arang_kulit","arang_daging","arang_pisang"));
         tools.KeepDraggingOverUi=false;
-
+        Guide(() => World(power.bounds),"Start the Blender","Click the highlighted <b>power button</b> on the base.");
+        yield return new WaitUntil(() => blender.IsOn || announced.Contains("serbuk_arang"));
         spotlight.Hide();
+        tools.Locked=true;
+        yield return new WaitUntil(() => announced.Contains("serbuk_arang"));
         skip.transform.SetAsLastSibling();
         yield return new WaitUntil(() => !cards.Showing);
+        tools.Locked=true;
+        skip.gameObject.SetActive(false);
+        Sfx.Play(Sfx.Kind.Chime,.65f);
+        yield return Show(null,"Tutorial complete","You found <b>Carbon</b>! You're ready to play. Open the next box to continue <b>Shipment 1</b> on your own.");
     }
 
     void Finish()
@@ -279,17 +280,17 @@ public class TutorialDirector : MonoBehaviour
 
     // ---------- Bantuan ----------
     // Tur: satu elemen disorot, lalu menunggu klik di mana saja.
-    IEnumerator Show(RectTransform target,string heading,string text)
+    IEnumerator Show(RectTransform target,string heading,string text) =>
+        ShowFocus(() => target ? UiRect(target) : null,heading,text);
+
+    IEnumerator ShowFocus(Func<Rect?> target,string heading,string text)
     {
         Step++;
         Heading=heading;
-        string label=Current==Phase.Tour ? $"UI TOUR  ·  {Step-IntroPages.Length:00}/{TourStepCount}" : "";
-        spotlight.SetText(label,heading,text);
-        if (target) spotlight.Show(target,true);
-        else spotlight.Show(() => null,true);
+        spotlight.SetText("",heading,text);
+        spotlight.Show(target,true);
         RevealLine(spotlight.body);
         skip.transform.SetAsLastSibling();
-        Sfx.Play(Sfx.Kind.Chime,.35f);
         clicked=false;
         waitingClick=true;
         yield return new WaitForSeconds(.2f);
@@ -317,7 +318,7 @@ public class TutorialDirector : MonoBehaviour
         }
         if (!hole) tools.ShowMessage(text.Replace("<b>","").Replace("</b>",""));
         skip.transform.SetAsLastSibling();
-        Sfx.Play(Sfx.Kind.Chime,.35f);
+        if (!hole) Sfx.Play(Sfx.Kind.Chime,.35f);
     }
 
     // Menunggu syarat. Kalau barang yang dibutuhkan habis, barang baru dikirim.
@@ -358,14 +359,6 @@ public class TutorialDirector : MonoBehaviour
     Rect? World(Bounds bounds) => SpotlightOverlay.ScreenRect(gameCamera,bounds);
     Rect? World(Item item) => item ? World(item.Table.Bounds) : null;
 
-    Rect? World(BlenderMachine blender)
-    {
-        if (!blender) return null;
-        var bounds=new Bounds(blender.transform.position,Vector3.zero);
-        foreach (var part in blender.GetComponentsInChildren<MeshRenderer>())
-            if (!part.GetComponent<TMP_Text>()) bounds.Encapsulate(part.bounds);
-        return World(bounds);
-    }
 
     Item Find(string id)
     {
@@ -390,12 +383,7 @@ public class TutorialDirector : MonoBehaviour
         Sfx.Play(Sfx.Kind.Click);
         CompleteLine();
         StopAllCoroutines();
-        if (Current==Phase.Tour)
-        {
-            collection.overlay.gameObject.SetActive(false);
-            cards.overlay.gameObject.SetActive(false);
-            cards.badge.transform.parent.gameObject.SetActive(true);
-        }
+        if (Current==Phase.Tour) hud.periodic.EndTutorialPreview();
         Finish();
     }
 }
