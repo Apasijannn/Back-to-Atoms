@@ -194,6 +194,14 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
   - The walls and shelves use main menu materials (`menu_skyline`, `menu_lamp_frame`), and the table top uses `menu_bench`. Changing them also changes the main menu. The border uses `tes_bayangan_0` from the VisualTest folder. Separate materials would keep the scenery independent.
 - EditMode passed **5/5** and PlayMode passed **7/7**.
 
+### Books in the scenery
+
+- Latar now has nine copies of the team model `Assets/Art/Scenery/book.fbx` near the back wall. They were added in Gameplay and applied to the prefab, so Tutorial has them too. They have no colliders.
+- The model has two material slots, `cover_book` and `paper`. The covers reuse item and test materials (`kaleng_cat`, `pisau_gagang`, `pisang_tangkai`, `pisang_daging`, `zamrud`, `wallside`). The pages use `menu_notebook_paper`, which the main menu also uses. Changing one of these materials also changes the item or the menu that uses it.
+- **Play error.** Canvas in Gameplay had been saved switched off again. `TutorialDirector.Begin` reads the `CanvasScaler` from the Canvas, so Play stopped with a NullReferenceException. Canvas is on again. Switch it back on before saving the scene if you hide it to look at the scenery.
+- `kardus.mat` had been turned into a variant of `menu_notebook_paper` by dragging one material onto the other in the Project window. It lost its own settings. It was reverted.
+- EditMode passed **5/5** and PlayMode passed **7/7**.
+
 ## Remaining work
 
 - Replace the system cursor with the 2D hand cursor described in section 6.2.
