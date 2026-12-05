@@ -13,6 +13,7 @@ public class CollectionPanel : MonoBehaviour
     public CardPopup cardPopup;
     public ToolController tools;
     public bool periodicLayout;
+    bool tutorialPreview;
 
     void Awake()
     {
@@ -23,11 +24,25 @@ public class CollectionPanel : MonoBehaviour
             var target=tile;
             if (tile.button) tile.button.onClick.AddListener(() =>
             {
-                if (target.Info==null || !Progress.Has(target.Info.symbol)) return;
+                if (tutorialPreview || target.Info==null || !Progress.Has(target.Info.symbol)) return;
                 Sfx.Play(Sfx.Kind.Click);
                 cardPopup.Show(target.Info,fromCollection:true);
             });
         }
+    }
+
+    public void OpenTutorialPreview()
+    {
+        tutorialPreview=true;
+        Open();
+    }
+
+    public void EndTutorialPreview()
+    {
+        if (!tutorialPreview) return;
+        tutorialPreview=false;
+        overlay.gameObject.SetActive(false);
+        // The tour still owns the input lock until it hands off to gameplay.
     }
 
     public void Open()
@@ -63,6 +78,7 @@ public class CollectionPanel : MonoBehaviour
 
     public void Close()
     {
+        if (tutorialPreview) return;
         Sfx.Play(Sfx.Kind.Click);
         overlay.gameObject.SetActive(false);
         if (tools) tools.Locked=false;
