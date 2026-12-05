@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Sabun_Tulisan
+    second: {fileID: 2100000, guid: 0bd37308977a8e54489dbf6b38584290, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: Material.001
     second: {fileID: 2100000, guid: dc093b9989a7c1e4e8fc6056edae7558, type: 2}
   materials:
