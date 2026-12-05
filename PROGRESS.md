@@ -79,6 +79,12 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - **Replay tutorial** from Settings was tested with Carbon and Hydrogen already in the collection. Carbon counted for the new session, the collection and prior shipment status stayed intact, and the Carbon card appeared only on the first discovery.
 - The unguided Shipment 1 test reached all six elements and opened the shipment completion panel.
 
+### English verification on 5 December 2026
+
+- The English menu, tutorial, HUD, item names, element cards, and tool feedback are in place. The crate label and its generated icon read **SHIPMENT**.
+- EditMode passed **5/5**. PlayMode passed **4/4**, covering entry from **Start Game**, skipping, replay with Carbon already collected, and completion of Shipment 1. The reports are in `Logs/english-edit-tests.xml` and `Logs/english-play-tests.xml`.
+- Unity built the English WebGL player with **0 errors**. The local build is in `Logs/EnglishReviewWebGL`. Its English loading page, loader references, and compressed assets passed file checks. Interactive browser testing is still open.
+
 ## Team models on 4 December 2026
 
 - The latest banana FBX came from `GAMEVIDIA/ASSETS/Pisang/Pisang.fbx`. The import at `Assets/Art/Models/Team/Barang/Pisang.fbx` supplies six prefabs for the whole banana, flesh, peel, and their charcoal variants.
