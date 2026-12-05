@@ -187,7 +187,7 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
   - Light #FFC89A at intensity 1 (`GameLight` and `GameLightIntensity` in `GameBuilderScenes.cs`).
   - Tool markers for the knife (0.46, 0.1, −2.29), blowtorch (0.72, 0, −0.2), and blender (−3.98, 0, 0). The old spots at the table sides are inside the new walls (`GameBuilderToolPlaces.cs`).
   - The light beams moved by (4.95, 0, 2.74) (`BeamShift` in `GameBuilderMood.cs`).
-- Tutorial still has the old light, markers, and beams until Build Game runs or the scene is matched by hand.
+- Tutorial was matched to Gameplay later, see "Books in the scenery".
 - Canvas in Gameplay had been saved switched off. It is on again.
 - Things to check:
   - Tools and the blender can be dropped anywhere on the full table (`ToolController.TableTop`), including inside the side and back walls.
@@ -200,6 +200,7 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - The model has two material slots, `cover_book` and `paper`. The covers reuse item and test materials (`kaleng_cat`, `pisau_gagang`, `pisang_tangkai`, `pisang_daging`, `zamrud`, `wallside`). The pages use `menu_notebook_paper`, which the main menu also uses. Changing one of these materials also changes the item or the menu that uses it.
 - **Play error.** Canvas in Gameplay had been saved switched off again. `TutorialDirector.Begin` reads the `CanvasScaler` from the Canvas, so Play stopped with a NullReferenceException. Canvas is on again. Switch it back on before saving the scene if you hide it to look at the scenery.
 - `kardus.mat` had been turned into a variant of `menu_notebook_paper` by dragging one material onto the other in the Project window. It lost its own settings. It was reverted.
+- **Tutorial matched to Gameplay.** The light (#FFC89A at intensity 1), the light beams, and the knife, blowtorch, and blender markers in Tutorial were copied from Gameplay. A comparison of every object and setting in both scenes now differs only in `GameSession.tutorial`. The builder already uses the same values, so Build Game makes both scenes the same way.
 - EditMode passed **5/5** and PlayMode passed **7/7**.
 
 ## Remaining work
