@@ -196,42 +196,20 @@ public static partial class GameBuilder
         rule.raycastTarget=false;
         rule.rectTransform.localRotation=Quaternion.Euler(0f,0f,4f);
 
-        (Button,TMP_Text) Row(string name,string label,int index,string icon=null)
+        (Button,TMP_Text) Row(string name,string label,int index)
         {
             var row=Rect(panel,name,left,new Vector2(0f,-24f-index*63f),new Vector2(430f,62f),left);
             var hit=row.gameObject.AddComponent<Image>();
             hit.color=Color.clear;
-            var text=Label(row,"Teks",label,43f,index==0 ? MenuGold : MenuCream,new Vector2(55f,0f),new Vector2(380f,60f));
+            var text=Label(row,"Teks",label,43f,MenuCream,new Vector2(55f,0f),new Vector2(380f,60f));
             var button=row.gameObject.AddComponent<Button>();
-            button.targetGraphic=text;
-            var colors=button.colors;
-            colors.highlightedColor=colors.selectedColor=Hex("#FAC775");
-            colors.pressedColor=Hex("#E3AA63");
-            colors.disabledColor=Hex("#82788C");
-            button.colors=colors;
-            if (index==0)
-            {
-                var marker=Rect(row,"Penanda",left,new Vector2(5f,1f),new Vector2(29f,8f),left).gameObject.AddComponent<Image>();
-                marker.sprite=RoundSprite;
-                marker.type=Image.Type.Sliced;
-                marker.color=MenuGold;
-                marker.raycastTarget=false;
-            }
-            else
-            {
-                var glyph=Rect(row,"Ikon",left,new Vector2(0f,0f),new Vector2(38f,38f),left).gameObject.AddComponent<Image>();
-                glyph.sprite=LoadSprite(icon);
-                glyph.color=MenuCream;
-                glyph.raycastTarget=false;
-            }
             return (button,text);
         }
 
         (controller.play,controller.playLabel)=Row("Mulai main","Start Game",0);
-        (controller.choose,_)=Row("Pilih kiriman","Choose shipment",1,"icon_menu");
-        (controller.collection,_)=Row("Koleksi","Collection",2,"icon_collection");
-        (controller.settings,_)=Row("Pengaturan","Settings",3,"icon_settings");
-        (controller.quit,_)=Row("Keluar","Quit",4,"icon_close");
+        (controller.collection,_)=Row("Koleksi","Collection",1);
+        (controller.settings,_)=Row("Pengaturan","Settings",2);
+        (controller.quit,_)=Row("Keluar","Quit",3);
         canvas.GetComponent<CanvasScaler>().screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
     }
 }

@@ -4,30 +4,15 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Menu utama: Main, Pilih kiriman, Koleksi, Pengaturan, dan Keluar.
+// Menu utama: Main, Koleksi, Pengaturan, dan Keluar.
 public class MainMenuController : MonoBehaviour
 {
-    [System.Serializable]
-    public class PackageCard
-    {
-        public Button play;
-        public TMP_Text title;
-        public TMP_Text progress;
-        public TMP_Text items;
-        public ElementTile[] tiles;
-    }
-
     public RectTransform mainPanel;
     public Button play;
     public TMP_Text playLabel;
-    public Button choose;
     public Button collection;
     public Button settings;
     public Button quit;
-    public CanvasGroup packagesOverlay;
-    public RectTransform packagesCard;
-    public Button packagesClose;
-    public PackageCard[] packages;
     public CollectionPanel collectionPanel;
     public SettingsPanel settingsPanel;
     public CanvasGroup warning;
@@ -45,18 +30,10 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         play.onClick.AddListener(() => Load(Progress.NextPackage()));
-        choose.onClick.AddListener(OpenPackages);
         collection.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); collectionPanel.Open(); });
         settings.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); settingsPanel.Open(); });
         quit.onClick.AddListener(Application.Quit);
         quit.gameObject.SetActive(Application.platform!=RuntimePlatform.WebGLPlayer);
-        packagesClose.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); packagesOverlay.gameObject.SetActive(false); });
-        for (int i=0;i<packages.Length;i++)
-        {
-            int index=i;
-            packages[i].play.onClick.AddListener(() => Load(index));
-        }
-        packagesOverlay.gameObject.SetActive(false);
         bool started=Progress.Found.Count>0;
         playLabel.text=started ? "Continue" : "Start Game";
         if (playHint) playHint.text=$"Shipment {Progress.NextPackage()+1}";
@@ -96,26 +73,6 @@ public class MainMenuController : MonoBehaviour
         for (int i=0;i<collectionTiles.Length && i<Elements.All.Length;i++)
             collectionTiles[i].Set(Elements.All[i],Progress.Has(Elements.All[i].symbol),false);
         if (collectionCount) collectionCount.text=$"COLLECTION  {shownCount}/{Elements.All.Length}";
-    }
-
-    void OpenPackages()
-    {
-        Sfx.Play(Sfx.Kind.Click);
-        for (int i=0;i<packages.Length;i++)
-        {
-            var card=packages[i];
-            var infos=Elements.OfPackage(i);
-            int count=Progress.FoundIn(i);
-            card.title.text="Shipment "+(i+1);
-            card.progress.text=Progress.Done(i) ? "Complete" : count>0 ? $"{count}/6 elements" : "Unopened";
-            var names=System.Array.ConvertAll(Catalog.Packages[i],id => Catalog.Get(id).name.ToLowerInvariant());
-            card.items.text=string.Join(", ",names);
-            for (int k=0;k<card.tiles.Length && k<infos.Count;k++) card.tiles[k].Set(infos[k],Progress.Has(infos[k].symbol),false);
-        }
-        packagesOverlay.gameObject.SetActive(true);
-        packagesOverlay.transform.SetAsLastSibling();
-        StartCoroutine(UiKit.Fade(packagesOverlay,1f,.15f));
-        StartCoroutine(UiKit.Pop(packagesCard));
     }
 
     void Load(int package)

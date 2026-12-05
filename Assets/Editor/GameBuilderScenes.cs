@@ -525,32 +525,6 @@ public static partial class GameBuilder
         var controller=new GameObject("Menu").AddComponent<MainMenuController>();
         BuildMenuFront(canvas,controller);
 
-        // Pilih kiriman.
-        var (packages,packagesCard)=Overlay(canvas,"Pilih kiriman",new Vector2(1500f,760f));
-        controller.packagesOverlay=packages;
-        controller.packagesCard=packagesCard;
-        Text(packagesCard,"Judul","Choose shipment",50f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(56f,-36f),new Vector2(700f,62f),new Vector2(0f,1f));
-        controller.packagesClose=IconButton(packagesCard,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-28f,-28f),Panel2,Ink);
-        var colors=new[] { Butter,Mint,Hex("#DCD3F2") };
-        controller.packages=new MainMenuController.PackageCard[3];
-        for (int i=0;i<3;i++)
-        {
-            var item=Card(packagesCard,"Kiriman "+(i+1),new Vector2(.5f,.5f),new Vector2((i-1)*470f,-40f),new Vector2(440f,560f),new Vector2(.5f,.5f),Panel2,false);
-            var band=Rect(item,"Pita",new Vector2(.5f,1f),new Vector2(0f,-10f),new Vector2(420f,120f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
-            band.sprite=RoundSprite;
-            band.type=Image.Type.Sliced;
-            band.color=colors[i];
-            var entry=new MainMenuController.PackageCard();
-            entry.title=Text(band.rectTransform,"Judul","Shipment "+(i+1),40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,.5f),new Vector2(26f,14f),new Vector2(380f,50f),new Vector2(0f,.5f));
-            entry.progress=Text(band.rectTransform,"Progres","",22f,Ink,TextAlignmentOptions.Left,FontStyles.Normal,new Vector2(0f,.5f),new Vector2(28f,-26f),new Vector2(380f,30f),new Vector2(0f,.5f));
-            entry.items=Text(item,"Barang","",22f,Muted,TextAlignmentOptions.Center,FontStyles.Italic,new Vector2(.5f,1f),new Vector2(0f,-146f),new Vector2(390f,64f),new Vector2(.5f,1f));
-            entry.tiles=new ElementTile[6];
-            for (int k=0;k<6;k++)
-                entry.tiles[k]=Tile(item,new Vector2(.5f,1f),new Vector2((k%3-1)*112f,-230f-(k/3)*112f),new Vector2(96f,96f),false,false,new Vector2(.5f,1f));
-            entry.play=Button(item,"Main","Play",new Vector2(.5f,0f),new Vector2(0f,28f),new Vector2(360f,72f),true).Item1;
-            controller.packages[i]=entry;
-        }
-
         var card=BuildCard(canvas,null);
         controller.collectionPanel=BuildCollection(canvas,card,null);
         controller.settingsPanel=BuildSettings(canvas);
@@ -567,6 +541,7 @@ public static partial class GameBuilder
         Text(warningCard,"Isi","The experiments in this game are fictional and simplified.\nDo not try cutting, burning, or applying electricity to objects at home.",25f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-196f),new Vector2(600f,120f),new Vector2(.5f,1f));
         controller.warningOk=Button(warningCard,"Mengerti","I understand",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(320f,72f),true).Item1;
         warning.transform.SetAsLastSibling();
+        ComposeTabletopMenu();
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),MenuScene);
     }
 

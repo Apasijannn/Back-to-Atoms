@@ -35,18 +35,17 @@ namespace Urai.Tests
             menu.warningOk.onClick.Invoke();
             yield return new WaitForSeconds(.6f);
             Shot("menu_main");
-            menu.choose.onClick.Invoke();
-            yield return new WaitForSeconds(.6f);
-            Shot("menu_packages");
-            menu.packagesClose.onClick.Invoke();
+            Assert.IsNull(menu.mainPanel.Find("Judul dan navigasi/Pilih kiriman"));
             Progress.Add("C");
             Progress.Add("H");
             menu.collection.onClick.Invoke();
             yield return new WaitForSeconds(.6f);
+            Assert.IsTrue(menu.collectionPanel.overlay.gameObject.activeSelf);
             Shot("menu_collection");
             menu.collectionPanel.Close();
             menu.settings.onClick.Invoke();
             yield return new WaitForSeconds(.6f);
+            Assert.IsTrue(menu.settingsPanel.overlay.gameObject.activeSelf);
             Shot("menu_settings");
             Progress.ResetAll();
         }
