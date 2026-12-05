@@ -1,52 +1,61 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
-// Kartu menu sedikit terangkat dan membesar saat disorot, seperti kartu yang diambil dari meja.
-public class MenuHover : MonoBehaviour,IPointerEnterHandler,IPointerExitHandler
+// Keeps the option aligned with the table when the pointer moves between rows.
+[RequireComponent(typeof(Button))]
+public class MenuHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler,
+    ISelectHandler, IDeselectHandler
 {
-    public float lift=12f;
-    public float scale=1.05f;
-    public float tilt=-2f;
+    public TMP_Text label;
+    public GameObject arrow;
+    public Color idleColor;
+    public Color highlightedColor;
 
-    RectTransform rect;
-    Vector2 home;
-    float amount;
-    bool over;
+    Button button;
+    bool hovered;
+    bool keyboardSelected;
 
-    void Awake()
-    {
-        rect=(RectTransform)transform;
-        home=rect.anchoredPosition;
-    }
+    void Awake() => button = GetComponent<Button>();
+
+    void OnEnable() => Refresh();
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        over=true;
-        Sfx.Play(Sfx.Kind.Soft,.4f);
+        hovered = true;
+        Refresh();
     }
 
-    public void OnPointerExit(PointerEventData eventData) => over=false;
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        hovered = false;
+        Refresh();
+    }
+
+    public void OnSelect(BaseEventData eventData)
+    {
+        keyboardSelected = eventData is AxisEventData;
+        Refresh();
+    }
+
+    public void OnDeselect(BaseEventData eventData)
+    {
+        keyboardSelected = false;
+        Refresh();
+    }
 
     void OnDisable()
     {
-        over=false;
-        amount=0f;
-        if (rect) Apply();
+        hovered = false;
+        keyboardSelected = false;
+        Refresh();
     }
 
-    void Update()
+    void Refresh()
     {
-        float target=over ? 1f : 0f;
-        if (Mathf.Approximately(amount,target)) return;
-        amount=Mathf.MoveTowards(amount,target,Time.unscaledDeltaTime*7f);
-        Apply();
-    }
-
-    void Apply()
-    {
-        float eased=amount*amount*(3f-2f*amount);
-        rect.anchoredPosition=home+Vector2.up*(lift*eased);
-        rect.localScale=Vector3.one*Mathf.Lerp(1f,scale,eased);
-        rect.localRotation=Quaternion.Euler(0f,0f,tilt*eased);
+        bool highlight = (hovered || keyboardSelected) && button.IsInteractable();
+        label.color = highlight ? highlightedColor : idleColor;
+        arrow.SetActive(highlight);
     }
 }

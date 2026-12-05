@@ -37,10 +37,12 @@ namespace Urai.Tests
             Progress.Add("H");
             menu.collection.onClick.Invoke();
             yield return new WaitForSeconds(.6f);
+            Assert.IsTrue(menu.collectionPanel.overlay.gameObject.activeSelf);
             Shot("menu_collection");
             menu.collectionPanel.Close();
             menu.settings.onClick.Invoke();
             yield return new WaitForSeconds(.6f);
+            Assert.IsTrue(menu.settingsPanel.overlay.gameObject.activeSelf);
             Shot("menu_settings");
             Progress.ResetAll();
         }

@@ -25,7 +25,6 @@ namespace Urai.Tests
         public IEnumerator IntroTypingPlaysTicksWithoutPlayerInput()
         {
             Progress.ResetAll();
-            Progress.SelectedPackage=0;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Scene,new LoadSceneParameters(LoadSceneMode.Single));
             var guide=Object.FindFirstObjectByType<TutorialDirector>();
             yield return Wait(() => guide.Step==1);

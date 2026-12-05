@@ -525,13 +525,17 @@ public static partial class GameBuilder
         controller.warning=warning;
         controller.warningCard=warningCard;
         MenuHeader(warningCard,"Before You Begin",106f);
-        MenuIllustration(warningCard,"icon_blender",top,new Vector2(-300f,-267f),new Vector2(215f,225f));
+        var illustration=Rect(warningCard,"icon_blender",top,new Vector2(-300f,-267f),new Vector2(215f,225f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        illustration.sprite=LoadSprite("icon_blender");
+        illustration.preserveAspect=true;
+        illustration.raycastTarget=false;
         var line=Rect(warningCard,"Rule",top,new Vector2(-145f,-268f),new Vector2(2f,235f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         line.color=Hex("#AA9C7D");
         line.raycastTarget=false;
         Text(warningCard,"Isi","The experiments in this game are fictional and simplified.\n\nDo not try cutting, burning, or applying electricity to objects at home.",31f,Ink,TextAlignmentOptions.MidlineLeft,FontStyles.Normal,top,new Vector2(164f,-267f),new Vector2(540f,250f),new Vector2(.5f,.5f));
         controller.warningOk=Button(warningCard,"Mengerti","I understand",new Vector2(.5f,0f),new Vector2(0f,35f),new Vector2(410f,76f),true).Item1;
         warning.transform.SetAsLastSibling();
+        ComposeTabletopMenu();
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),MenuScene);
     }
 

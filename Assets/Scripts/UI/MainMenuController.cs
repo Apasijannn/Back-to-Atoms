@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-// Menu utama: Main, Pilih kiriman, Koleksi, Pengaturan, dan Keluar.
+// Menu utama: Main, Koleksi, Pengaturan, dan Keluar.
 public class MainMenuController : MonoBehaviour
 {
     public RectTransform mainPanel;
