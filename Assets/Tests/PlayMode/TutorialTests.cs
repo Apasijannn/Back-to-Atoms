@@ -213,7 +213,7 @@ namespace Urai.Tests
             yield return Wait(() => !Find("segelas_es").Table.Busy && !Find("garam").Table.Busy);
             var ice=Find("segelas_es");
             interactions.Knife(ice,Interactions.Rule(ice,ToolType.Knife),0f,ice.Table.Bounds.center);
-            Assert.AreEqual("The knife didn't cut the glass of ice.",tools.status.text);
+            Assert.AreEqual("The knife can't cut the glass of ice.",tools.status.text);
             Assert.AreEqual("segelas_es",ice.id);
 
             session.ShowHint();

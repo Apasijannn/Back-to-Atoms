@@ -102,7 +102,6 @@ GameObject:
   - component: {fileID: 1656569987148875200}
   - component: {fileID: 9212265813572594532}
   - component: {fileID: 2194404045793967057}
-  - component: {fileID: 5804615858299732256}
   m_Layer: 0
   m_Name: pisang
   m_TagString: Untagged
@@ -151,22 +150,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Urai.Runtime::Item
   id: pisang
---- !u!114 &5804615858299732256
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2553598073903674222}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f5a1da160989404b8701cca60756e89, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Urai.Runtime::Cuttable
-  pieces: []
-  cutsLeft: 2
-  minWidth: 0.35
-  slideDistance: 0.22
 --- !u!1 &5580535317685392641
 GameObject:
   m_ObjectHideFlags: 0

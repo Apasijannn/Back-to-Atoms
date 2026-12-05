@@ -8,36 +8,49 @@ using UnityEngine.UI;
 public static partial class GameBuilder
 {
     const string PeriodicAssets=TeamPath+"Periodic/";
+    // Model papan di meja. Slot "Board" jadi kayu, "paper" jadi kertas, dan "clip" jadi logam.
+    // Slot model PeriodicClipboard.fbx juga masih dikenali.
+    const string PeriodicModel=PeriodicAssets+"tabel periodik.fbx";
+    // Lebar papan di meja, sama dengan papan PeriodicClipboard.
+    const float PeriodicBoardWidth=1.95f;
+    // Plane di atas kertas yang memuat gambar tabel periodik. Gambarnya diatur di Texture material periodic_print.
+    const string PeriodicSheetName="Gambar tabel periodik";
+    const float PeriodicSheetFill=.94f;
 
     static BoxCollider PlacePeriodicBoard(Transform parent)
     {
-        var asset=AssetDatabase.LoadAssetAtPath<GameObject>(PeriodicAssets+"PeriodicClipboard.fbx");
-        var print=AssetDatabase.LoadAssetAtPath<Texture2D>(PeriodicAssets+"periodic_print.png");
-        if (!asset || !print) throw new InvalidOperationException("Import the PeriodicClipboard FBX and print before building.");
-
         var root=new GameObject("Periodic Table Clipboard");
         root.transform.SetParent(parent,false);
+        var hit=root.AddComponent<BoxCollider>();
+        DressPeriodicBoard(hit,new Vector3(3.15f,0f,-3.05f));
+        return hit;
+    }
+
+    // Memasang model, warna, plane gambar, collider, dan tinggi papan di meja. Isi lama papan dihapus dulu,
+    // jadi bisa dipakai lagi untuk papan yang sudah ada di scene setelah modelnya diganti.
+    static void DressPeriodicBoard(BoxCollider hit,Vector3 spot)
+    {
+        var asset=AssetDatabase.LoadAssetAtPath<GameObject>(PeriodicModel);
+        if (!asset) throw new InvalidOperationException("Import the periodic table FBX before building.");
+
+        var root=hit.gameObject;
+        foreach (var old in root.transform.Cast<Transform>().ToList()) UnityEngine.Object.DestroyImmediate(old.gameObject);
+        root.transform.localPosition=Vector3.zero;
         var model=(GameObject)PrefabUtility.InstantiatePrefab(asset,root.transform);
-        model.transform.localScale=Vector3.one*5.5f;
+        // Penjepit di kiri, sama dengan gambar di panel tabel periodik.
         model.transform.localRotation=Quaternion.Euler(0f,180f,0f);
+        model.transform.localScale*=PeriodicBoardWidth/BoundsOf(model).size.x;
+        // Titik pusat model belum tentu di tengah papan, jadi modelnya digeser ke tengah.
+        var middle=root.transform.InverseTransformPoint(BoundsOf(model).center);
+        model.transform.localPosition-=new Vector3(middle.x,0f,middle.z);
         var wood=Toon("periodic_wood","#896344");
         var paper=Toon("periodic_paper","#F2E2BF");
         var metal=Toon("periodic_clip","#434945");
         var pin=Toon("periodic_rivets","#877963");
-        var face=Toon("periodic_print","#FFFFFF");
-        face.SetTexture("_BaseMap",print);
-        face.SetTextureScale("_BaseMap",new Vector2(.85f,1f));
-        face.SetTextureOffset("_BaseMap",new Vector2(.075f,0f));
-        EditorUtility.SetDirty(face);
-        if (AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(print)) is TextureImporter importer && importer.wrapMode!=TextureWrapMode.Clamp)
-        {
-            importer.wrapMode=TextureWrapMode.Clamp;
-            importer.SaveAndReimport();
-        }
 
         var renderers=model.GetComponentsInChildren<Renderer>();
         var bounds=renderers[0].bounds;
-        bool hasPrint=false;
+        Bounds? sheet=null;
         foreach (var renderer in renderers)
         {
             bounds.Encapsulate(renderer.bounds);
@@ -45,25 +58,71 @@ public static partial class GameBuilder
             for (int i=0;i<materials.Length;i++)
             {
                 string name=materials[i] ? materials[i].name : "";
-                if (name.Contains("Periodic table print",StringComparison.OrdinalIgnoreCase))
+                if (name.Equals("paper",StringComparison.OrdinalIgnoreCase) || name.Contains("Periodic table print",StringComparison.OrdinalIgnoreCase))
                 {
-                    materials[i]=face;
-                    hasPrint=true;
+                    // Permukaan kertas. Plane gambar diletakkan tepat di atasnya.
+                    materials[i]=paper;
+                    var part=SubmeshBounds(renderer,i);
+                    if (sheet is Bounds found)
+                    {
+                        found.Encapsulate(part);
+                        part=found;
+                    }
+                    sheet=part;
                 }
-                else if (name.Contains("walnut",StringComparison.OrdinalIgnoreCase)) materials[i]=wood;
+                else if (name.Contains("walnut",StringComparison.OrdinalIgnoreCase) || name.Equals("Board",StringComparison.OrdinalIgnoreCase)) materials[i]=wood;
                 else if (name.Contains("parchment",StringComparison.OrdinalIgnoreCase)) materials[i]=paper;
                 else if (name.Contains("rivet",StringComparison.OrdinalIgnoreCase)) materials[i]=pin;
                 else materials[i]=metal;
             }
             renderer.sharedMaterials=materials;
         }
-        if (!hasPrint) throw new InvalidOperationException("Clipboard FBX has no periodic print material slot.");
+        if (!(sheet is Bounds area)) throw new InvalidOperationException("Periodic table FBX has no paper material slot.");
+        AddPeriodicSheet(root.transform,area);
 
-        var hit=root.AddComponent<BoxCollider>();
-        hit.center=bounds.center;
+        hit.center=root.transform.InverseTransformPoint(bounds.center);
         hit.size=new Vector3(bounds.size.x,Mathf.Max(.08f,bounds.size.y),bounds.size.z);
-        root.transform.localPosition=new Vector3(3.15f,.026f-bounds.min.y,-3.05f);
-        return hit;
+        root.transform.localPosition=new Vector3(spot.x,.026f-bounds.min.y,spot.z);
+    }
+
+    // Plane tipis di atas kertas. UV plane penuh dari 0 sampai 1, jadi seluruh gambar terlihat di plane.
+    // Gambar bawaan periodic_print.png hanya dipasang kalau Texture material masih kosong, jadi gambar pilihanmu tidak ditimpa Build Game.
+    static void AddPeriodicSheet(Transform root,Bounds area)
+    {
+        var face=Toon("periodic_print","#FFFFFF");
+        if (!face.GetTexture("_BaseMap")) face.SetTexture("_BaseMap",AssetDatabase.LoadAssetAtPath<Texture2D>(PeriodicAssets+"periodic_print.png"));
+        face.SetTextureScale("_BaseMap",Vector2.one);
+        face.SetTextureOffset("_BaseMap",Vector2.zero);
+        EditorUtility.SetDirty(face);
+        var image=face.GetTexture("_BaseMap");
+        if (image && AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(image)) is TextureImporter importer && importer.wrapMode!=TextureWrapMode.Clamp)
+        {
+            importer.wrapMode=TextureWrapMode.Clamp;
+            importer.SaveAndReimport();
+        }
+
+        var sheet=GameObject.CreatePrimitive(PrimitiveType.Quad);
+        sheet.name=PeriodicSheetName;
+        // Klik diterima collider papan, jadi plane tidak boleh punya collider sendiri.
+        UnityEngine.Object.DestroyImmediate(sheet.GetComponent<Collider>());
+        sheet.transform.SetParent(root,false);
+        sheet.transform.SetPositionAndRotation(new Vector3(area.center.x,area.max.y+.004f,area.center.z),Quaternion.Euler(90f,0f,0f));
+        // Sedikit lebih kecil dari kertas supaya sudut kertas yang membulat tetap terlihat.
+        sheet.transform.localScale=new Vector3(area.size.x*PeriodicSheetFill,area.size.z*PeriodicSheetFill,1f);
+        var renderer=sheet.GetComponent<MeshRenderer>();
+        renderer.sharedMaterial=face;
+        renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+    }
+
+    static Bounds SubmeshBounds(Renderer renderer,int slot)
+    {
+        var mesh=renderer.GetComponent<MeshFilter>().sharedMesh;
+        var vertices=mesh.vertices;
+        var matrix=renderer.transform.localToWorldMatrix;
+        var indices=mesh.GetTriangles(slot);
+        var bounds=new Bounds(matrix.MultiplyPoint3x4(vertices[indices[0]]),Vector3.zero);
+        foreach (var index in indices) bounds.Encapsulate(matrix.MultiplyPoint3x4(vertices[index]));
+        return bounds;
     }
 
     static CollectionPanel BuildPeriodicPanel(Transform canvas,CardPopup card,ToolController controller)

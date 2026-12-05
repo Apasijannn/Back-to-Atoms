@@ -61,13 +61,13 @@ public static partial class Catalog
         D("telur_kupas","Peeled egg",Kind.Makanan,Form.Solid,"#FBF8F0")
             .On(Hand,R(Fx.Bounce)).On(Knife,Cut("telur_belah")).On(Blender,Into("bubur_telur"))
             .On(Torch,Char("telur_gosong","gas_belerang"));
-        // Dua belahan dengan kuning yang masih menempel. Diklik, kuningnya lepas.
+        // Pisau berhenti setelah satu belahan. Pakai tangan untuk memisahkan kedua potongan kuning.
         D("telur_belah","Halved egg",Kind.Makanan,Form.Solid,"#FBF8F0")
-            .On(Hand,Open("putih_telur","kuning_telur","putih_telur")).On(Knife,Open("putih_telur","kuning_telur","putih_telur"))
+            .On(Hand,Open("putih_telur","kuning_telur","putih_telur","kuning_telur")).On(Knife,R(Fx.Wobble,"This egg is already cut into halves."))
             .On(Blender,Into("bubur_telur")).On(Torch,Char("putih_telur_gosong","gas_belerang"));
         D("putih_telur","Egg white",Kind.Makanan,Form.Solid,"#FBF8F0")
-            .On(Hand,R(Fx.Bounce)).On(Blender,Into("bubur_telur")).On(Torch,Char("putih_telur_gosong","gas_belerang"));
-        D("kuning_telur","Egg yolk",Kind.Makanan,Form.Solid,"#F6C343").On(Blender,Into("bubur_telur"));
+            .On(Hand,R(Fx.Bounce)).On(Knife,R(Fx.Wobble,"This egg white can't be cut any further.")).On(Blender,Into("bubur_telur")).On(Torch,Char("putih_telur_gosong","gas_belerang"));
+        D("kuning_telur","Egg yolk",Kind.Makanan,Form.Solid,"#F6C343").On(Knife,R(Fx.Wobble,"This yolk can't be cut any further.")).On(Blender,Into("bubur_telur"));
         D("telur_gosong","Charred egg",Kind.Sisa,Form.Solid,"#4A3F37");
         D("putih_telur_gosong","Charred egg white",Kind.Sisa,Form.Solid,"#4A3F37");
         D("cangkang","Eggshell",Kind.Keras,Form.Solid,"#F0E2CB");

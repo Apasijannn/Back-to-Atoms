@@ -9,6 +9,7 @@ public static partial class GameBuilder
 {
     const string MenuFontFolder="Assets/Art/Fonts/";
     static readonly Color MenuCream=Hex("#FFF0D3");
+    static readonly Color MenuForest=Hex("#485334");
     static readonly Color MenuGold=Hex("#FAC775");
 
     [MenuItem("Tools/Back to Atoms/Build Main Menu")]
@@ -159,6 +160,20 @@ public static partial class GameBuilder
         AssetDatabase.AddObjectToAsset(asset.atlasTexture,asset);
         AssetDatabase.AddObjectToAsset(asset.material,asset);
         return asset;
+    }
+
+    static void MenuHeader(RectTransform panel,string title,float height,string subtitle=null)
+    {
+        var top=new Vector2(.5f,1f);
+        var header=Card(panel,"Olive header",top,Vector2.zero,new Vector2(panel.sizeDelta.x,height),top,MenuForest,false);
+        header.Find("Isi").GetComponent<Image>().raycastTarget=false;
+        var edge=Rect(header,"Straight lower edge",new Vector2(.5f,0f),Vector2.zero,new Vector2(panel.sizeDelta.x,20f),new Vector2(.5f,0f)).gameObject.AddComponent<Image>();
+        edge.color=MenuForest;
+        edge.raycastTarget=false;
+        var heading=Text(header,"Title",title,54f,MenuCream,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(0f,-13f),new Vector2(panel.sizeDelta.x-160f,64f),top);
+        ApplyHudFont(heading.transform);
+        if (subtitle!=null)
+            Text(header,"Subtitle",subtitle,28f,MenuCream,TextAlignmentOptions.Center,FontStyles.Normal,top,new Vector2(0f,-79f),new Vector2(panel.sizeDelta.x-140f,44f),top);
     }
 
     static void BuildMenuFront(Transform canvas,MainMenuController controller)

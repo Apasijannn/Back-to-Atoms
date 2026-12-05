@@ -133,7 +133,6 @@ GameObject:
   - component: {fileID: 4729368184745702212}
   - component: {fileID: 8790958651598725206}
   - component: {fileID: 9149373296112849153}
-  - component: {fileID: 1669397380995515505}
   m_Layer: 0
   m_Name: telur_matang
   m_TagString: Untagged
@@ -182,19 +181,3 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Urai.Runtime::Item
   id: telur_matang
---- !u!114 &1669397380995515505
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8062047796904973452}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f5a1da160989404b8701cca60756e89, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Urai.Runtime::Cuttable
-  pieces: []
-  cutsLeft: 2
-  minWidth: 0.35
-  slideDistance: 0.22

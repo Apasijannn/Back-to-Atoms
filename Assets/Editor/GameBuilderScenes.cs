@@ -478,22 +478,39 @@ public static partial class GameBuilder
         return panel;
     }
 
-    static SettingsPanel BuildSettings(Transform canvas)
+    static SettingsPanel BuildSettings(Transform canvas,bool menu=false)
     {
-        var (overlay,card)=Overlay(canvas,"Pengaturan",new Vector2(600f,600f));
+        var (overlay,card)=Overlay(canvas,"Pengaturan",new Vector2(menu ? 690f : 600f,600f));
         var panel=overlay.gameObject.AddComponent<SettingsPanel>();
         panel.overlay=overlay;
         panel.card=card;
-        Text(card,"Judul","Settings",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-36f),new Vector2(520f,60f),new Vector2(.5f,1f));
-        Text(card,"Label musik","Music",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-140f),new Vector2(200f,40f),new Vector2(0f,.5f));
-        panel.music=Slider(card,new Vector2(80f,-140f));
-        Text(card,"Label efek","Sound effects",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-220f),new Vector2(200f,40f),new Vector2(0f,.5f));
-        panel.effects=Slider(card,new Vector2(80f,-220f));
-        var (reset,resetLabel)=Button(card,"Hapus progres","Reset progress",new Vector2(.5f,1f),new Vector2(0f,-310f),new Vector2(300f,64f),false);
+        var top=new Vector2(.5f,1f);
+        if (menu) MenuHeader(card,"Settings",86f);
+        else Text(card,"Judul","Settings",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(0f,-36f),new Vector2(520f,60f),top);
+        Text(card,"Label musik","Music",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,top,new Vector2(-244f,-142f),new Vector2(200f,40f),new Vector2(0f,.5f));
+        panel.music=Slider(card,new Vector2(80f,-142f));
+        Text(card,"Label efek","Sound effects",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,top,new Vector2(-244f,-215f),new Vector2(200f,40f),new Vector2(0f,.5f));
+        panel.effects=Slider(card,new Vector2(80f,-215f));
+        if (menu)
+        {
+            foreach (var slider in new[] { panel.music,panel.effects })
+            {
+                slider.GetComponent<RectTransform>().sizeDelta=new Vector2(220f,23f);
+                slider.fillRect.GetComponent<Image>().color=MenuForest;
+                slider.handleRect.GetComponent<Image>().color=MenuForest;
+                slider.transform.Find("Background").GetComponent<Image>().color=Hex("#D3C4A5");
+            }
+            panel.musicPercent=Text(card,"Music amount","",24f,Ink,TextAlignmentOptions.Right,FontStyles.Bold,top,new Vector2(249f,-142f),new Vector2(78f,40f),new Vector2(.5f,.5f));
+            panel.effectsPercent=Text(card,"Effects amount","",24f,Ink,TextAlignmentOptions.Right,FontStyles.Bold,top,new Vector2(249f,-215f),new Vector2(78f,40f),new Vector2(.5f,.5f));
+            var rule=Rect(card,"Rule",top,new Vector2(0f,-266f),new Vector2(580f,2f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+            rule.color=Hex("#A89D7E");
+            rule.raycastTarget=false;
+        }
+        var (reset,resetLabel)=Button(card,"Hapus progres","Reset progress",top,new Vector2(0f,menu ? -400f : -310f),new Vector2(340f,64f),false);
         panel.reset=reset;
         panel.resetLabel=resetLabel;
-        panel.tutorial=Button(card,"Ulangi tutorial","Replay tutorial",new Vector2(.5f,1f),new Vector2(0f,-390f),new Vector2(300f,64f),false).Item1;
-        panel.close=Button(card,"Selesai","Done",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(300f,72f),true).Item1;
+        panel.tutorial=Button(card,"Ulangi tutorial","Replay tutorial",top,new Vector2(0f,menu ? -318f : -390f),new Vector2(340f,64f),false).Item1;
+        panel.close=Button(card,"Selesai","Done",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(340f,72f),true).Item1;
         return panel;
     }
 

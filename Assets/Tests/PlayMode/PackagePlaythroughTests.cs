@@ -85,12 +85,9 @@ namespace Urai.Tests
                 Physics.SyncTransforms();
                 point=tools.gameCamera.WorldToScreenPoint(board.bounds.center);
                 tools.HandlePointer(point,true,true,false,false);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"Pressing should still allow a drag.");
                 tools.HandlePointer(point,false,false,true,false);
-                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"A single click must not open the clipboard.");
-                tools.HandlePointer(point,true,true,false,false);
-                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"The second press should still allow a drag.");
-                tools.HandlePointer(point,false,false,true,false);
-                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A double click should open the clipboard.");
+                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A single click should open the clipboard.");
                 Assert.IsTrue(tools.Locked);
                 var magnesium=panel.tiles.Single(t => t.Info.symbol=="Mg");
                 Assert.AreEqual(Elements.Get("Mg").color,magnesium.background.color);
@@ -107,6 +104,106 @@ namespace Urai.Tests
                 Progress.SelectedPackage=previousPackage;
                 if (added) Progress.Found.Remove("Mg");
             }
+        }
+
+        [UnityTest]
+        public IEnumerator MatchboxStripsLandFlat()
+        {
+            int previousPackage=Progress.SelectedPackage;
+            Progress.SelectedPackage=1;
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var interactions=Interactions.Instance;
+                var sleeve=interactions.Spawn("bungkus_korek",new Vector3(-1.5f,0f,-1.5f));
+                interactions.Knife(sleeve,Catalog.Rule(sleeve.Def,ToolType.Knife),sleeve.transform.position.x,sleeve.transform.position);
+                var strips=interactions.itemsRoot.GetComponentsInChildren<Item>().Single(i => i.id=="kertas_gosok");
+                yield return new WaitForSeconds(.75f);
+                Assert.IsFalse(strips.Table.Busy);
+                var bounds=strips.Table.Bounds;
+                Assert.Less(bounds.size.y,.02f,"The wide faces of both strips should lie flat.");
+                var mat=GameObject.Find("Alas potong").GetComponent<Renderer>();
+                Assert.AreEqual(mat.bounds.max.y,bounds.min.y,.006f,"The strips should sit on top of the cutting mat.");
+                Assert.Less(bounds.size.z,.51f,"The strips should land close together.");
+                if (SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null) Shot("p2_striker_strips_flat");
+            }
+            finally { Progress.SelectedPackage=previousPackage; }
+        }
+
+        [UnityTest]
+        public IEnumerator EggKnifeStopsAtTwoHalves()
+        {
+            int previousPackage=Progress.SelectedPackage;
+            Progress.SelectedPackage=1;
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var interactions=Interactions.Instance;
+                var egg=interactions.Spawn("telur_kupas",new Vector3(-1.5f,0f,-1.5f));
+                CutWithKnife(interactions,egg);
+                yield return new WaitForSeconds(.4f);
+                var halves=interactions.itemsRoot.GetComponentsInChildren<Item>().Single(item => item.id=="telur_belah");
+                Assert.AreSame(halves,halves.Table.Item);
+                Assert.AreEqual("Halved egg",halves.Table.Item.Def.name);
+                Assert.AreEqual(2,halves.transform.GetComponentsInChildren<Transform>().Count(part => part.name.StartsWith("Belahan ")));
+
+                CutWithKnife(interactions,halves);
+                Assert.AreEqual("This egg is already cut into halves.",Object.FindFirstObjectByType<ToolController>().status.text);
+                yield return new WaitForSeconds(.4f);
+                Assert.IsTrue(halves && !halves.Leaving,"A second knife hit must leave the two halves intact.");
+                interactions.Hand(halves,halves.transform.position);
+                yield return new WaitForSeconds(.9f);
+                var parts=interactions.itemsRoot.GetComponentsInChildren<Item>();
+                foreach (var id in new[] {"putih_telur","kuning_telur"})
+                {
+                    var pair=parts.Where(part => part.id==id).ToArray();
+                    Assert.AreEqual(2,pair.Length,id);
+                    foreach (var part in pair)
+                    {
+                        Assert.AreSame(part,part.Table.Item);
+                        CutWithKnife(interactions,part);
+                        Assert.IsFalse(part.Leaving,"Separated egg parts must not split again.");
+                        StringAssert.Contains("can't be cut any further",Object.FindFirstObjectByType<ToolController>().status.text);
+                    }
+                }
+            }
+            finally { Progress.SelectedPackage=previousPackage; }
+        }
+
+        [UnityTest]
+        public IEnumerator BananaSlicesKeepItemIdentity()
+        {
+            int previousPackage=Progress.SelectedPackage;
+            Progress.SelectedPackage=1;
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var interactions=Interactions.Instance;
+                foreach (var id in new[] {"daging_pisang","kulit_pisang"})
+                {
+                    var original=interactions.Spawn(id,new Vector3(-2f,0f,-2f));
+                    CutWithKnife(interactions,original);
+                    yield return new WaitForSeconds(.4f);
+                    var pieces=interactions.itemsRoot.GetComponentsInChildren<Item>().Where(piece => piece.id==id).ToArray();
+                    Assert.AreEqual(2,pieces.Length,id);
+                    foreach (var piece in pieces)
+                    {
+                        Assert.AreSame(piece,piece.Table.Item,"Runtime slices must be recognized by table tools.");
+                        Assert.AreEqual(Catalog.Get(id).name,piece.Table.Item.Def.name);
+                        Assert.AreEqual(1,piece.GetComponent<Cuttable>().cutsLeft);
+                    }
+                }
+            }
+            finally { Progress.SelectedPackage=previousPackage; }
+        }
+
+        static void CutWithKnife(Interactions interactions,Item item)
+        {
+            var point=item.Table.Bounds.center;
+            interactions.Knife(item,Catalog.Rule(item.Def,ToolType.Knife),point.x,point);
         }
 
         IEnumerator Solve(int package)

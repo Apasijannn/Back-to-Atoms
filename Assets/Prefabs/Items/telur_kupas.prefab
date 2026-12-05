@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 604277826713230133}
   - component: {fileID: 7172876410329292850}
   - component: {fileID: 7607455721288341528}
-  - component: {fileID: 2107379402913082499}
   m_Layer: 0
   m_Name: telur_kupas
   m_TagString: Untagged
@@ -60,22 +59,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Urai.Runtime::Item
   id: telur_kupas
---- !u!114 &2107379402913082499
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4148265643490728574}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 3f5a1da160989404b8701cca60756e89, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Urai.Runtime::Cuttable
-  pieces: []
-  cutsLeft: 2
-  minWidth: 0.35
-  slideDistance: 0.22
 --- !u!1 &4331618279817774883
 GameObject:
   m_ObjectHideFlags: 0

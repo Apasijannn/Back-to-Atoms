@@ -183,7 +183,7 @@ public class TutorialDirector : MonoBehaviour
         yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it. Check both clips.");
         yield return Show(Rect(hud.cleanButton),"Clean up","Clear ash and other unusable leftovers.");
         yield return Show(null,"Periodic Table",
-            "Drag the clipboard to move it. Double-click it to see all elements.");
+            "Drag the clipboard to move it. Click it to see all elements.");
 
         // Tabel periodik: panel koleksi dibuka sebentar.
         yield return Show(Rect(hud.collectionButton),"Collection","Open your periodic table.");

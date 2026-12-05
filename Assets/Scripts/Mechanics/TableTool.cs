@@ -5,7 +5,7 @@ using UnityEngine.Rendering;
 // Alat di meja. Pivot-nya ada di gagang, sedangkan Tip adalah ujung yang mengikuti kursor.
 public class TableTool : MonoBehaviour
 {
-    // Alat yang dipegang digeser mendekati kamera supaya selalu terlihat di depan barang.
+    // Alat yang dipegang digeser mendekati kamera supaya selalu terlihat di depan barang. Lihat Follow.
     const float CameraOffset=4f;
 
     public ToolType type;
@@ -24,8 +24,12 @@ public class TableTool : MonoBehaviour
     // Alat sudah diam di tempatnya di meja. Badan baterai tetap di meja walaupun capitnya dipegang.
     public bool Resting => (!Held || Battery) && landing==null && (transform.position-restPosition).sqrMagnitude<.0001f;
 
+    // Ukuran asli alat. Alat yang dipegang diperkecil, lihat Follow.
+    public Vector3 RestScale => restScale;
+
     Vector3 restPosition;
     Quaternion restRotation;
+    Vector3 restScale;
     Vector3 lastTarget;
     float tilt;
     float swing;
@@ -37,6 +41,13 @@ public class TableTool : MonoBehaviour
         Battery=GetComponent<BatteryRig>();
         restPosition=transform.position;
         restRotation=transform.rotation;
+        restScale=transform.localScale;
+        // Api ikut mengecil bersama blowtorch yang dipegang.
+        if (flame)
+        {
+            var main=flame.main;
+            main.scalingMode=ParticleSystemScalingMode.Hierarchy;
+        }
         SetFlame(false);
     }
 
@@ -53,6 +64,7 @@ public class TableTool : MonoBehaviour
         SetFlame(false);
         SetHeld(false);
         transform.SetPositionAndRotation(restPosition,restRotation);
+        transform.localScale=restScale;
     }
 
     // Alat dilepas dari tangan, lalu turun dan jatuh ke tempat barunya di meja.
@@ -69,12 +81,14 @@ public class TableTool : MonoBehaviour
     {
         var fromPosition=transform.position;
         var fromRotation=transform.rotation;
+        var fromScale=transform.localScale;
         for (float t=0f;t<1f;)
         {
             t=Mathf.Min(1f,t+Time.deltaTime/.25f);
             // Makin cepat menjelang meja, seperti jatuh.
             float fall=t*t;
             transform.SetPositionAndRotation(Vector3.Lerp(fromPosition,restPosition,fall),Quaternion.Slerp(fromRotation,restRotation,fall));
+            transform.localScale=Vector3.Lerp(fromScale,restScale,fall);
             yield return null;
         }
         landing=null;
@@ -109,6 +123,7 @@ public class TableTool : MonoBehaviour
         if (Held) return;
         StopLanding();
         transform.SetPositionAndRotation(position,restRotation);
+        transform.localScale=restScale;
     }
 
     void SetHeld(bool held)
@@ -123,8 +138,9 @@ public class TableTool : MonoBehaviour
             foreach (var part in GetComponentsInChildren<MeshRenderer>()) part.shadowCastingMode=held ? ShadowCastingMode.Off : ShadowCastingMode.On;
     }
 
-    public void Follow(Vector3 target,Transform view)
+    public void Follow(Vector3 target,Camera camera)
     {
+        var view=camera.transform;
         if (Battery)
         {
             Battery.Hover(target,view);
@@ -134,7 +150,19 @@ public class TableTool : MonoBehaviour
         lastTarget=target;
         tilt=Mathf.Lerp(tilt,Mathf.Clamp(-speed*1.2f,-10f,10f),1f-Mathf.Exp(-12f*Time.deltaTime));
         var rotation=view.rotation*Quaternion.Euler(0f,0f,heldAngle+tilt);
-        var tipPosition=target+view.right*tipOffset.x+view.up*tipOffset.y-view.forward*CameraOffset;
+        // Tempat ujung alat kalau alat berada tepat di titik yang ditunjuk kursor.
+        var tipPosition=target+view.right*tipOffset.x+view.up*tipOffset.y;
+        float scale=1f;
+        if (camera.orthographic) tipPosition-=view.forward*CameraOffset;
+        else
+        {
+            // Kamera perspektif: alat didekatkan ke kamera di sepanjang garis pandang, lalu diperkecil dengan perbandingan yang sama.
+            // Di layar ukuran dan tempatnya sama dengan alat di titik kursor, tetapi alat tetap tergambar di depan barang.
+            float depth=Vector3.Dot(tipPosition-view.position,view.forward);
+            scale=Mathf.Max(.2f,(depth-CameraOffset)/depth);
+            tipPosition=view.position+(tipPosition-view.position)*scale;
+        }
+        transform.localScale=restScale*scale;
         var tipLocal=Vector3.Scale(transform.InverseTransformPoint(tip.position),transform.lossyScale);
         // Ayunan ditambahkan terakhir supaya porosnya tetap di gagang.
         transform.SetPositionAndRotation(tipPosition-rotation*tipLocal,rotation*Quaternion.Euler(0f,0f,swing));

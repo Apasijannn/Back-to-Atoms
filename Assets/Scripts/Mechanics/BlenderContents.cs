@@ -90,7 +90,8 @@ public class BlenderContents : MonoBehaviour
     {
         if (phase!=Phase.Empty) return "The Blender still has something inside";
         if (machine.IsOn) return "Turn off the Blender first";
-        if (!item.Item || item.Item.Def==null) return "The box is too big for the Blender";
+        if (!item.Item || item.Item.Def==null)
+            return item.Opener ? "The box is too big for the Blender" : "This object can't go in the Blender";
         var rule=Catalog.Rule(item.Item.Def,ToolType.Blender);
         return rule.change==Change.Reject ? rule.message : null;
     }
