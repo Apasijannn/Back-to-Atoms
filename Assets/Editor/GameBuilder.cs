@@ -334,6 +334,8 @@ public static partial class GameBuilder
         if (source.HasProperty("_BaseMap") && source.GetTexture("_BaseMap"))
         {
             result.SetTexture("_BaseMap",source.GetTexture("_BaseMap"));
+            // Warna asli texture yang dipakai. Warna dasar FBX (mis. merah kaleng) akan menimpa tulisan putih di label.
+            result.SetColor("_BaseColor",Color.white);
             EditorUtility.SetDirty(result);
         }
         return result;

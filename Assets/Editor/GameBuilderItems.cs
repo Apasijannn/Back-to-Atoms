@@ -119,7 +119,7 @@ public static partial class GameBuilder
             case "pasta_kering": return Lumps("#E9EEF0");
             case "pasta_leleh": return Puddle(def,"05",.2f);
             case "pasta_leleh_wadah": return Puddle(def,"05",.2f);
-            case "kaleng_soda": return Fitted(TeamNode("can.fbx","can"),1.1f);
+            case "kaleng_soda": return Fitted(FacingCamera(TeamNode("can.fbx","can")),1.1f);
             case "kaleng_tanpa_cat": return PlainCan(Fitted(TeamNode("can.fbx","can"),1.1f));
             case "potongan_kaleng": return Can(true,.45f);
             case "potongan_tanpa_cat": return Can(false,.45f);
@@ -498,12 +498,20 @@ public static partial class GameBuilder
         return model;
     }
 
-    // Tulisan SOAP belum punya material, dan modelnya diputar supaya tulisan terbaca dari kamera.
+    // Tulisan SOAP memakai material dari model tim (hijau toska tua) supaya kontras dengan sabun mint.
+    // Modelnya diputar supaya tulisan terbaca dari kamera.
     static GameObject Soap()
     {
-        var model=Unpainted(TeamNode("soap.fbx","Cube.001","Text"),"Text",Toon("sabun_tulisan","#E8F7F1"));
+        var model=TeamNode("soap.fbx","Cube.001","Text");
         model.transform.Rotate(0f,180f,0f,Space.World);
         return Fitted(model,.95f);
+    }
+
+    // Tulisan "Boba Bola" hanya ada di satu sisi kaleng; diputar supaya menghadap kamera.
+    static GameObject FacingCamera(GameObject model)
+    {
+        model.transform.Rotate(0f,180f,0f,Space.World);
+        return model;
     }
 
     // Kaleng yang catnya sudah terbakar: label diganti aluminium polos.
