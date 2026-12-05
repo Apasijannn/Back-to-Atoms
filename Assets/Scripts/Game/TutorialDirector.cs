@@ -50,12 +50,12 @@ public class TutorialDirector : MonoBehaviour
 
     static readonly (string title,string body)[] IntroPages=
     {
-        ("Welcome to Back to Atoms!",
-         "Use the tools in this lab to discover the <b>chemical elements</b> inside everyday objects."),
+        ("Back to Atoms",
+         "Break down everyday objects to discover their <b>elements</b>."),
         ("Your goal",
-         "Find <b>6 elements</b> in each shipment to complete your collection of <b>18 elements</b>. Try any tool at your own pace. There's no time limit."),
+         "Find <b>6 elements</b> per shipment, <b>18</b> in all. There's no time limit."),
         ("How to play",
-         "In Shipment 1, we'll break down a <b>banana</b> together to find carbon. Then you can explore the other items."),
+         "Find <b>carbon</b> in a banana, then explore on your own."),
     };
 
     void Awake() => cameraSize=gameCamera.orthographicSize;
@@ -165,22 +165,22 @@ public class TutorialDirector : MonoBehaviour
     {
         Current=Phase.Tour;
         yield return Show(Rect(tools.knifeButton.transform.parent),"Toolbar",
-            "Click a tool or press <b>1–4</b> to bring it out on the right side of the table.");
-        yield return Show(Rect(tools.knifeButton),"Knife  ·  1","Click an item to <b>cut</b> it or open its wrapper.");
-        yield return Show(Rect(tools.torchButton),"Blowtorch  ·  2","<b>Click and hold</b> to heat an item until it chars, melts, or evaporates.");
-        yield return Show(Rect(tools.blenderButton),"Blender  ·  3","Drag an item into the Blender, then press its button to <b>grind</b> the item.");
-        yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid or melted material to <b>separate</b> it. The − and + clips give different results.");
-        yield return Show(Rect(hud.cleanButton),"Clean up","Clears leftovers such as ash and fragments that you can't process any further.");
+            "Click a tool or press <b>1–4</b>.");
+        yield return Show(Rect(tools.knifeButton),"Knife  ·  1","Click an item to <b>cut</b> it open or slice it.");
+        yield return Show(Rect(tools.torchButton),"Blowtorch  ·  2","<b>Click and hold</b> to heat an item.");
+        yield return Show(Rect(tools.blenderButton),"Blender  ·  3","<b>Drag</b> an item in, then press the button.");
+        yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it. Check both clips.");
+        yield return Show(Rect(hud.cleanButton),"Clean up","Clear ash and other unusable leftovers.");
         yield return Show(Rect(hud.title.transform.parent),"Target elements",
-            "Shipment 1 has six target elements. Each tile gains color when you find its element.");
+            "Tiles light up as you find elements.");
 
         // Tabel periodik: panel koleksi dibuka sebentar.
-        yield return Show(Rect(hud.collectionButton),"Collection","Click to open your element collection.");
+        yield return Show(Rect(hud.collectionButton),"Collection","Open your periodic table.");
         collection.Open();
         tools.Locked=true;
         yield return new WaitForSeconds(.3f);
         yield return Show(collection.card,"Periodic table",
-            "There are 18 elements to collect. Click a colored tile to open its card.");
+            "Click a colored tile to read its card.");
         collection.overlay.gameObject.SetActive(false);
 
         // Contoh kartu unsur.
@@ -192,13 +192,13 @@ public class TutorialDirector : MonoBehaviour
         tools.Locked=true;
         yield return new WaitForSeconds(.3f);
         yield return Show(cards.card,"Element card",
-            "The card shows the element's atomic number, group, and where you found it.");
+            "See the element's number, group, and source.");
         cards.overlay.gameObject.SetActive(false);
         badge.SetActive(true);
 
-        yield return Show(Rect(hud.hintButton),"Hint","Stuck? The <b>?</b> button suggests a tool and an item to try.");
-        yield return Show(Rect(hud.pauseButton),"Menu","Pause the game, restart the shipment, adjust the sound, or return to the main menu.");
-        yield return Show(Rect(tools.status.transform.parent),"Tool status","Look here for instructions on using the tool you're holding.");
+        yield return Show(Rect(hud.hintButton),"Hint","Press <b>?</b> for a clue. Press again for the tool.");
+        yield return Show(Rect(hud.pauseButton),"Menu","Pause, restart, or adjust sound.");
+        yield return Show(Rect(tools.status.transform.parent),"Tool status","Tool controls and experiment results appear here.");
         spotlight.Hide();
     }
 
@@ -206,37 +206,37 @@ public class TutorialDirector : MonoBehaviour
     IEnumerator Demo()
     {
         Current=Phase.Demo;
-        yield return Show(null,"Time to try it!",
-            "Follow the highlights to break down the <b>banana</b> and discover <b>carbon (C)</b>.");
+        yield return Show(null,"Find carbon",
+            "Follow the highlights to break down a <b>banana</b>.");
         tools.Locked=false;
 
         var box=session.DeliverTutorialBanana();
         yield return new WaitForSeconds(.6f);
-        Guide(() => box ? World(box.Bounds) : null,"Open the shipment","<b>Click</b> the box to open it. You use the Hand when you aren't holding a tool.");
+        Guide(() => box ? World(box.Bounds) : null,"Open the shipment","<b>Click</b> the box.");
         yield return Until(() => Find("pisang"));
         yield return new WaitForSeconds(1.2f);
 
-        Guide(() => World(Find("pisang")),"Peel the banana","<b>Click</b> the banana with the Hand to peel it. You can also <b>drag</b> items around the table.");
+        Guide(() => World(Find("pisang")),"Peel the banana","<b>Click</b> to peel. Drag to move items.");
         yield return Until(() => Find("kulit_pisang"),Ensure("pisang"));
         yield return new WaitForSeconds(1f);
 
-        Guide(() => UiRect(tools.torchButton),"Pick up the Blowtorch","Click the <b>Blowtorch</b> button or press <b>2</b>.");
+        Guide(() => UiRect(tools.torchButton),"Pick up the Blowtorch","Click the tool or press <b>2</b>.");
         yield return Until(() => tools.ActiveType==ToolType.Torch);
 
         Guide(() => World(Find("kulit_pisang") ?? Find("daging_pisang")),"Char the peel",
-            "<b>Click and hold</b> on the banana peel until it turns to charcoal. You can release and resume where you left off.");
+            "<b>Click and hold</b> until the peel turns to charcoal.");
         yield return Until(() => FindAny("arang_kulit","arang_daging","arang_pisang"),Ensure("kulit_pisang","daging_pisang","arang_kulit","arang_daging"));
 
-        Guide(null,"Return to Hand","<b>Right-click</b> or press <b>Esc</b> to put down the tool.",false);
+        Guide(null,"Return to Hand","Right-click or press Esc to put the tool down.",false);
         yield return Until(() => tools.ActiveType==ToolType.Hand);
 
-        Guide(() => UiRect(tools.blenderButton),"Bring out the Blender","Click the <b>Blender</b> button or press <b>3</b>.");
+        Guide(() => UiRect(tools.blenderButton),"Bring out the Blender","Click the tool or press <b>3</b>.");
         yield return Until(() => tools.Blender);
         yield return new WaitForSeconds(.4f);
 
         tools.KeepDraggingOverUi=true;
         Guide(() => World(FindAny("arang_kulit","arang_daging","arang_pisang")),"Grind the charcoal",
-            "<b>Drag</b> the charcoal into the Blender jar, then <b>click the button</b> on its base.",
+            "<b>Drag</b> the charcoal into the jar, then click the base button.",
             secondTarget: () => World(tools.Blender));
         yield return Until(() => announced.Contains("serbuk_arang"),Ensure("arang_kulit","arang_daging","arang_pisang"));
         tools.KeepDraggingOverUi=false;

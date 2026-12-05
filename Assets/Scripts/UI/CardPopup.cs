@@ -21,7 +21,7 @@ public class CardPopup : MonoBehaviour
     public Button close;
     public ToolController tools;
 
-    readonly Queue<ElementInfo> queue=new Queue<ElementInfo>();
+    readonly Queue<(ElementInfo info,string path)> queue=new Queue<(ElementInfo,string)>();
 
     public bool Showing => overlay.gameObject.activeSelf;
 
@@ -31,9 +31,9 @@ public class CardPopup : MonoBehaviour
         // Panel ada di objek overlay yang awalnya mati, jadi Awake baru jalan saat panel pertama dibuka.
     }
 
-    public void Enqueue(ElementInfo info)
+    public void Enqueue(ElementInfo info,string path=null)
     {
-        queue.Enqueue(info);
+        queue.Enqueue((info,path));
         if (!Showing) Next();
     }
 
@@ -44,13 +44,14 @@ public class CardPopup : MonoBehaviour
             Hide();
             return;
         }
-        Display(queue.Dequeue(),true);
+        var (info,path)=queue.Dequeue();
+        Display(info,true,path);
     }
 
     // Kartu dari koleksi: tanpa label baru dan tanpa antrean.
     public void Show(ElementInfo info) => Display(info,false);
 
-    void Display(ElementInfo info,bool isNew)
+    void Display(ElementInfo info,bool isNew,string path=null)
     {
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
@@ -65,7 +66,11 @@ public class CardPopup : MonoBehaviour
         elementName.text=info.name;
         group.text=info.group.ToUpperInvariant();
         group.color=UiKit.InkOn(light);
-        found.text=info.found;
+        found.enableAutoSizing=!string.IsNullOrEmpty(path);
+        found.fontSizeMin=16f;
+        found.fontSizeMax=25f;
+        found.fontSize=25f;
+        found.text=path ?? info.found;
         note.text="Note: "+info.note;
         badge.gameObject.SetActive(isNew);
         buttonLabel.text=isNew && queue.Count>0 ? "Next card" : isNew ? "Save to collection" : "Close";

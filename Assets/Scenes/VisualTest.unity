@@ -506,40 +506,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 8
@@ -627,11 +627,11 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Karung tertutup
+  - name: Sealed sack
     parts:
     - Pupuk_KarungTertutup
     - Pupuk_Daun
-  - name: Karung kosong
+  - name: Empty sack
     parts:
     - Pupuk_KarungKosong
     - Pupuk_KarungKosong_Daun
@@ -753,20 +753,20 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Tube isi
+  - name: Full tube
     parts:
     - PastaGigi_Tube
     - PastaGigi_Tutup
-  - name: Tube kosong
+  - name: Empty tube
     parts:
     - PastaGigi_TubeKosong
-  - name: Tutup
+  - name: Lid
     parts:
     - PastaGigi_Tutup
-  - name: Pasta
+  - name: Paste
     parts:
     - PastaGigi_Pasta
-  - name: Objek lain
+  - name: Other parts
     parts:
     - Cylinder
     - Toothpaste_tube
@@ -822,10 +822,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Gelas es
+  - name: Glass of ice
     parts:
     - GlassCup_Ice
-  - name: Gelas air
+  - name: Glass of water
     parts:
     - GlassCup_Water
   current: 1
@@ -1294,15 +1294,15 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan
+  - name: Body
     parts:
     - Badan
     - Kutub_plus
     - Kutub_minus
-  - name: Capit merah
+  - name: Red clip
     parts:
     - capit_merah
-  - name: Capit hitam
+  - name: Black clip
     parts:
     - capit_hitam
   current: -1
@@ -1363,7 +1363,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kaca
+  m_text: Glass
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1544,7 +1544,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Korek
+  m_text: Matchbox
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -1809,13 +1809,13 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Pisang utuh
+  - name: Whole banana
     parts:
     - Pisang_Utuh
-  - name: Daging
+  - name: Flesh
     parts:
     - Pisang_Daging
-  - name: Kulit
+  - name: Peel
     parts:
     - Pisang_KulitBawah
     - Pisang_Kulit_1
@@ -1954,7 +1954,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "09 \u2022 Arloji | Kaca cair"
+  m_text: "09 \u2022 Watch glass | Molten glass"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2129,20 +2129,20 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Tube isi
+  - name: Full tube
     parts:
     - PastaGigi_Tube
     - PastaGigi_Tutup
-  - name: Tube kosong
+  - name: Empty tube
     parts:
     - PastaGigi_TubeKosong
-  - name: Tutup
+  - name: Lid
     parts:
     - PastaGigi_Tutup
-  - name: Pasta
+  - name: Paste
     parts:
     - PastaGigi_Pasta
-  - name: Objek lain
+  - name: Other parts
     parts:
     - Cylinder
     - Toothpaste_tube
@@ -2198,19 +2198,19 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Telur
+  - name: Egg
     parts:
     - telur
-  - name: Telur kupas
+  - name: Peeled egg
     parts:
     - kupas
-  - name: Belahan
+  - name: Egg half
     parts:
     - putih
-  - name: Kuning
+  - name: Yolk
     parts:
     - yellow
-  - name: Cangkang
+  - name: Shell
     parts:
     - shell
   current: 2
@@ -2634,7 +2634,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Daging
+  m_text: Flesh
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2815,7 +2815,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Karung kosong
+  m_text: Empty sack
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -2990,20 +2990,20 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Tube isi
+  - name: Full tube
     parts:
     - PastaGigi_Tube
     - PastaGigi_Tutup
-  - name: Tube kosong
+  - name: Empty tube
     parts:
     - PastaGigi_TubeKosong
-  - name: Tutup
+  - name: Lid
     parts:
     - PastaGigi_Tutup
-  - name: Pasta
+  - name: Paste
     parts:
     - PastaGigi_Pasta
-  - name: Objek lain
+  - name: Other parts
     parts:
     - Cylinder
     - Toothpaste_tube
@@ -3526,40 +3526,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 5
@@ -3647,18 +3647,18 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Korek
+  - name: Matchbox
     parts:
     - Korek
-  - name: Selongsong
+  - name: Sleeve
     parts:
     - Korek_Selongsong
     - Korek_Label
     - Korek_Logo
-  - name: Laci
+  - name: Tray
     parts:
     - Korek_Laci
-  - name: Batang korek
+  - name: Matchsticks
     parts:
     - Korek_Batang_1
     - Korek_Batang_2
@@ -3680,10 +3680,10 @@ MonoBehaviour:
     - Korek_Batang_18
     - Korek_Batang_19
     - Korek_Batang_20
-  - name: Kertas gosok
+  - name: Striker strip
     parts:
     - Korek_KertasGosok
-  - name: Objek lain
+  - name: Other parts
     parts:
     - LaciKorek
     - SelongsongKorek
@@ -3778,7 +3778,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lampu indikator
+  m_text: Indicator lamp
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -3959,7 +3959,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kulit
+  m_text: Peel
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -4344,40 +4344,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 3
@@ -4438,7 +4438,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "07 \u2022 Arloji | Bubur pisang"
+  m_text: "07 \u2022 Watch glass | Banana mash"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5040,7 +5040,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "02 \u2022 Abu kertas"
+  m_text: "02 \u2022 Paper ash"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -5396,43 +5396,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 7
@@ -5487,43 +5487,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 9
@@ -5736,12 +5736,12 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan dan pisau
+  - name: Body and blade
     parts:
     - base
     - blade
     - Cube
-  - name: Wadah dan tutup
+  - name: Pitcher and lid
     parts:
     - glass
     - lid
@@ -6116,11 +6116,11 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Karung tertutup
+  - name: Sealed sack
     parts:
     - Pupuk_KarungTertutup
     - Pupuk_Daun
-  - name: Karung kosong
+  - name: Empty sack
     parts:
     - Pupuk_KarungKosong
     - Pupuk_KarungKosong_Daun
@@ -6182,7 +6182,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Belahan
+  m_text: Egg half
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -6793,18 +6793,18 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Korek
+  - name: Matchbox
     parts:
     - Korek
-  - name: Selongsong
+  - name: Sleeve
     parts:
     - Korek_Selongsong
     - Korek_Label
     - Korek_Logo
-  - name: Laci
+  - name: Tray
     parts:
     - Korek_Laci
-  - name: Batang korek
+  - name: Matchsticks
     parts:
     - Korek_Batang_1
     - Korek_Batang_2
@@ -6826,10 +6826,10 @@ MonoBehaviour:
     - Korek_Batang_18
     - Korek_Batang_19
     - Korek_Batang_20
-  - name: Kertas gosok
+  - name: Striker strip
     parts:
     - Korek_KertasGosok
-  - name: Objek lain
+  - name: Other parts
     parts:
     - LaciKorek
     - SelongsongKorek
@@ -7390,15 +7390,15 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan
+  - name: Body
     parts:
     - Badan
     - Kutub_plus
     - Kutub_minus
-  - name: Capit merah
+  - name: Red clip
     parts:
     - capit_merah
-  - name: Capit hitam
+  - name: Black clip
     parts:
     - capit_hitam
   current: 2
@@ -7527,40 +7527,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 1
@@ -7719,7 +7719,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Rangka
+  m_text: Body
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -7894,20 +7894,20 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Tube isi
+  - name: Full tube
     parts:
     - PastaGigi_Tube
     - PastaGigi_Tutup
-  - name: Tube kosong
+  - name: Empty tube
     parts:
     - PastaGigi_TubeKosong
-  - name: Tutup
+  - name: Lid
     parts:
     - PastaGigi_Tutup
-  - name: Pasta
+  - name: Paste
     parts:
     - PastaGigi_Pasta
-  - name: Objek lain
+  - name: Other parts
     parts:
     - Cylinder
     - Toothpaste_tube
@@ -8045,15 +8045,15 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan
+  - name: Body
     parts:
     - Badan
     - Kutub_plus
     - Kutub_minus
-  - name: Capit merah
+  - name: Red clip
     parts:
     - capit_merah
-  - name: Capit hitam
+  - name: Black clip
     parts:
     - capit_hitam
   current: 0
@@ -8114,7 +8114,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tube isi
+  m_text: Full tube
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8295,7 +8295,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tabung baterai
+  m_text: Battery casing
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -8476,7 +8476,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Capit merah
+  m_text: Red clip
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9070,23 +9070,23 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Rangka
+  - name: Body
     parts:
     - Cangkang_depan
     - Cangkang_belakang
-  - name: Baterai
+  - name: Battery
     parts:
     - Tabung_baterai
     - Tutup_plus
     - Lembaran_litium
-  - name: Tabung baterai
+  - name: Battery casing
     parts:
     - Tabung_baterai
     - Tutup_plus
-  - name: Lembaran litium
+  - name: Lithium sheet
     parts:
     - Lembaran_litium
-  - name: Lampu indikator
+  - name: Indicator lamp
     parts:
     - Kaca_indikator
     - Elektroda_1
@@ -9149,7 +9149,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "02 \u2022 Arloji | Serbuk merah"
+  m_text: "02 \u2022 Watch glass | Red powder"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9324,40 +9324,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 6
@@ -9418,7 +9418,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "10 \u2022 Arloji | Zamrud cair"
+  m_text: "10 \u2022 Watch glass | Molten emerald"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -9593,43 +9593,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 1
@@ -9684,23 +9684,23 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Rangka
+  - name: Body
     parts:
     - Cangkang_depan
     - Cangkang_belakang
-  - name: Baterai
+  - name: Battery
     parts:
     - Tabung_baterai
     - Tutup_plus
     - Lembaran_litium
-  - name: Tabung baterai
+  - name: Battery casing
     parts:
     - Tabung_baterai
     - Tutup_plus
-  - name: Lembaran litium
+  - name: Lithium sheet
     parts:
     - Lembaran_litium
-  - name: Lampu indikator
+  - name: Indicator lamp
     parts:
     - Kaca_indikator
     - Elektroda_1
@@ -9919,7 +9919,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kardus
+  m_text: Crate
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -11841,43 +11841,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 6
@@ -11938,7 +11938,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "08 \u2022 Butiran berilium"
+  m_text: "08 \u2022 Beryllium granules"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12119,7 +12119,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "05 \u2022 Pasta gigi leleh"
+  m_text: "05 \u2022 Molten toothpaste"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12300,7 +12300,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "05 \u2022 Arloji | Serbuk zamrud"
+  m_text: "05 \u2022 Watch glass | Emerald powder"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12481,7 +12481,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "12 \u2022 Fragmen plastik"
+  m_text: "12 \u2022 Plastic fragments"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -12974,7 +12974,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tutup
+  m_text: Lid
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -13889,43 +13889,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: -1
@@ -13986,7 +13986,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Badan
+  m_text: Body
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14581,7 +14581,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "10 \u2022 Fragmen kertas"
+  m_text: "10 \u2022 Paper fragments"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -14762,7 +14762,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "03 \u2022 Arloji | Serbuk kaca"
+  m_text: "03 \u2022 Watch glass | Glass powder"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -15088,23 +15088,23 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Rangka
+  - name: Body
     parts:
     - Cangkang_depan
     - Cangkang_belakang
-  - name: Baterai
+  - name: Battery
     parts:
     - Tabung_baterai
     - Tutup_plus
     - Lembaran_litium
-  - name: Tabung baterai
+  - name: Battery casing
     parts:
     - Tabung_baterai
     - Tutup_plus
-  - name: Lembaran litium
+  - name: Lithium sheet
     parts:
     - Lembaran_litium
-  - name: Lampu indikator
+  - name: Indicator lamp
     parts:
     - Kaca_indikator
     - Elektroda_1
@@ -15161,43 +15161,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 10
@@ -15332,7 +15332,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "13 \u2022 Fragmen komponen hancur"
+  m_text: "13 \u2022 Crushed component fragments"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -15684,7 +15684,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "06 \u2022 Arloji | Butiran pupuk"
+  m_text: "06 \u2022 Watch glass | Fertilizer granules"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -16296,19 +16296,19 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Telur
+  - name: Egg
     parts:
     - telur
-  - name: Telur kupas
+  - name: Peeled egg
     parts:
     - kupas
-  - name: Belahan
+  - name: Egg half
     parts:
     - putih
-  - name: Kuning
+  - name: Yolk
     parts:
     - yellow
-  - name: Cangkang
+  - name: Shell
     parts:
     - shell
   current: 4
@@ -16459,7 +16459,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  m_text: "11 \u2022 Watch glass | White soap residue"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -16815,23 +16815,23 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Rangka
+  - name: Body
     parts:
     - Cangkang_depan
     - Cangkang_belakang
-  - name: Baterai
+  - name: Battery
     parts:
     - Tabung_baterai
     - Tutup_plus
     - Lembaran_litium
-  - name: Tabung baterai
+  - name: Battery casing
     parts:
     - Tabung_baterai
     - Tutup_plus
-  - name: Lembaran litium
+  - name: Lithium sheet
     parts:
     - Lembaran_litium
-  - name: Lampu indikator
+  - name: Indicator lamp
     parts:
     - Kaca_indikator
     - Elektroda_1
@@ -18247,43 +18247,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 3
@@ -18749,10 +18749,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Kaca
+  - name: Glass
     parts:
     - Kaca_bohlam
-  - name: Dudukan dan filamen
+  - name: Base and filament
     parts:
     - Dudukan_bohlam
     - Filamen
@@ -18910,23 +18910,23 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Rangka
+  - name: Body
     parts:
     - Cangkang_depan
     - Cangkang_belakang
-  - name: Baterai
+  - name: Battery
     parts:
     - Tabung_baterai
     - Tutup_plus
     - Lembaran_litium
-  - name: Tabung baterai
+  - name: Battery casing
     parts:
     - Tabung_baterai
     - Tutup_plus
-  - name: Lembaran litium
+  - name: Lithium sheet
     parts:
     - Lembaran_litium
-  - name: Lampu indikator
+  - name: Indicator lamp
     parts:
     - Kaca_indikator
     - Elektroda_1
@@ -18989,7 +18989,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "08 \u2022 Arloji | Bubur telur"
+  m_text: "08 \u2022 Watch glass | Egg mash"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19170,7 +19170,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Telur kupas
+  m_text: Peeled egg
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -19762,40 +19762,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 9
@@ -19850,43 +19850,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 12
@@ -19947,7 +19947,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Gelas air
+  m_text: Glass of water
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -20128,7 +20128,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "00 \u2022 Arloji | Kaca arloji kosong"
+  m_text: "00 \u2022 Watch glass | Empty watch glass"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -20303,10 +20303,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Kardus
+  - name: Crate
     parts:
     - Cube
-  - name: Tutup
+  - name: Lid
     parts:
     - Plane
     - Plane.001
@@ -20363,12 +20363,12 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan dan pisau
+  - name: Body and blade
     parts:
     - base
     - blade
     - Cube
-  - name: Wadah dan tutup
+  - name: Pitcher and lid
     parts:
     - glass
     - lid
@@ -20685,7 +20685,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Laci
+  m_text: Tray
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -20866,7 +20866,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Objek lain
+  m_text: Other parts
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -21128,7 +21128,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "01 \u2022 Abu makanan"
+  m_text: "01 \u2022 Food ash"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -21309,7 +21309,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "04 \u2022 Garam leleh"
+  m_text: "04 \u2022 Molten salt"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -21623,13 +21623,13 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Pisang utuh
+  - name: Whole banana
     parts:
     - Pisang_Utuh
-  - name: Daging
+  - name: Flesh
     parts:
     - Pisang_Daging
-  - name: Kulit
+  - name: Peel
     parts:
     - Pisang_KulitBawah
     - Pisang_Kulit_1
@@ -21869,18 +21869,18 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Korek
+  - name: Matchbox
     parts:
     - Korek
-  - name: Selongsong
+  - name: Sleeve
     parts:
     - Korek_Selongsong
     - Korek_Label
     - Korek_Logo
-  - name: Laci
+  - name: Tray
     parts:
     - Korek_Laci
-  - name: Batang korek
+  - name: Matchsticks
     parts:
     - Korek_Batang_1
     - Korek_Batang_2
@@ -21902,10 +21902,10 @@ MonoBehaviour:
     - Korek_Batang_18
     - Korek_Batang_19
     - Korek_Batang_20
-  - name: Kertas gosok
+  - name: Striker strip
     parts:
     - Korek_KertasGosok
-  - name: Objek lain
+  - name: Other parts
     parts:
     - LaciKorek
     - SelongsongKorek
@@ -22456,18 +22456,18 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Korek
+  - name: Matchbox
     parts:
     - Korek
-  - name: Selongsong
+  - name: Sleeve
     parts:
     - Korek_Selongsong
     - Korek_Label
     - Korek_Logo
-  - name: Laci
+  - name: Tray
     parts:
     - Korek_Laci
-  - name: Batang korek
+  - name: Matchsticks
     parts:
     - Korek_Batang_1
     - Korek_Batang_2
@@ -22489,10 +22489,10 @@ MonoBehaviour:
     - Korek_Batang_18
     - Korek_Batang_19
     - Korek_Batang_20
-  - name: Kertas gosok
+  - name: Striker strip
     parts:
     - Korek_KertasGosok
-  - name: Objek lain
+  - name: Other parts
     parts:
     - LaciKorek
     - SelongsongKorek
@@ -22691,7 +22691,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kuning
+  m_text: Yolk
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -22872,7 +22872,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "01 \u2022 Arloji | Serbuk arang"
+  m_text: "01 \u2022 Watch glass | Charcoal powder"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -23638,7 +23638,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Lembaran litium
+  m_text: Lithium sheet
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -24175,18 +24175,18 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Korek
+  - name: Matchbox
     parts:
     - Korek
-  - name: Selongsong
+  - name: Sleeve
     parts:
     - Korek_Selongsong
     - Korek_Label
     - Korek_Logo
-  - name: Laci
+  - name: Tray
     parts:
     - Korek_Laci
-  - name: Batang korek
+  - name: Matchsticks
     parts:
     - Korek_Batang_1
     - Korek_Batang_2
@@ -24208,10 +24208,10 @@ MonoBehaviour:
     - Korek_Batang_18
     - Korek_Batang_19
     - Korek_Batang_20
-  - name: Kertas gosok
+  - name: Striker strip
     parts:
     - Korek_KertasGosok
-  - name: Objek lain
+  - name: Other parts
     parts:
     - LaciKorek
     - SelongsongKorek
@@ -24521,7 +24521,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tutup
+  m_text: Lid
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -24973,12 +24973,12 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan dan pisau
+  - name: Body and blade
     parts:
     - base
     - blade
     - Cube
-  - name: Wadah dan tutup
+  - name: Pitcher and lid
     parts:
     - glass
     - lid
@@ -25522,7 +25522,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Capit hitam
+  m_text: Black clip
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -26365,15 +26365,15 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Badan
+  - name: Body
     parts:
     - Badan
     - Kutub_plus
     - Kutub_minus
-  - name: Capit merah
+  - name: Red clip
     parts:
     - capit_merah
-  - name: Capit hitam
+  - name: Black clip
     parts:
     - capit_hitam
   current: 1
@@ -26949,7 +26949,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Cangkang
+  m_text: Shell
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -27124,18 +27124,18 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Korek
+  - name: Matchbox
     parts:
     - Korek
-  - name: Selongsong
+  - name: Sleeve
     parts:
     - Korek_Selongsong
     - Korek_Label
     - Korek_Logo
-  - name: Laci
+  - name: Tray
     parts:
     - Korek_Laci
-  - name: Batang korek
+  - name: Matchsticks
     parts:
     - Korek_Batang_1
     - Korek_Batang_2
@@ -27157,10 +27157,10 @@ MonoBehaviour:
     - Korek_Batang_18
     - Korek_Batang_19
     - Korek_Batang_20
-  - name: Kertas gosok
+  - name: Striker strip
     parts:
     - Korek_KertasGosok
-  - name: Objek lain
+  - name: Other parts
     parts:
     - LaciKorek
     - SelongsongKorek
@@ -27563,43 +27563,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 4
@@ -27809,20 +27809,20 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Tube isi
+  - name: Full tube
     parts:
     - PastaGigi_Tube
     - PastaGigi_Tutup
-  - name: Tube kosong
+  - name: Empty tube
     parts:
     - PastaGigi_TubeKosong
-  - name: Tutup
+  - name: Lid
     parts:
     - PastaGigi_Tutup
-  - name: Pasta
+  - name: Paste
     parts:
     - PastaGigi_Pasta
-  - name: Objek lain
+  - name: Other parts
     parts:
     - Cylinder
     - Toothpaste_tube
@@ -27878,40 +27878,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 0
@@ -28199,13 +28199,13 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Pisang utuh
+  - name: Whole banana
     parts:
     - Pisang_Utuh
-  - name: Daging
+  - name: Flesh
     parts:
     - Pisang_Daging
-  - name: Kulit
+  - name: Peel
     parts:
     - Pisang_KulitBawah
     - Pisang_Kulit_1
@@ -28502,7 +28502,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "09 \u2022 Fragmen aluminium"
+  m_text: "09 \u2022 Aluminum fragments"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -28683,7 +28683,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Badan dan pisau
+  m_text: Body and blade
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -29038,40 +29038,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 7
@@ -29307,19 +29307,19 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Telur
+  - name: Egg
     parts:
     - telur
-  - name: Telur kupas
+  - name: Peeled egg
     parts:
     - kupas
-  - name: Belahan
+  - name: Egg half
     parts:
     - putih
-  - name: Kuning
+  - name: Yolk
     parts:
     - yellow
-  - name: Cangkang
+  - name: Shell
     parts:
     - shell
   current: 1
@@ -29380,7 +29380,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Gelas es
+  m_text: Glass of ice
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -29772,43 +29772,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 0
@@ -30172,7 +30172,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "11 \u2022 Fragmen karet"
+  m_text: "11 \u2022 Rubber fragments"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -30353,7 +30353,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Pasta
+  m_text: Paste
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -30534,7 +30534,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Telur
+  m_text: Egg
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -30865,10 +30865,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Kardus
+  - name: Crate
     parts:
     - Cube
-  - name: Tutup
+  - name: Lid
     parts:
     - Plane
     - Plane.001
@@ -30925,43 +30925,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 2
@@ -31416,19 +31416,19 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Telur
+  - name: Egg
     parts:
     - telur
-  - name: Telur kupas
+  - name: Peeled egg
     parts:
     - kupas
-  - name: Belahan
+  - name: Egg half
     parts:
     - putih
-  - name: Kuning
+  - name: Yolk
     parts:
     - yellow
-  - name: Cangkang
+  - name: Shell
     parts:
     - shell
   current: 0
@@ -31671,23 +31671,23 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Rangka
+  - name: Body
     parts:
     - Cangkang_depan
     - Cangkang_belakang
-  - name: Baterai
+  - name: Battery
     parts:
     - Tabung_baterai
     - Tutup_plus
     - Lembaran_litium
-  - name: Tabung baterai
+  - name: Battery casing
     parts:
     - Tabung_baterai
     - Tutup_plus
-  - name: Lembaran litium
+  - name: Lithium sheet
     parts:
     - Lembaran_litium
-  - name: Lampu indikator
+  - name: Indicator lamp
     parts:
     - Kaca_indikator
     - Elektroda_1
@@ -31952,40 +31952,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 4
@@ -32134,43 +32134,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 5
@@ -32315,40 +32315,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 2
@@ -32409,7 +32409,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Selongsong
+  m_text: Sleeve
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -32584,19 +32584,19 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Telur
+  - name: Egg
     parts:
     - telur
-  - name: Telur kupas
+  - name: Peeled egg
     parts:
     - kupas
-  - name: Belahan
+  - name: Egg half
     parts:
     - putih
-  - name: Kuning
+  - name: Yolk
     parts:
     - yellow
-  - name: Cangkang
+  - name: Shell
     parts:
     - shell
   current: 3
@@ -32657,7 +32657,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Dudukan dan filamen
+  m_text: Base and filament
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -32838,7 +32838,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Pisang utuh
+  m_text: Whole banana
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -33473,10 +33473,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Kaca
+  - name: Glass
     parts:
     - Kaca_bohlam
-  - name: Dudukan dan filamen
+  - name: Base and filament
     parts:
     - Dudukan_bohlam
     - Filamen
@@ -33538,7 +33538,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Tube kosong
+  m_text: Empty tube
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -33719,7 +33719,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "06 \u2022 Butiran natrium"
+  m_text: "06 \u2022 Sodium granules"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -33984,43 +33984,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 8
@@ -34075,10 +34075,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Kardus
+  - name: Crate
     parts:
     - Cube
-  - name: Tutup
+  - name: Lid
     parts:
     - Plane
     - Plane.001
@@ -34135,43 +34135,43 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "01 \u2022 Abu makanan"
+  - name: "01 \u2022 Food ash"
     parts:
     - "01 \u2022 Abu makanan"
-  - name: "02 \u2022 Abu kertas"
+  - name: "02 \u2022 Paper ash"
     parts:
     - "02 \u2022 Abu kertas"
-  - name: "03 \u2022 Abu kayu"
+  - name: "03 \u2022 Wood ash"
     parts:
     - "03 \u2022 Abu kayu"
-  - name: "04 \u2022 Garam leleh"
+  - name: "04 \u2022 Molten salt"
     parts:
     - "04 \u2022 Garam leleh"
-  - name: "05 \u2022 Pasta gigi leleh"
+  - name: "05 \u2022 Molten toothpaste"
     parts:
     - "05 \u2022 Pasta gigi leleh"
-  - name: "06 \u2022 Butiran natrium"
+  - name: "06 \u2022 Sodium granules"
     parts:
     - "06 \u2022 Butiran natrium"
-  - name: "07 \u2022 Butiran silikon"
+  - name: "07 \u2022 Silicon granules"
     parts:
     - "07 \u2022 Butiran silikon"
-  - name: "08 \u2022 Butiran berilium"
+  - name: "08 \u2022 Beryllium granules"
     parts:
     - "08 \u2022 Butiran berilium"
-  - name: "09 \u2022 Fragmen aluminium"
+  - name: "09 \u2022 Aluminum fragments"
     parts:
     - "09 \u2022 Fragmen aluminium"
-  - name: "10 \u2022 Fragmen kertas"
+  - name: "10 \u2022 Paper fragments"
     parts:
     - "10 \u2022 Fragmen kertas"
-  - name: "11 \u2022 Fragmen karet"
+  - name: "11 \u2022 Rubber fragments"
     parts:
     - "11 \u2022 Fragmen karet"
-  - name: "12 \u2022 Fragmen plastik"
+  - name: "12 \u2022 Plastic fragments"
     parts:
     - "12 \u2022 Fragmen plastik"
-  - name: "13 \u2022 Fragmen komponen hancur"
+  - name: "13 \u2022 Crushed component fragments"
     parts:
     - "13 \u2022 Fragmen komponen hancur"
   current: 11
@@ -34232,7 +34232,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "07 \u2022 Butiran silikon"
+  m_text: "07 \u2022 Silicon granules"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -34482,40 +34482,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 11
@@ -39637,7 +39637,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Kertas gosok
+  m_text: Striker strip
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -39818,7 +39818,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Baterai
+  m_text: Battery
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -40258,10 +40258,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Gelas es
+  - name: Glass of ice
     parts:
     - GlassCup_Ice
-  - name: Gelas air
+  - name: Glass of water
     parts:
     - GlassCup_Water
   current: 0
@@ -40593,7 +40593,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "04 \u2022 Arloji | Serbuk sabun"
+  m_text: "04 \u2022 Watch glass | Soap powder"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -40774,7 +40774,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Batang korek
+  m_text: Matchsticks
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -41274,10 +41274,10 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: Kaca
+  - name: Glass
     parts:
     - Kaca_bohlam
-  - name: Dudukan dan filamen
+  - name: Base and filament
     parts:
     - Dudukan_bohlam
     - Filamen
@@ -41339,7 +41339,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Karung tertutup
+  m_text: Sealed sack
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -41678,7 +41678,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Objek lain
+  m_text: Other parts
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -42316,40 +42316,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: -1
@@ -42439,40 +42439,40 @@ MonoBehaviour:
   - Toon_Lantai
   - Toon_Sun
   states:
-  - name: "00 \u2022 Arloji | Kaca arloji kosong"
+  - name: "00 \u2022 Watch glass | Empty watch glass"
     parts:
     - "00 \u2022 Arloji | Kaca arloji kosong"
-  - name: "01 \u2022 Arloji | Serbuk arang"
+  - name: "01 \u2022 Watch glass | Charcoal powder"
     parts:
     - "01 \u2022 Arloji | Serbuk arang"
-  - name: "02 \u2022 Arloji | Serbuk merah"
+  - name: "02 \u2022 Watch glass | Red powder"
     parts:
     - "02 \u2022 Arloji | Serbuk merah"
-  - name: "03 \u2022 Arloji | Serbuk kaca"
+  - name: "03 \u2022 Watch glass | Glass powder"
     parts:
     - "03 \u2022 Arloji | Serbuk kaca"
-  - name: "04 \u2022 Arloji | Serbuk sabun"
+  - name: "04 \u2022 Watch glass | Soap powder"
     parts:
     - "04 \u2022 Arloji | Serbuk sabun"
-  - name: "05 \u2022 Arloji | Serbuk zamrud"
+  - name: "05 \u2022 Watch glass | Emerald powder"
     parts:
     - "05 \u2022 Arloji | Serbuk zamrud"
-  - name: "06 \u2022 Arloji | Butiran pupuk"
+  - name: "06 \u2022 Watch glass | Fertilizer granules"
     parts:
     - "06 \u2022 Arloji | Butiran pupuk"
-  - name: "07 \u2022 Arloji | Bubur pisang"
+  - name: "07 \u2022 Watch glass | Banana mash"
     parts:
     - "07 \u2022 Arloji | Bubur pisang"
-  - name: "08 \u2022 Arloji | Bubur telur"
+  - name: "08 \u2022 Watch glass | Egg mash"
     parts:
     - "08 \u2022 Arloji | Bubur telur"
-  - name: "09 \u2022 Arloji | Kaca cair"
+  - name: "09 \u2022 Watch glass | Molten glass"
     parts:
     - "09 \u2022 Arloji | Kaca cair"
-  - name: "10 \u2022 Arloji | Zamrud cair"
+  - name: "10 \u2022 Watch glass | Molten emerald"
     parts:
     - "10 \u2022 Arloji | Zamrud cair"
-  - name: "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
+  - name: "11 \u2022 Watch glass | White soap residue"
     parts:
     - "11 \u2022 Arloji | Kerak putih dari serbuk sabun"
   current: 10
@@ -42533,7 +42533,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "03 \u2022 Abu kayu"
+  m_text: "03 \u2022 Wood ash"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}

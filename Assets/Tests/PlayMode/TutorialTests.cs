@@ -175,6 +175,7 @@ namespace Urai.Tests
             else
             {
                 Assert.IsTrue(director.cards.Showing);
+                Assert.AreEqual("Banana → Banana peel → Banana peel charcoal → Carbon",director.cards.found.text);
                 yield return Snap("c_demo_08_card");
                 director.cards.close.onClick.Invoke();
             }
@@ -198,6 +199,16 @@ namespace Urai.Tests
             yield return Wait(() => session.ItemsOnTable().Any(item => item.id=="garam"));
             Assert.IsNotNull(Find("segelas_es"));
             Assert.IsNotNull(Find("garam"));
+            yield return Wait(() => !Find("segelas_es").Table.Busy && !Find("garam").Table.Busy);
+            var ice=Find("segelas_es");
+            interactions.Knife(ice,Interactions.Rule(ice,ToolType.Knife),0f,ice.Table.Bounds.center);
+            Assert.AreEqual("The knife didn't cut the glass of ice.",tools.status.text);
+            Assert.AreEqual("segelas_es",ice.id);
+
+            session.ShowHint();
+            Assert.AreEqual("Hint: What happens to ice when it gets warm?",tools.status.text);
+            session.ShowHint();
+            Assert.AreEqual("Hint: Use the Blowtorch to heat the glass of ice.",tools.status.text);
             Assert.IsTrue(session.ItemsOnTable().All(item => item.id!="pisang"));
             Assert.IsFalse(director.spotlight.gameObject.activeSelf);
             Shot("d_shipment_1_free_play");

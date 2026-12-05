@@ -42,27 +42,27 @@ public static partial class GameBuilder
         // Alat
         P("Pisau.fbx",2.2f),
         P("Blowtorch.fbx",1.45f),
-        P("setrum.fbx",1.45f,-1,("Badan",new[] { "Badan","Kutub_plus","Kutub_minus" }),("Capit merah",new[] { "capit_merah" }),("Capit hitam",new[] { "capit_hitam" })),
-        P("blender.fbx",2.2f,-1,("Badan dan pisau",new[] { "base","blade","Cube" }),("Wadah dan tutup",new[] { "glass","lid" })),
-        P("box.fbx",2f,-1,("Kardus",new[] { "Cube" }),("Tutup",new[] { "Plane","Plane.001","Plane.002" })),
+        P("setrum.fbx",1.45f,-1,("Body",new[] { "Badan","Kutub_plus","Kutub_minus" }),("Red clip",new[] { "capit_merah" }),("Black clip",new[] { "capit_hitam" })),
+        P("blender.fbx",2.2f,-1,("Body and blade",new[] { "base","blade","Cube" }),("Pitcher and lid",new[] { "glass","lid" })),
+        P("box.fbx",2f,-1,("Crate",new[] { "Cube" }),("Lid",new[] { "Plane","Plane.001","Plane.002" })),
         // Barang
-        P("Pisang.fbx",1.3f,0,("Pisang utuh",new[] { "Pisang_Utuh" }),("Daging",new[] { "Pisang_Daging" }),
-            ("Kulit",new[] { "Pisang_KulitBawah","Pisang_Kulit_1","Pisang_Kulit_2","Pisang_Kulit_3","Pisang_Kulit_4" })),
-        P("GlassCup.fbx",1f,0,("Gelas es",new[] { "GlassCup_Ice" }),("Gelas air",new[] { "GlassCup_Water" })),
+        P("Pisang.fbx",1.3f,0,("Whole banana",new[] { "Pisang_Utuh" }),("Flesh",new[] { "Pisang_Daging" }),
+            ("Peel",new[] { "Pisang_KulitBawah","Pisang_Kulit_1","Pisang_Kulit_2","Pisang_Kulit_3","Pisang_Kulit_4" })),
+        P("GlassCup.fbx",1f,0,("Glass of ice",new[] { "GlassCup_Ice" }),("Glass of water",new[] { "GlassCup_Water" })),
         P("salt.fbx",.72f),
-        P("egg.fbx",.8f,0,("Telur",new[] { "telur" }),("Telur kupas",new[] { "kupas" }),("Belahan",new[] { "putih" }),("Kuning",new[] { "yellow" }),("Cangkang",new[] { "shell" })),
-        P("Korek.fbx",.95f,0,("Korek",new[] { "Korek" }),("Selongsong",new[] { "Korek_Selongsong","Korek_Label","Korek_Logo" }),("Laci",new[] { "Korek_Laci" }),
-            ("Batang korek",Numbered("Korek_Batang_",20)),("Kertas gosok",new[] { "Korek_KertasGosok" }),("Objek lain",new[] { "LaciKorek","SelongsongKorek" })),
+        P("egg.fbx",.8f,0,("Egg",new[] { "telur" }),("Peeled egg",new[] { "kupas" }),("Egg half",new[] { "putih" }),("Yolk",new[] { "yellow" }),("Shell",new[] { "shell" })),
+        P("Korek.fbx",.95f,0,("Matchbox",new[] { "Korek" }),("Sleeve",new[] { "Korek_Selongsong","Korek_Label","Korek_Logo" }),("Tray",new[] { "Korek_Laci" }),
+            ("Matchsticks",Numbered("Korek_Batang_",20)),("Striker strip",new[] { "Korek_KertasGosok" }),("Other parts",new[] { "LaciKorek","SelongsongKorek" })),
         P("kembang_api.fbx",1.6f),
-        P("Toothpaste.fbx",1.3f,0,("Tube isi",new[] { "PastaGigi_Tube","PastaGigi_Tutup" }),("Tube kosong",new[] { "PastaGigi_TubeKosong" }),("Tutup",new[] { "PastaGigi_Tutup" }),
-            ("Pasta",new[] { "PastaGigi_Pasta" }),("Objek lain",new[] { "Cylinder","Toothpaste_tube" })),
+        P("Toothpaste.fbx",1.3f,0,("Full tube",new[] { "PastaGigi_Tube","PastaGigi_Tutup" }),("Empty tube",new[] { "PastaGigi_TubeKosong" }),("Lid",new[] { "PastaGigi_Tutup" }),
+            ("Paste",new[] { "PastaGigi_Pasta" }),("Other parts",new[] { "Cylinder","Toothpaste_tube" })),
         P("can.fbx",1f),
         P("soap.fbx",.9f),
-        P("camera.fbx",1.1f,-1,("Rangka",new[] { "Cangkang_depan","Cangkang_belakang" }),("Baterai",new[] { "Tabung_baterai","Tutup_plus","Lembaran_litium" }),
-            ("Tabung baterai",new[] { "Tabung_baterai","Tutup_plus" }),("Lembaran litium",new[] { "Lembaran_litium" }),("Lampu indikator",new[] { "Kaca_indikator","Elektroda_1","Elektroda_2" })),
-        P("bohlam.fbx",.9f,-1,("Kaca",new[] { "Kaca_bohlam" }),("Dudukan dan filamen",new[] { "Dudukan_bohlam","Filamen" })),
+        P("camera.fbx",1.1f,-1,("Body",new[] { "Cangkang_depan","Cangkang_belakang" }),("Battery",new[] { "Tabung_baterai","Tutup_plus","Lembaran_litium" }),
+            ("Battery casing",new[] { "Tabung_baterai","Tutup_plus" }),("Lithium sheet",new[] { "Lembaran_litium" }),("Indicator lamp",new[] { "Kaca_indikator","Elektroda_1","Elektroda_2" })),
+        P("bohlam.fbx",.9f,-1,("Glass",new[] { "Kaca_bohlam" }),("Base and filament",new[] { "Dudukan_bohlam","Filamen" })),
         P("balloon_toon.fbx",1.55f),
-        P("Pupuk.fbx",1.6f,0,("Karung tertutup",new[] { "Pupuk_KarungTertutup","Pupuk_Daun" }),("Karung kosong",new[] { "Pupuk_KarungKosong","Pupuk_KarungKosong_Daun" })),
+        P("Pupuk.fbx",1.6f,0,("Sealed sack",new[] { "Pupuk_KarungTertutup","Pupuk_Daun" }),("Empty sack",new[] { "Pupuk_KarungKosong","Pupuk_KarungKosong_Daun" })),
         P("Emerald.fbx",.95f),
         // Hasil: tiap bagian di file menjadi satu state.
         Auto("abu_lelehan_butiran_fragmen.fbx",.9f),
@@ -182,7 +182,6 @@ public static partial class GameBuilder
             holder.position=new Vector3(x+slot*.5f,0f,z+bounds.extents.z);
             if (SameFile(spec.file,"box.fbx")) BoxColors(holder);
             string caption=index<0 ? "All" : states[index].name;
-            if (caption=="Wadah dan tutup") caption="Pitcher and lid";
             Caption(holder.gameObject,caption,new Vector3(0f,.01f,-bounds.extents.z-.25f),slot);
             x+=slot+ItemGap;
             depth=Mathf.Max(depth,bounds.size.z);
@@ -276,8 +275,38 @@ public static partial class GameBuilder
             if (parts.Count!=1 || parts[0].GetComponent<Renderer>()) break;
             parent=parts[0];
         }
-        return parent.Cast<Transform>().Where(Visible).Select(part => new StatePreview.State { name=part.name,parts=new List<string> { part.name } }).ToList();
+        return parent.Cast<Transform>().Where(Visible).Select(part => new StatePreview.State { name=PreviewResultName(part.name),parts=new List<string> { part.name } }).ToList();
     }
+
+    static string PreviewResultName(string name) => name switch
+    {
+        "00 • Arloji | Kaca arloji kosong" => "00 • Watch glass | Empty watch glass",
+        "01 • Abu makanan" => "01 • Food ash",
+        "01 • Arloji | Serbuk arang" => "01 • Watch glass | Charcoal powder",
+        "02 • Abu kertas" => "02 • Paper ash",
+        "02 • Arloji | Serbuk merah" => "02 • Watch glass | Red powder",
+        "03 • Abu kayu" => "03 • Wood ash",
+        "03 • Arloji | Serbuk kaca" => "03 • Watch glass | Glass powder",
+        "04 • Arloji | Serbuk sabun" => "04 • Watch glass | Soap powder",
+        "04 • Garam leleh" => "04 • Molten salt",
+        "05 • Arloji | Serbuk zamrud" => "05 • Watch glass | Emerald powder",
+        "05 • Pasta gigi leleh" => "05 • Molten toothpaste",
+        "06 • Arloji | Butiran pupuk" => "06 • Watch glass | Fertilizer granules",
+        "06 • Butiran natrium" => "06 • Sodium granules",
+        "07 • Arloji | Bubur pisang" => "07 • Watch glass | Banana mash",
+        "07 • Butiran silikon" => "07 • Silicon granules",
+        "08 • Arloji | Bubur telur" => "08 • Watch glass | Egg mash",
+        "08 • Butiran berilium" => "08 • Beryllium granules",
+        "09 • Arloji | Kaca cair" => "09 • Watch glass | Molten glass",
+        "09 • Fragmen aluminium" => "09 • Aluminum fragments",
+        "10 • Arloji | Zamrud cair" => "10 • Watch glass | Molten emerald",
+        "10 • Fragmen kertas" => "10 • Paper fragments",
+        "11 • Arloji | Kerak putih dari serbuk sabun" => "11 • Watch glass | White soap residue",
+        "11 • Fragmen karet" => "11 • Rubber fragments",
+        "12 • Fragmen plastik" => "12 • Plastic fragments",
+        "13 • Fragmen komponen hancur" => "13 • Crushed component fragments",
+        _ => name
+    };
 
     // ---------- Contoh shader ----------
     static float ShaderRow(Transform root,float z)

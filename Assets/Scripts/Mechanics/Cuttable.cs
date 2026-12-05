@@ -42,6 +42,7 @@ public class Cuttable : MonoBehaviour
         {
             if (!pieces[i]) continue;
             var piece=Instantiate(pieces[i],transform.position,transform.rotation,transform.parent);
+            if (piece.Item) piece.Item.TraceFrom(GetComponent<Item>());
             piece.SlideBy(Vector3.right*((i-(pieces.Length-1)*.5f)*slideDistance*2f));
         }
     }
@@ -115,7 +116,12 @@ public class Cuttable : MonoBehaviour
 
         // Potongan tetap barang yang sama, termasuk kondisi gosongnya.
         var source=GetComponent<Item>();
-        if (source) piece.gameObject.AddComponent<Item>().id=source.id;
+        if (source)
+        {
+            var result=piece.gameObject.AddComponent<Item>();
+            result.id=source.id;
+            result.TraceFrom(source);
+        }
         var item=piece.GetComponent<TableItem>() ? piece.GetComponent<TableItem>() : piece.gameObject.AddComponent<TableItem>();
         var cuttable=piece.gameObject.AddComponent<Cuttable>();
         cuttable.cutsLeft=cutsLeft-1;

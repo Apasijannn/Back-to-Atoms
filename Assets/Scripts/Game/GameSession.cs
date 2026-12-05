@@ -26,6 +26,9 @@ public class GameSession : MonoBehaviour
     TableItem firstBox;
     bool completed;
     bool bananaDelivered;
+    Item hintItem;
+    string hintItemId;
+    ToolType hintTool;
 
     void Start()
     {
@@ -149,11 +152,15 @@ public class GameSession : MonoBehaviour
         var info=Elements.Get(symbol);
         if (info==null) return;
         bool target=targets.Contains(symbol) && found.Add(symbol);
-        if (target && hud) hud.MarkFound(symbol,item.transform.position);
+        if (target)
+        {
+            hintItem=null;
+            if (hud) hud.MarkFound(symbol,item.transform.position);
+        }
         if (!Progress.Has(symbol))
         {
             Progress.Add(symbol);
-            if (cards) cards.Enqueue(info);
+            if (cards) cards.Enqueue(info,string.IsNullOrEmpty(item.ProcessHistory) ? null : item.ProcessPath(info.name));
         }
         else
         {
@@ -224,11 +231,13 @@ public class GameSession : MonoBehaviour
     // Petunjuk hanya muncul saat diminta (DESIGN_SYSTEM 1: hint disembunyikan dulu).
     public string Hint()
     {
-        if (firstBox) return "Click the box to open it.";
+        if (firstBox && firstBox.GetComponent<Openable>().CanOpen)
+            return "Hint: Click the box to open it.";
         var open=targets.FindAll(t => !found.Contains(t));
         if (open.Count==0) return "You've found every element in this shipment!";
         Item best=null;
         var bestTool=ToolType.Hand;
+        Outcome bestOutcome=null;
         int bestScore=0;
         var order=new[] { ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
         foreach (var item in ItemsOnTable())
@@ -242,14 +251,44 @@ public class GameSession : MonoBehaviour
                 var reach=new HashSet<string>();
                 foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
                 int score=open.FindAll(reach.Contains).Count;
-                if (score<=bestScore) continue;
+                bool previousTarget=item==hintItem && item.id==hintItemId && tool==hintTool;
+                if (score==0 || score<bestScore || (score==bestScore && !previousTarget)) continue;
                 bestScore=score;
                 best=item;
                 bestTool=tool;
+                bestOutcome=rule;
             }
         }
-        if (!best) return pending.Count>0 ? "Wait for a replacement shipment." : "Try other tools on the items on the table.";
+        if (!best)
+        {
+            hintItem=null;
+            return pending.Count>0 ? "Hint: Wait for a replacement shipment." : "Hint: Try other tools on the items on the table.";
+        }
         string name=best.Def.name.ToLowerInvariant();
+        bool direct=best==hintItem && best.id==hintItemId && bestTool==hintTool;
+        hintItem=best;
+        hintItemId=best.id;
+        hintTool=bestTool;
+        if (!direct)
+        {
+            string clue=bestOutcome.change switch
+            {
+                Change.Open => $"What might be inside the {name}?",
+                Change.Thaw => "What happens to ice when it gets warm?",
+                Change.Boil => $"Where does the water go if the {name} gets hot enough?",
+                Change.Melt => $"Could the {name} change from a solid to a liquid?",
+                Change.Char => $"What would be left if the {name} got much hotter?",
+                _ => bestTool switch
+                {
+                    ToolType.Knife => $"What could you expose by cutting into the {name}?",
+                    ToolType.Torch => $"How might the {name} respond to heat?",
+                    ToolType.Blender => $"What could you make from the {name} by grinding it down?",
+                    ToolType.Battery => $"How might the {name} react to electricity?",
+                    _ => $"Take a closer look at the {name}.",
+                },
+            };
+            return "Hint: "+clue;
+        }
         return bestTool switch
         {
             ToolType.Hand => $"Hint: Click the {name} with the Hand.",

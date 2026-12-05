@@ -17,15 +17,37 @@ public class Interactions : MonoBehaviour
     // Genangan yang sedang membesar saat barang meleleh di meja.
     readonly Dictionary<Item,Item> puddles=new Dictionary<Item,Item>();
     float nextParticle;
+    Item unchangedHeatTarget;
+    float unchangedHeatTime;
 
     void Awake() { Instance=this; }
 
     public void Say(string text) => Message?.Invoke(text);
 
-    public Item Spawn(string id,Vector3 position)
+    public Item Spawn(string id,Vector3 position,Item source=null)
     {
         var item=library.Spawn(id,new Vector3(position.x,0f,position.z),Quaternion.identity,itemsRoot);
+        if (item) item.TraceFrom(source);
         return item;
+    }
+
+    public void ReportUnchanged(Item item,ToolType tool)
+    {
+        string name=item.Def.name.ToLowerInvariant();
+        Say(tool switch
+        {
+            ToolType.Hand => $"The {name} didn't open.",
+            ToolType.Knife => $"The knife didn't cut the {name}.",
+            ToolType.Torch => $"The {name} heated up, but didn't change form.",
+            ToolType.Battery => $"The battery didn't change the {name}.",
+            _ => $"The {name} came out of the blender unchanged.",
+        });
+    }
+
+    public void EndHeating()
+    {
+        unchangedHeatTarget=null;
+        unchangedHeatTime=0f;
     }
 
     public static Outcome Rule(Item item,ToolType tool) => item && item.Def!=null ? Catalog.Rule(item.Def,tool) : null;
@@ -36,7 +58,11 @@ public class Interactions : MonoBehaviour
         var outcome=Rule(item,ToolType.Hand);
         if (outcome==null || item.Table.Busy) return;
         if (outcome.change==Change.Open) Open(item,outcome.results);
-        else Effects.Play(outcome.fx,item,point);
+        else
+        {
+            Effects.Play(outcome.fx,item,point);
+            ReportUnchanged(item,ToolType.Hand);
+        }
     }
 
     public void Open(Item item,string[] results)
@@ -66,10 +92,15 @@ public class Interactions : MonoBehaviour
             case Change.Slice:
                 var cuttable=item.GetComponent<Cuttable>();
                 if (cuttable && cuttable.CanCut) cuttable.Cut(x);
-                else Effects.Play(Fx.Wobble,item,point);
+                else
+                {
+                    Effects.Play(Fx.Wobble,item,point);
+                    ReportUnchanged(item,ToolType.Knife);
+                }
                 break;
             default:
                 Effects.Play(outcome.fx==Fx.None ? Fx.Wobble : outcome.fx,item,point);
+                ReportUnchanged(item,ToolType.Knife);
                 break;
         }
     }
@@ -81,7 +112,7 @@ public class Interactions : MonoBehaviour
         Sfx.Play(Sfx.Kind.Knife);
         for (int i=0;i<results.Length;i++)
         {
-            var piece=Spawn(results[i],center);
+            var piece=Spawn(results[i],center,item);
             if (!piece) continue;
             float side=results.Length==1 ? 0f : i-(results.Length-1)*.5f;
             piece.Table.SlideBy(Vector3.right*(side*.6f));
@@ -94,7 +125,7 @@ public class Interactions : MonoBehaviour
     public Item Replace(Item item,string id,bool tint=false)
     {
         var position=item.transform.position;
-        var next=Spawn(id,position);
+        var next=Spawn(id,position,item);
         if (next)
         {
             if (tint) next.Tint(item.Def.color);
@@ -111,7 +142,11 @@ public class Interactions : MonoBehaviour
     public bool Heat(Item item,Vector3 point,float deltaTime)
     {
         var outcome=Rule(item,ToolType.Torch);
-        if (outcome==null || item.Table.Busy || item.Leaving) return false;
+        if (outcome==null || item.Table.Busy || item.Leaving)
+        {
+            EndHeating();
+            return false;
+        }
         var heat=HeatFx.On(item);
         heat.SetCenter(point);
         heat.Heated();
@@ -123,9 +158,21 @@ public class Interactions : MonoBehaviour
         if (!outcome.Transforms)
         {
             Ambient(item,outcome.fx,heat,top,particle,deltaTime);
+            if (unchangedHeatTarget!=item)
+            {
+                unchangedHeatTarget=item;
+                unchangedHeatTime=0f;
+            }
+            const float feedbackDelay=.55f;
+            if (unchangedHeatTime<feedbackDelay)
+            {
+                unchangedHeatTime+=deltaTime;
+                if (unchangedHeatTime>=feedbackDelay) ReportUnchanged(item,ToolType.Torch);
+            }
             return false;
         }
 
+        EndHeating();
         item.Heat=Mathf.Min(1f,item.Heat+deltaTime/Catalog.HeatTime);
         float p=item.Heat;
         switch (outcome.change)
@@ -190,7 +237,7 @@ public class Interactions : MonoBehaviour
     {
         if (puddles.TryGetValue(item,out var puddle) && puddle) return puddle;
         var bounds=item.Table.Bounds;
-        puddle=Spawn(outcome.results[0],new Vector3(bounds.center.x,0f,bounds.center.z));
+        puddle=Spawn(outcome.results[0],new Vector3(bounds.center.x,0f,bounds.center.z),item);
         puddle.DeferAnnounce=true;
         puddle.Table.Solid=false;
         puddle.Table.Busy=true;
@@ -210,15 +257,15 @@ public class Interactions : MonoBehaviour
                 Effects.Smoke(top,16);
                 Sfx.Play(Sfx.Kind.Sizzle);
                 table.Busy=false;
-                item.Become(outcome.becomes);
                 SpawnAround(item,outcome.results,top);
+                item.Become(outcome.becomes);
                 break;
             case Change.Ash:
                 Effects.Smoke(top,24);
                 Sfx.Play(Sfx.Kind.Sizzle);
                 yield return new WaitForSeconds(.15f);
                 var bounds=table.Bounds;
-                var ash=Spawn("abu",new Vector3(bounds.center.x,0f,bounds.center.z));
+                var ash=Spawn("abu",new Vector3(bounds.center.x,0f,bounds.center.z),item);
                 if (ash) ash.Table.Appear(Mathf.Clamp(bounds.size.x/1.2f,.5f,1.1f));
                 yield return table.Resize(1f,0f,.35f);
                 item.Remove();
@@ -263,8 +310,8 @@ public class Interactions : MonoBehaviour
                 Effects.Steam(top,8);
                 Sfx.Play(Sfx.Kind.Pop);
                 table.Busy=false;
-                Replace(item,outcome.becomes,outcome.tint);
                 SpawnAround(item,outcome.results,top);
+                Replace(item,outcome.becomes,outcome.tint);
                 break;
         }
     }
@@ -274,7 +321,7 @@ public class Interactions : MonoBehaviour
         for (int i=0;i<ids.Length;i++)
         {
             var spot=top+Quaternion.Euler(0f,120f*i+30f,0f)*Vector3.forward*.45f;
-            var result=Spawn(ids[i],spot);
+            var result=Spawn(ids[i],spot,source);
             if (result) result.Table.HopTo(top,result.Table.FreeSpot(new Vector3(spot.x,0f,spot.z)),.3f,.25f);
         }
     }
@@ -323,6 +370,7 @@ public class Interactions : MonoBehaviour
                 break;
             default:
                 Effects.Play(outcome.fx,item,top);
+                ReportUnchanged(item,ToolType.Battery);
                 break;
         }
         rig.Release();
@@ -332,15 +380,15 @@ public class Interactions : MonoBehaviour
     void SplitAt(Item item,Outcome outcome,Vector3 minus,Vector3 plus)
     {
         Sfx.Play(Sfx.Kind.Pop);
-        if (outcome.minus!=null) SpawnAt(outcome.minus,minus);
-        if (outcome.plus!=null) SpawnAt(outcome.plus,plus);
+        if (outcome.minus!=null) SpawnAt(outcome.minus,minus,item);
+        if (outcome.plus!=null) SpawnAt(outcome.plus,plus,item);
         if (outcome.becomes!=null) item.Become(outcome.becomes);
         else StartCoroutine(Vanish(item));
     }
 
-    void SpawnAt(string id,Vector3 point)
+    void SpawnAt(string id,Vector3 point,Item source)
     {
-        var result=Spawn(id,point);
+        var result=Spawn(id,point,source);
         if (!result) return;
         var ground=new Vector3(point.x,0f,point.z);
         result.Table.HopTo(point,result.Table.FreeSpot(ground),.3f,.2f);

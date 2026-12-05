@@ -18,6 +18,7 @@ public class Item : MonoBehaviour
     // Kartu baru diumumkan setelah barang keluar, misalnya dari blender.
     public bool DeferAnnounce { get; set; }
     public bool Leaving { get; private set; }
+    public string ProcessHistory { get; private set; }
 
     void Awake() { Table=GetComponent<TableItem>(); }
 
@@ -35,10 +36,20 @@ public class Item : MonoBehaviour
     // Barang menjadi id lain di tempat yang sama, misalnya pisang menjadi arang.
     public void Become(string next)
     {
+        if (id!=next) ProcessHistory=ProcessPath(Def.name);
         id=next;
         name=next;
         Heat=0f;
         Announce();
+    }
+
+    public string ProcessPath(string result) =>
+        string.IsNullOrEmpty(ProcessHistory) ? result : ProcessHistory+" → "+result;
+
+    public void TraceFrom(Item source)
+    {
+        if (!source) return;
+        ProcessHistory=id==source.id ? source.ProcessHistory : source.ProcessPath(source.Def.name);
     }
 
     // Dihapus dari meja. Dipanggil sebelum Destroy supaya pengecekan kirim ulang tidak menghitungnya lagi.
