@@ -73,6 +73,8 @@ MonoBehaviour:
     prefab: {fileID: 9149373296112849153, guid: e8a51bcb6a090424eb95b1a18826a7b8, type: 3}
   - id: telur_kupas
     prefab: {fileID: 7607455721288341528, guid: 9d6e798e658caca4ab1fad90d50ac33a, type: 3}
+  - id: telur_belah
+    prefab: {fileID: 755073250626695864, guid: 7c140ad888e6644478fc96ae7ebff4a7, type: 3}
   - id: putih_telur
     prefab: {fileID: 764188099474660543, guid: b94056fe02715e64e85194bea78ed256, type: 3}
   - id: kuning_telur

@@ -85,6 +85,24 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - The items use team models as shown in `VisualTest.unity`, including the egg (`egg.fbx`), sparkler, toothpaste (`Toothpaste.fbx`), can (`can.fbx`), soap (`soap.fbx`), light bulb, and salt (`salt.fbx`) marked **SALT**.
 - `camera.fbx` replaced the desk lamp in Shipment 3. It contains the camera body, camera battery with a lithium sheet, and neon indicator bulb. The in-game names are Camera, Camera Body, and Camera Battery. Item IDs remain the same.
 
+## Item fixes on 5 December 2026
+
+- Powders, granules, slurries, and residue in watch glasses use their Catalog colors. The team sample materials were all the same grey, so glass powder is now white and fertilizer granules are off-white.
+- Team models from Blender are rotated on the X axis, so their local Y axis points forward. `Thicken()` in `GameBuilderItems.cs` now thickens fills, puddles, and fragments along the world up axis. Slurries stay inside the watch glass, and puddles keep their shape.
+- Molten glass, green melt, molten salt, and molten toothpaste are puddles on the table without a watch glass.
+- Can pieces and can fragments use the team can materials `team_boba_bola___printed_aluminum` and `team_aluminum`, so they follow any color change made to the can.
+- Fragments no longer collapse into one point in Play mode. `FragmentGroup` used to read piece positions in the wrong space. The pieces are also spread apart a little.
+- Cutting a peeled egg gives a new item, **Halved egg** (`telur_belah`): two halves with the yolk still attached. Clicking or cutting it separates two egg whites and the yolk.
+- The fertilizer sack shows only the closed sack. The empty sack uses the same scale, so it no longer grows when the sack opens.
+- EditMode passed **5/5** and all three shipment playthroughs passed in a scratch copy.
+
+### Banana model update
+
+- The new `Pisang.fbx` has the peeled banana lying on the table. The peel flaps are plain meshes without shape keys, so they now take the char effect and the blowtorch hits them.
+- The flesh and peel follow the whole banana's scale (1.3) through `BananaPart()` in `GameBuilderItems.cs`. The flesh is no longer laid down in code because the model already lies flat.
+- Export settings that match the old file: **Apply Scalings: FBX All** and **Apply Transform** turned on. Other settings stay at their defaults.
+- EditMode passed **5/5** and PlayMode passed **7/7** in the project.
+
 ## Remaining work
 
 - Replace the system cursor with the 2D hand cursor described in section 6.2.
@@ -92,3 +110,10 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - Test the tutorial with new players using a mouse. Check how easily they follow the steps, how long the tour feels, and how they transition to the five remaining elements.
 - Test browser input, save data, and audio in the WebGL build.
 
+- **Team models with shape keys are skipped by heat and clicks.** Unity imports them as `SkinnedMeshRenderer`, but `HeatFx`, `TableItem.AddColliders`, and `BoundsOf()` only read `MeshRenderer` and `MeshFilter`. Apply shape keys before export, or extend those three to skinned renderers.
+- **Gas looks like solid balls.** `GasModel()` builds gas from glowing toon spheres. A soft transparent gas shader would fix it.
+- **Replay shipment resets discovered elements.** `GameSession` starts each session with an empty found list. Decide whether replay should keep them.
+- **The glass and the salt cube look far apart in size.** The glass is fitted to 1.15 and the salt cube to 0.72. Decide which one to change.
+- **Battery clamp cables should start at the clamp base, not at the jaw tip.** Keep the jaw tip (the Blender origin) as the contact and zap point. In `Clamp()` in `GameBuilderTools.cs`, add a child point "Pangkal kabel" at the handle end (+Y side of the model before rotation). Add `redEnd` and `blackEnd` to `BatteryRig.cs` and use them in `Cable()`. Tested in a scratch copy. Postponed until teammates finish editing the same files.
+- **Remove the + and − signs above the battery terminals.** Keep the 9V label. The labels are made in `Battery()` in `GameBuilderTools.cs`.
+- **Main menu item colors should match the game.** Props in `GameBuilderMainMenu.cs` reuse the game prefab materials, except the blender: `Recolor` swaps its body to `menu_blender_enamel` (#83B5A6) and its button to `menu_blender_button` (#DC644E). Remove that `Recolor`. The menu light also points in a different direction (39°, −32°), and the side view shows more shaded faces.

@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: isi_garam_leleh_wadah
+  m_Name: isi_serbuk_merah
   m_Shader: {fileID: 4800000, guid: dc2fe9e758de9a449a78ca4df0450886, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -33,7 +33,7 @@ Material:
     - _Char: 0
     - _Cull: 0
     - _DstBlend: 0
-    - _Glow: 0.4
+    - _Glow: 0
     - _Heat: 0
     - _Highlight: 0
     - _Inside: 0.28
@@ -41,11 +41,9 @@ Material:
     - _SrcBlend: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 1, g: 0.7882353, b: 0.5137255, a: 1}
+    - _BaseColor: {r: 0.70980394, g: 0.2784314, b: 0.22745098, a: 1}
     - _BurnCenter: {r: 0, g: 0, b: 0, a: 0}
-    - _CharColor: {r: 0.19999996, g: 0.16999996, b: 0.15999997, a: 1}
-    - _GlowColor: {r: 1, g: 0.7882353, b: 0.5137255, a: 1}
-    - _HeatColor: {r: 1.6, g: 0.5, b: 0.08, a: 1}
+    - _GlowColor: {r: 1, g: 0.6, b: 0.2, a: 1}
     - _ShadeColor: {r: 0.6627451, g: 0.6509804, b: 0.8392157, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

@@ -9,7 +9,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6383970687248741105}
-  - component: {fileID: 4682161288580755673}
+  - component: {fileID: 6337721014526971670}
+  - component: {fileID: 4164810713787796497}
   m_Layer: 0
   m_Name: Pisang_Kulit_4
   m_TagString: Untagged
@@ -25,15 +26,23 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 782755084895248612}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.21471286, y: 0.0999, z: 0.014712851}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071067}
+  m_LocalPosition: {x: -0.1725685, y: 0.036946885, z: 0.014712851}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5905562801828509174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &4682161288580755673
-SkinnedMeshRenderer:
+--- !u!33 &6337721014526971670
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 782755084895248612}
+  m_Mesh: {fileID: -4414074876942102587, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
+--- !u!23 &4164810713787796497
+MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -47,7 +56,7 @@ SkinnedMeshRenderer:
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
+  m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
@@ -81,19 +90,7 @@ SkinnedMeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 1
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -4414074876942102587, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights:
-  - 100
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_DirtyAABB: 1
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1019143698129075328
 GameObject:
   m_ObjectHideFlags: 0
@@ -120,8 +117,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1019143698129075328}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.2, y: 0, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071067}
+  m_LocalPosition: {x: -0.2724685, y: 0.022234054, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -195,7 +192,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6128736134281068951}
-  - component: {fileID: 2803299206628777501}
+  - component: {fileID: 4899385499172052515}
+  - component: {fileID: 1579594372702993213}
   m_Layer: 0
   m_Name: Pisang_Kulit_1
   m_TagString: Untagged
@@ -211,15 +209,23 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1687589138257776257}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.21471286, y: 0.0999, z: -0.014712851}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071067}
+  m_LocalPosition: {x: -0.1725685, y: 0.036946885, z: -0.014712851}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5905562801828509174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &2803299206628777501
-SkinnedMeshRenderer:
+--- !u!33 &4899385499172052515
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1687589138257776257}
+  m_Mesh: {fileID: -8867396579179314032, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
+--- !u!23 &1579594372702993213
+MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -233,7 +239,7 @@ SkinnedMeshRenderer:
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
+  m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
@@ -267,19 +273,7 @@ SkinnedMeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 1
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -8867396579179314032, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights:
-  - 100
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_DirtyAABB: 1
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &1694005718101972915
 GameObject:
   m_ObjectHideFlags: 0
@@ -365,7 +359,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1098625977025766285}
-  - component: {fileID: 6472143730552510451}
+  - component: {fileID: 3571030675684159982}
+  - component: {fileID: 8162810012103532146}
   m_Layer: 0
   m_Name: Pisang_Kulit_2
   m_TagString: Untagged
@@ -381,15 +376,23 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1919618270873911391}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.18528715, y: 0.0999, z: -0.014712851}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071067}
+  m_LocalPosition: {x: -0.1725685, y: 0.0075211916, z: -0.014712851}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5905562801828509174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &6472143730552510451
-SkinnedMeshRenderer:
+--- !u!33 &3571030675684159982
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1919618270873911391}
+  m_Mesh: {fileID: -4049525382773755584, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
+--- !u!23 &8162810012103532146
+MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -403,7 +406,7 @@ SkinnedMeshRenderer:
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
+  m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
@@ -437,19 +440,7 @@ SkinnedMeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 1
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: -4049525382773755584, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights:
-  - 100
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_DirtyAABB: 1
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &7910147488571294789
 GameObject:
   m_ObjectHideFlags: 0
@@ -459,7 +450,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 9033077157264398983}
-  - component: {fileID: 7854566333967214654}
+  - component: {fileID: 7164266638267595022}
+  - component: {fileID: 208551724769296336}
   m_Layer: 0
   m_Name: Pisang_Kulit_3
   m_TagString: Untagged
@@ -475,15 +467,23 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7910147488571294789}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -0.18528715, y: 0.0999, z: 0.014712851}
+  m_LocalRotation: {x: -0, y: -0, z: -0.7071068, w: 0.7071067}
+  m_LocalPosition: {x: -0.1725685, y: 0.0075211916, z: 0.014712851}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 5905562801828509174}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!137 &7854566333967214654
-SkinnedMeshRenderer:
+--- !u!33 &7164266638267595022
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7910147488571294789}
+  m_Mesh: {fileID: 726978778198307945, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
+--- !u!23 &208551724769296336
+MeshRenderer:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -497,7 +497,7 @@ SkinnedMeshRenderer:
   m_MotionVectors: 1
   m_LightProbeUsage: 1
   m_ReflectionProbeUsage: 1
-  m_RayTracingMode: 3
+  m_RayTracingMode: 2
   m_RayTraceProcedural: 0
   m_RayTracingAccelStructBuildFlagsOverride: 0
   m_RayTracingAccelStructBuildFlags: 1
@@ -531,19 +531,7 @@ SkinnedMeshRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  serializedVersion: 2
-  m_Quality: 0
-  m_UpdateWhenOffscreen: 1
-  m_SkinnedMotionVectors: 1
-  m_Mesh: {fileID: 726978778198307945, guid: 07fb904c170dd5d479bb0920cf9699c3, type: 3}
-  m_Bones: []
-  m_BlendShapeWeights:
-  - 100
-  m_RootBone: {fileID: 0}
-  m_AABB:
-    m_Center: {x: 0, y: 0, z: 0}
-    m_Extent: {x: 0, y: 0, z: 0}
-  m_DirtyAABB: 1
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &8166927540379436808
 GameObject:
   m_ObjectHideFlags: 0
@@ -569,8 +557,8 @@ Transform:
   m_GameObject: {fileID: 8166927540379436808}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.0014863, y: 0, z: 0}
-  m_LocalScale: {x: 10.007431, y: 10.007431, z: 10.007431}
+  m_LocalPosition: {x: 1.7104759, y: 0.0013129115, z: -0.019737184}
+  m_LocalScale: {x: 9.431592, y: 9.431592, z: 9.431592}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4700658720363255271}
