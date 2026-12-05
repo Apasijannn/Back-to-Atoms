@@ -14,8 +14,6 @@ public static class Progress
 
     static HashSet<string> found;
 
-    // Package yang dimainkan saat scene Gameplay dibuka.
-    public static int SelectedPackage { get; set; }
     public static bool ReplayTutorial { get; set; }
 
     public static HashSet<string> Found
@@ -37,28 +35,6 @@ public static class Progress
         if (!Found.Add(symbol)) return;
         PlayerPrefs.SetString(FoundKey,string.Join(",",Found));
         PlayerPrefs.Save();
-    }
-
-    public static int FoundIn(int package)
-    {
-        int count=0;
-        foreach (var info in Elements.OfPackage(package)) if (Has(info.symbol)) count++;
-        return count;
-    }
-
-    public static bool Done(int package) => PlayerPrefs.GetInt(DoneKey+package,0)==1;
-
-    public static void SetDone(int package)
-    {
-        PlayerPrefs.SetInt(DoneKey+package,1);
-        PlayerPrefs.Save();
-    }
-
-    // Package pertama yang belum selesai, untuk tombol Main.
-    public static int NextPackage()
-    {
-        for (int i=0;i<Catalog.Packages.Length;i++) if (!Done(i)) return i;
-        return 0;
     }
 
     public static bool WarningSeen

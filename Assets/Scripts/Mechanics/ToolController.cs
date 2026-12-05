@@ -42,6 +42,8 @@ public class ToolController : MonoBehaviour
     public BlenderMachine Blender { get; private set; }
     public ToolType ActiveType => ActiveTool ? ActiveTool.type : ToolType.Hand;
     public bool Locked { get; set; }
+    public bool TableInteractionActive => pressed || moving || torching || holdingLid || carryingBlender;
+    public event System.Action TableStep;
     public bool KeepDraggingOverUi { get; set; }
     // Mode bebas: blender sedang dibawa dan belum ditaruh di meja.
     public bool CarryingBlender => carryingBlender;
@@ -328,6 +330,7 @@ public class ToolController : MonoBehaviour
         var tool=hasHit ? hit.collider.GetComponentInParent<TableTool>() : null;
         var machine=hasHit ? hit.collider.GetComponentInParent<BlenderMachine>() : null;
         var target=item || machine ? hit.point : PointAtHeight(ray,0f);
+        if (down && !overUI && (item || machine) && !Locked) TableStep?.Invoke();
         pointer=PointAtHeight(ray,0f);
 
         if (carryingBlender && Blender)

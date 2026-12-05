@@ -65,8 +65,6 @@ namespace Urai.Tests
             Progress.TutorialDone=true;
             Progress.Add("C");
             Progress.Add("H");
-            Progress.SetDone(1);
-            Progress.SelectedPackage=2;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Menu,new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             var menu=Object.FindFirstObjectByType<MainMenuController>();
@@ -77,7 +75,6 @@ namespace Urai.Tests
             menu.settingsPanel.tutorial.onClick.Invoke();
             yield return PlayThrough(true);
             Assert.IsTrue(Progress.Has("H"));
-            Assert.IsTrue(Progress.Done(1));
             Progress.ResetAll();
         }
 
@@ -90,10 +87,9 @@ namespace Urai.Tests
             session=director.session;
             tools=director.tools;
             interactions=director.interactions;
-            Assert.AreEqual(0,session.Package);
             Assert.IsFalse(Progress.ReplayTutorial);
-            Assert.AreEqual("Shipment 1",session.hud.title.text);
-            Assert.AreEqual("0/6 elements",session.hud.counter.text);
+            Assert.AreEqual("Discover the elements",session.hud.title.text);
+            Assert.AreEqual(carbonAlreadyCollected ? "2/18 elements" : "0/18 elements",session.hud.counter.text);
             Assert.AreEqual("Banana",Catalog.Get("pisang").name);
             Assert.AreEqual("Carbon",Elements.Get("C").name);
 
@@ -251,7 +247,7 @@ namespace Urai.Tests
             Assert.IsTrue(Progress.TutorialDone);
             Assert.IsTrue(Progress.Has("C"),"Carbon from the demo enters the collection");
             Assert.IsTrue(session.IsFound("C"),"Carbon from the demo counts toward the current Shipment 1");
-            Assert.AreEqual("1/6 elements",session.hud.counter.text);
+            Assert.AreEqual(carbonAlreadyCollected ? "2/18 elements" : "1/18 elements",session.hud.counter.text);
             Assert.AreEqual(Scene,SceneManager.GetActiveScene().path);
 
             yield return Wait(() => Object.FindFirstObjectByType<BoxOpener>());
@@ -268,10 +264,10 @@ namespace Urai.Tests
             Assert.AreEqual("The knife can't cut the glass of ice.",tools.status.text);
             Assert.AreEqual("segelas_es",ice.id);
 
-            session.ShowHint();
-            Assert.AreEqual("What happens to ice when it gets warm?",session.hud.hintText.text);
-            session.ShowHint();
-            Assert.AreEqual("Use the Blowtorch to heat the glass of ice.",session.hud.hintText.text);
+            yield return Wait(() => !remainder);
+            session.TickIdle(GameSession.HintDelay,true);
+            Assert.IsTrue(session.hud.hintCard.gameObject.activeSelf);
+            Assert.IsNotEmpty(session.hud.hintText.text);
             Assert.IsTrue(session.ItemsOnTable().All(item => item.id!="pisang"));
             Assert.IsFalse(director.spotlight.gameObject.activeSelf);
             Shot("d_shipment_1_free_play");
@@ -282,7 +278,6 @@ namespace Urai.Tests
         public IEnumerator SkipStartsNormalDeliveryInSameScene()
         {
             Progress.ResetAll();
-            Progress.SelectedPackage=0;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Scene,new LoadSceneParameters(LoadSceneMode.Single));
             yield return Wait(() => Object.FindFirstObjectByType<TutorialDirector>().Step>0);
             var guide=Object.FindFirstObjectByType<TutorialDirector>();

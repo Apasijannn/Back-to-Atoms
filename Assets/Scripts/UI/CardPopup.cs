@@ -15,7 +15,6 @@ public class CardPopup : MonoBehaviour
     public TMP_Text elementName;
     public TMP_Text group;
     public TMP_Text found;
-    public TMP_Text note;
     public TMP_Text badge;
     public TMP_Text buttonLabel;
     public Button close;
@@ -74,7 +73,6 @@ public class CardPopup : MonoBehaviour
         found.fontSizeMax=25f;
         found.fontSize=25f;
         found.text=path ?? info.found;
-        note.text="Note: "+info.note;
         badge.gameObject.SetActive(isNew);
         buttonLabel.text=isNew && queue.Count>0 ? "Next card" : isNew ? "Save to collection" : "Close";
         if (isNew) Sfx.Play(Sfx.Kind.Discover);

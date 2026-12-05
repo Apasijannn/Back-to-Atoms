@@ -171,10 +171,8 @@ public static partial class GameBuilder
         controller.periodicBoard=PlacePeriodicBoard(systems.transform);
         controller.periodicPanel=hud.periodic;
         var complete=BuildComplete(canvas,controller);
-        var collection=BuildCollection(canvas,card,controller);
         var settings=BuildSettings(canvas);
         var pause=BuildPause(canvas,settings,controller);
-        hud.collection=collection;
         hud.pause=pause;
         // Kartu harus di atas koleksi.
         card.overlay.transform.SetAsLastSibling();
@@ -189,7 +187,7 @@ public static partial class GameBuilder
         session.complete=complete;
         session.sandbox=sandbox;
         session.tutorial=tutorial;
-        if (!sandbox) BuildTutorialUi(canvas,session,controller,hud,card,collection,camera,interactions);
+        if (!sandbox) BuildTutorialUi(canvas,session,controller,hud,card,hud.periodic,camera,interactions);
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),path);
     }
 
@@ -232,10 +230,7 @@ public static partial class GameBuilder
         controller.status=Text(feedback,"Text","",23f,BrownInk,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,.5f),Vector2.zero,new Vector2(620f,56f),new Vector2(.5f,.5f));
         feedback.gameObject.SetActive(false);
 
-        // Kanan atas: petunjuk, koleksi, dan menu.
-        hud.collectionButton=HudButton(root,"Koleksi","icon_collection",new Vector2(-142f,-32f));
-        hud.hintButton=HudButton(root,"Petunjuk",null,new Vector2(-252f,-32f));
-        Text(hud.hintButton.transform,"Tanda","?",52f,BrownInk,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),new Vector2(0f,2f),new Vector2(92f,92f),new Vector2(.5f,.5f));
+        // The clipboard is the in-game route to the collection.
         hud.pauseButton=HudButton(root,"Menu","icon_menu",new Vector2(-32f,-32f));
 
         // Bawah: toolbar alat dengan bingkai kayu.
@@ -402,7 +397,7 @@ public static partial class GameBuilder
     // ---------- Kartu unsur ----------
     static CardPopup BuildCard(Transform canvas,ToolController controller)
     {
-        var (overlay,card)=Overlay(canvas,"Kartu unsur",new Vector2(540f,700f));
+        var (overlay,card)=Overlay(canvas,"Kartu unsur",new Vector2(540f,632f));
         var popup=overlay.gameObject.AddComponent<CardPopup>();
         popup.overlay=overlay;
         popup.card=card;
@@ -424,8 +419,6 @@ public static partial class GameBuilder
         popup.elementName=Text(card,"Nama","Carbon",56f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-336f),new Vector2(480f,70f),new Vector2(.5f,1f));
         Text(card,"Label ditemukan","FOUND IN",17f,Muted,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-414f),new Vector2(480f,26f),new Vector2(.5f,1f));
         popup.found=Text(card,"Ditemukan","",25f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-442f),new Vector2(460f,70f),new Vector2(.5f,1f));
-        var noteBox=Card(card,"Catatan",new Vector2(.5f,1f),new Vector2(0f,-522f),new Vector2(470f,74f),new Vector2(.5f,1f),Panel2,false);
-        popup.note=Text(noteBox,"Teks","",19f,Muted,TextAlignmentOptions.Center,FontStyles.Italic,new Vector2(.5f,.5f),Vector2.zero,new Vector2(440f,66f),new Vector2(.5f,.5f));
         var (button,label)=Button(card,"Tutup","Save to collection",new Vector2(.5f,0f),new Vector2(0f,30f),new Vector2(330f,70f),true);
         popup.close=button;
         popup.buttonLabel=label;
@@ -436,7 +429,7 @@ public static partial class GameBuilder
 
     static CompletePanel BuildComplete(Transform canvas,ToolController controller)
     {
-        var (overlay,card)=Overlay(canvas,"Kiriman selesai",new Vector2(800f,520f));
+        var (overlay,card)=Overlay(canvas,"Kiriman selesai",new Vector2(900f,645f));
         var panel=overlay.gameObject.AddComponent<CompletePanel>();
         panel.overlay=overlay;
         panel.card=card;
@@ -444,37 +437,16 @@ public static partial class GameBuilder
         var logo=Rect(card,"Logo",new Vector2(.5f,1f),new Vector2(0f,-28f),new Vector2(90f,90f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
         logo.sprite=LoadSprite("logo_atom");
         logo.color=Terra;
-        panel.title=Text(card,"Judul","Shipment 1 complete!",54f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-124f),new Vector2(740f,66f),new Vector2(.5f,1f));
-        panel.subtitle=Text(card,"Subjudul","You found all six elements.",26f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-192f),new Vector2(740f,40f),new Vector2(.5f,1f));
-        var tiles=new ElementTile[6];
-        for (int i=0;i<6;i++) tiles[i]=Tile(card,new Vector2(.5f,1f),new Vector2((i-2.5f)*112f,-250f),new Vector2(96f,96f),false,false,new Vector2(.5f,1f));
+        panel.title=Text(card,"Judul","Collection complete!",54f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-124f),new Vector2(740f,66f),new Vector2(.5f,1f));
+        panel.subtitle=Text(card,"Subjudul","You discovered all 18 elements.",26f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-192f),new Vector2(740f,40f),new Vector2(.5f,1f));
+        var tiles=new ElementTile[18];
+        for (int i=0;i<tiles.Length;i++)
+            tiles[i]=Tile(card,new Vector2(.5f,1f),new Vector2((i%6-2.5f)*103f,-245f-i/6*84f),new Vector2(78f,74f),false,false,new Vector2(.5f,1f));
         panel.tiles=tiles;
-        var (next,nextLabel)=Button(card,"Lanjut","Open shipment 2",new Vector2(.5f,0f),new Vector2(150f,40f),new Vector2(330f,72f),true);
+        var (next,nextLabel)=Button(card,"Lanjut","Main menu",new Vector2(.5f,0f),new Vector2(150f,40f),new Vector2(330f,72f),true);
         panel.next=next;
         panel.nextLabel=nextLabel;
         panel.stay=Button(card,"Tetap","Stay at the table",new Vector2(.5f,0f),new Vector2(-200f,40f),new Vector2(250f,72f),false).Item1;
-        return panel;
-    }
-
-    static CollectionPanel BuildCollection(Transform canvas,CardPopup card,ToolController controller)
-    {
-        var (overlay,box)=Overlay(canvas,"Koleksi",new Vector2(1120f,700f));
-        var panel=overlay.gameObject.AddComponent<CollectionPanel>();
-        panel.overlay=overlay;
-        panel.card=box;
-        panel.cardPopup=card;
-        panel.tools=controller;
-        Text(box,"Judul","Element collection",48f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(48f,-34f),new Vector2(600f,60f),new Vector2(0f,1f));
-        panel.counter=Text(box,"Jumlah","",24f,Muted,TextAlignmentOptions.Left,FontStyles.Normal,new Vector2(0f,1f),new Vector2(50f,-94f),new Vector2(600f,34f),new Vector2(0f,1f));
-        panel.close=IconButton(box,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-28f,-28f),Panel2,Ink);
-        var tiles=new List<ElementTile>();
-        for (int row=0;row<3;row++)
-        {
-            Text(box,"Baris "+(row+1),"Shipment "+(row+1),22f,Muted,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(50f,-196f-row*168f),new Vector2(160f,30f),new Vector2(0f,.5f));
-            for (int i=0;i<6;i++)
-                tiles.Add(Tile(box,new Vector2(0f,1f),new Vector2(214f+i*144f,-146f-row*168f),new Vector2(128f,148f),true,true,new Vector2(0f,1f)));
-        }
-        panel.tiles=tiles.ToArray();
         return panel;
     }
 
@@ -524,7 +496,7 @@ public static partial class GameBuilder
         panel.tools=controller;
         Text(card,"Judul","Paused",52f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-40f),new Vector2(420f,64f),new Vector2(.5f,1f));
         panel.resume=Button(card,"Lanjutkan","Continue",new Vector2(.5f,1f),new Vector2(0f,-150f),new Vector2(360f,72f),true).Item1;
-        panel.restart=Button(card,"Ulangi","Replay shipment",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
+        panel.restart=Button(card,"Ulangi","Restart workbench",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
         panel.settings=Button(card,"Pengaturan","Settings",new Vector2(.5f,1f),new Vector2(0f,-330f),new Vector2(360f,72f),false).Item1;
         panel.menu=Button(card,"Menu","Main menu",new Vector2(.5f,1f),new Vector2(0f,-420f),new Vector2(360f,72f),false).Item1;
         return panel;
@@ -542,29 +514,9 @@ public static partial class GameBuilder
         var controller=new GameObject("Menu").AddComponent<MainMenuController>();
         BuildMenuFront(canvas,controller);
 
-        // Choose a shipment using the same box illustration as the in-game delivery.
         var top=new Vector2(.5f,1f);
-        var (packages,packagesCard)=Overlay(canvas,"Pilih kiriman",new Vector2(1500f,750f));
-        controller.packagesOverlay=packages;
-        controller.packagesCard=packagesCard;
-        MenuHeader(packagesCard,"Choose Shipment",160f,"Pick a shipment to open and discover elements.");
-        controller.packagesClose=IconButton(packagesCard,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-31f,-32f),MenuCream,Ink);
-        controller.packages=new MainMenuController.PackageCard[3];
-        for (int i=0;i<3;i++)
-        {
-            var item=Framed(packagesCard,"Kiriman "+(i+1),top,new Vector2((i-1)*460f,-185f),new Vector2(430f,522f),top,Hex("#A3987B"),Hex("#F5E5C4"),2f);
-            var entry=new MainMenuController.PackageCard();
-            entry.title=Text(item,"Judul","Shipment "+(i+1),38f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(0f,-22f),new Vector2(380f,55f),top);
-            MenuIllustration(item,"icon_box",top,new Vector2(0f,-204f),new Vector2(310f,260f));
-            var badge=Card(item,"Progress badge",top,new Vector2(0f,-337f),new Vector2(294f,49f),top,Hex("#DECAA4"),false);
-            entry.progress=Text(badge,"Progres","Unopened",25f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(286f,46f),new Vector2(.5f,.5f));
-            entry.progressBackground=badge.Find("Isi").GetComponent<Image>();
-            (entry.play,entry.playLabel)=Button(item,"Main","Play",new Vector2(.5f,0f),new Vector2(0f,32f),new Vector2(344f,70f),true);
-            controller.packages[i]=entry;
-        }
-
         var card=BuildCard(canvas,null);
-        controller.collectionPanel=BuildCollection(canvas,card,null);
+        controller.collectionPanel=BuildPeriodicPanel(canvas,card,null);
         controller.settingsPanel=BuildSettings(canvas,menu:true);
         card.overlay.transform.SetAsLastSibling();
 

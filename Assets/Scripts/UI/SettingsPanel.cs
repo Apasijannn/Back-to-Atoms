@@ -14,7 +14,7 @@ public class SettingsPanel : MonoBehaviour
     public Button reset;
     public TMP_Text resetLabel;
     public Button close;
-    [Tooltip("Optional. Replays the Shipment 1 tutorial.")]
+    [Tooltip("Optional. Replays the workbench tutorial.")]
     public Button tutorial;
 
     bool confirming;
@@ -29,7 +29,6 @@ public class SettingsPanel : MonoBehaviour
         if (tutorial) tutorial.onClick.AddListener(() =>
         {
             Sfx.Play(Sfx.Kind.Click);
-            Progress.SelectedPackage=0;
             Progress.ReplayTutorial=true;
             UnityEngine.SceneManagement.SceneManager.LoadScene(Progress.GameplayScene);
         });

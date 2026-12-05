@@ -262,10 +262,9 @@ public static partial class GameBuilder
         }
 
         (controller.play,controller.playLabel)=Row("Mulai main","Start Game",0);
-        (controller.choose,_)=Row("Pilih kiriman","Choose shipment",1,"icon_menu");
-        (controller.collection,_)=Row("Koleksi","Collection",2,"icon_collection");
-        (controller.settings,_)=Row("Pengaturan","Settings",3,"icon_settings");
-        (controller.quit,_)=Row("Keluar","Quit",4,"icon_close");
+        (controller.collection,_)=Row("Koleksi","Collection",1,"icon_collection");
+        (controller.settings,_)=Row("Pengaturan","Settings",2,"icon_settings");
+        (controller.quit,_)=Row("Keluar","Quit",3,"icon_close");
         canvas.GetComponent<CanvasScaler>().screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
     }
 }

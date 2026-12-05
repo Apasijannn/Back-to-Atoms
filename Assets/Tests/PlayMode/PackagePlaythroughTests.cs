@@ -19,9 +19,7 @@ namespace Urai.Tests
         const string MenuScene="Assets/Scenes/MainMenu.unity";
         static readonly ToolType[] Order={ ToolType.Battery,ToolType.Hand,ToolType.Knife,ToolType.Blender,ToolType.Torch };
 
-        [UnityTest] public IEnumerator Package1() => Solve(0);
-        [UnityTest] public IEnumerator Package2() => Solve(1);
-        [UnityTest] public IEnumerator Package3() => Solve(2);
+        [UnityTest,Timeout(650000)] public IEnumerator DiscoverAllElements() => Solve();
 
         [UnityTest]
         public IEnumerator MainMenuOpens()
@@ -35,10 +33,6 @@ namespace Urai.Tests
             menu.warningOk.onClick.Invoke();
             yield return new WaitForSeconds(.6f);
             Shot("menu_main");
-            menu.choose.onClick.Invoke();
-            yield return new WaitForSeconds(.6f);
-            Shot("menu_packages");
-            menu.packagesClose.onClick.Invoke();
             Progress.Add("C");
             Progress.Add("H");
             menu.collection.onClick.Invoke();
@@ -63,18 +57,7 @@ namespace Urai.Tests
             menu.warning.gameObject.SetActive(false);
             Shot("restyled_menu_main");
 
-            menu.choose.onClick.Invoke();
-            yield return new WaitForSeconds(.35f);
-            Assert.IsTrue(menu.packagesOverlay.gameObject.activeSelf);
-            Assert.AreEqual(3,menu.packages.Length);
-            foreach (var package in menu.packages)
-            {
-                var illustration=package.play.transform.parent.Find("icon_box").GetComponent<UnityEngine.UI.Image>();
-                Assert.IsNotNull(illustration.sprite);
-                Assert.IsTrue(package.play.interactable);
-            }
-            Shot("restyled_menu_shipments");
-            menu.packagesClose.onClick.Invoke();
+            Assert.IsNull(menu.mainPanel.Find("Judul dan navigasi/Pilih kiriman"));
 
             menu.settings.onClick.Invoke();
             yield return new WaitForSeconds(.35f);
@@ -87,13 +70,29 @@ namespace Urai.Tests
         }
 
         [UnityTest]
+        public IEnumerator ElementCardsOmitNotes()
+        {
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuScene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu=Object.FindFirstObjectByType<MainMenuController>();
+            var popup=menu.collectionPanel.cardPopup;
+            var hydrogen=Elements.Get("H");
+            popup.Show(hydrogen);
+            Assert.IsTrue(popup.Showing);
+            Assert.AreEqual("Hydrogen",popup.elementName.text);
+            Assert.AreEqual(hydrogen.found,popup.found.text);
+            Assert.IsNull(popup.card.Find("Catatan"));
+            Assert.IsFalse(popup.card.GetComponentsInChildren<TMPro.TMP_Text>(true).Any(label => label.text.StartsWith("Note:")));
+        }
+
+        [UnityTest]
         public IEnumerator WorldClipboardOpensPeriodicTable()
         {
-            int previousPackage=Progress.SelectedPackage;
+            bool tutorialDone=Progress.TutorialDone;
             bool added=Progress.Found.Add("Mg");
             try
             {
-                Progress.SelectedPackage=1;
+                Progress.TutorialDone=true;
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
                 yield return null;
                 var session=Object.FindFirstObjectByType<GameSession>();
@@ -137,7 +136,7 @@ namespace Urai.Tests
             }
             finally
             {
-                Progress.SelectedPackage=previousPackage;
+                Progress.TutorialDone=tutorialDone;
                 if (added) Progress.Found.Remove("Mg");
             }
         }
@@ -145,8 +144,8 @@ namespace Urai.Tests
         [UnityTest]
         public IEnumerator MatchboxStripsLandFlat()
         {
-            int previousPackage=Progress.SelectedPackage;
-            Progress.SelectedPackage=1;
+            bool tutorialDone=Progress.TutorialDone;
+            Progress.TutorialDone=true;
             try
             {
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
@@ -164,14 +163,14 @@ namespace Urai.Tests
                 Assert.Less(bounds.size.z,.51f,"The strips should land close together.");
                 if (SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null) Shot("p2_striker_strips_flat");
             }
-            finally { Progress.SelectedPackage=previousPackage; }
+            finally { Progress.TutorialDone=tutorialDone; }
         }
 
         [UnityTest]
         public IEnumerator EggKnifeStopsAtTwoHalves()
         {
-            int previousPackage=Progress.SelectedPackage;
-            Progress.SelectedPackage=1;
+            bool tutorialDone=Progress.TutorialDone;
+            Progress.TutorialDone=true;
             try
             {
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
@@ -205,14 +204,14 @@ namespace Urai.Tests
                     }
                 }
             }
-            finally { Progress.SelectedPackage=previousPackage; }
+            finally { Progress.TutorialDone=tutorialDone; }
         }
 
         [UnityTest]
         public IEnumerator BananaSlicesKeepItemIdentity()
         {
-            int previousPackage=Progress.SelectedPackage;
-            Progress.SelectedPackage=1;
+            bool tutorialDone=Progress.TutorialDone;
+            Progress.TutorialDone=true;
             try
             {
                 yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
@@ -233,7 +232,7 @@ namespace Urai.Tests
                     }
                 }
             }
-            finally { Progress.SelectedPackage=previousPackage; }
+            finally { Progress.TutorialDone=tutorialDone; }
         }
 
         static void CutWithKnife(Interactions interactions,Item item)
@@ -242,42 +241,118 @@ namespace Urai.Tests
             interactions.Knife(item,Catalog.Rule(item.Def,ToolType.Knife),point.x,point);
         }
 
-        IEnumerator Solve(int package)
+        [UnityTest]
+        public IEnumerator IdleHintAndCarryOver()
+        {
+            Progress.ResetAll();
+            Progress.TutorialDone=true;
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+            var session=Object.FindFirstObjectByType<GameSession>();
+            var tools=session.tools;
+            int hints=0;
+            session.HintShown+=() => hints++;
+            yield return WaitFor(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
+                .Any(box => box.Opener && !box.Busy && box.CanOpen),5f);
+            var first=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            Assert.AreEqual(3,first.GetComponent<Openable>().contents.Length);
+            session.TickIdle(40f,true);
+            Assert.AreEqual(0,hints,"No hint until the player interacts.");
+            first.UseHand();
+            yield return WaitFor(() => !first,7f);
+            Assert.IsFalse(first);
+            session.TickIdle(30f,false);
+            session.TickIdle(19f,true);
+            Assert.AreEqual(0,hints);
+            tools.Locked=true;
+            session.TickIdle(20f,true);
+            tools.Locked=false;
+            session.TickIdle(1f,true);
+            Assert.AreEqual(1,hints);
+            Assert.AreEqual(1,session.ShipmentNumber,"A valid route should produce a hint instead of a new crate.");
+
+            foreach (var item in session.ItemsOnTable()) item.Remove();
+            var leftover=session.interactions.Spawn("batang_korek",new Vector3(-2f,0f,0f));
+            yield return null;
+            session.TickIdle(20f,true);
+            Assert.AreEqual(2,hints);
+            Assert.AreEqual(1,session.ShipmentNumber,"Show the exhausted-workbench hint before the crate.");
+            session.TickIdle(4f,false);
+            Assert.AreEqual(1,session.ShipmentNumber);
+            session.TickIdle(1f,false);
+            Assert.AreEqual(2,session.ShipmentNumber,"The announced crate arrives even if the cursor stops moving.");
+            Assert.IsTrue(leftover && !leftover.Leaving);
+            var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            Assert.AreEqual(2,next.GetComponent<Openable>().contents.Length);
+            Progress.ResetAll();
+        }
+
+        [UnityTest]
+        public IEnumerator CompletedShipmentDispatchesWithoutIdle()
+        {
+            Progress.ResetAll();
+            Progress.TutorialDone=true;
+            const string lastElement="C";
+            foreach (var symbol in Catalog.Packages[0].SelectMany(Catalog.Reach).Distinct())
+                if (symbol!=lastElement) Progress.Add(symbol);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+            var session=Object.FindFirstObjectByType<GameSession>();
+            yield return WaitFor(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
+                .Any(box => box.Opener && !box.Busy && box.CanOpen),5f);
+            var first=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            first.UseHand();
+            yield return WaitFor(() => !first,7f);
+            session.TickIdle(0f,false);
+            Assert.AreEqual(1,session.ShipmentNumber);
+
+            var product=Catalog.All.First(def => def.element==lastElement);
+            var item=session.interactions.Spawn(product.id,new Vector3(-2f,0f,0f));
+            item.Announce();
+            Assert.IsTrue(session.IsFound(lastElement));
+            Assert.AreEqual(1,session.ShipmentNumber,"Wait for the discovery card.");
+            session.cards.close.onClick.Invoke();
+            session.TickIdle(0f,false);
+            Assert.AreEqual(2,session.ShipmentNumber,"Dispatch immediately without pointer activity.");
+            Progress.ResetAll();
+        }
+
+        IEnumerator Solve()
         {
             Progress.ResetAll();
             Progress.WarningSeen=true;
             Progress.TutorialDone=true;
-            Progress.SelectedPackage=package;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
             yield return new WaitForSeconds(1.5f);
             var session=Object.FindFirstObjectByType<GameSession>();
             var interactions=Interactions.Instance;
             var tools=session.tools;
-            Assert.AreEqual(package,session.Package);
-            Shot($"p{package+1}_00_box");
+            Assert.AreEqual(1,session.ShipmentNumber);
+            Shot($"campaign_00_box");
             cardShots=0;
 
             // Open the delivery with the Hand.
             var box=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).First(t => t.GetComponent<BoxOpener>());
             box.UseHand();
             yield return new WaitForSeconds(3.2f);
-            Shot($"p{package+1}_01_opened");
-            Assert.AreEqual(Catalog.Packages[package].Length,session.ItemsOnTable().Count,"All items should come out of the box");
+            Shot($"campaign_01_opened");
+            Assert.AreEqual(Catalog.Packages[0].Length,session.ItemsOnTable().Count,"All items should come out of the box");
 
-            var targets=Elements.OfPackage(package).Select(e => e.symbol).ToList();
+            var targets=Elements.All.Select(e => e.symbol).ToList();
             int step=0;
-            for (;step<90 && targets.Any(t => !session.IsFound(t));step++)
+            for (;step<150 && targets.Any(t => !session.IsFound(t));step++)
             {
                 CloseCards(session);
                 var (item,tool,outcome)=Choose(session,targets);
                 if (!item)
                 {
-                    // Menunggu kiriman ulang atau transisi yang belum selesai.
+                    var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
+                        .FirstOrDefault(table => table.Opener && !table.Busy && table.CanOpen);
+                    if (next) next.UseHand();
+                    else session.TickIdle(GameSession.HintDelay,true);
                     yield return new WaitForSeconds(1.5f);
                     continue;
                 }
                 var point=item.Table.Bounds.center+Vector3.up*.2f;
-                Debug.Log($"[robot] p{package+1} step {step}: {item.id} + {tool} -> {outcome.change} | meja: {string.Join(",",session.ItemsOnTable().Select(i => i.id))}");
+                Debug.Log($"[robot] wave {session.ShipmentNumber} step {step}: {item.id} + {tool} -> {outcome.change} | meja: {string.Join(",",session.ItemsOnTable().Select(i => i.id))}");
                 switch (tool)
                 {
                     case ToolType.Hand:
@@ -289,7 +364,7 @@ namespace Urai.Tests
                     case ToolType.Torch:
                         for (int frame=0;frame<400 && item && !interactions.Heat(item,point,Mathf.Max(Time.deltaTime,1f/30f));frame++)
                         {
-                            if (frame==30 && step<12) Shot($"p{package+1}_heat_{item.id}");
+                            if (frame==30 && step<12) Shot($"campaign_heat_{item.id}");
                             yield return null;
                         }
                         break;
@@ -307,20 +382,20 @@ namespace Urai.Tests
                         yield return WaitFor(() => contents.CanTakeOut,6f);
                         tools.Blender.Toggle();
                         yield return new WaitForSeconds(.9f);
-                        if (step<14) Shot($"p{package+1}_blend_{item.id}");
+                        if (step<14) Shot($"campaign_blend_{item.id}");
                         yield return WaitFor(() => contents.IsEmpty,8f);
                         break;
                 }
                 yield return new WaitForSeconds(1.3f);
-                if (step%3==0) Shot($"p{package+1}_step{step:00}");
+                if (step%3==0) Shot($"campaign_step{step:00}");
             }
-            Shot($"p{package+1}_end");
+            Shot($"campaign_end");
             var missing=targets.Where(t => !session.IsFound(t)).ToList();
             Assert.IsEmpty(missing,$"Undiscovered elements after {step} moves: {string.Join(",",missing)}");
             yield return new WaitForSeconds(2.5f);
             CloseCards(session);
             yield return new WaitForSeconds(1.5f);
-            Shot($"p{package+1}_complete");
+            Shot($"campaign_complete");
             Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"The shipment completion panel should appear");
         }
 
@@ -331,7 +406,7 @@ namespace Urai.Tests
             for (int i=0;i<10 && session.cards.Showing;i++)
             {
                 // Nomor urut, bukan nomor frame, supaya gambar lama ditimpa dan tidak menumpuk tiap tes.
-                if (i==0) Shot($"card_{session.Package+1}_{++cardShots:00}");
+                if (i==0) Shot($"card_{session.ShipmentNumber}_{++cardShots:00}");
                 session.cards.close.onClick.Invoke();
             }
         }
