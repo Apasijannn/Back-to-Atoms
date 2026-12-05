@@ -121,12 +121,9 @@ namespace Urai.Tests
                 Physics.SyncTransforms();
                 point=tools.gameCamera.WorldToScreenPoint(board.bounds.center);
                 tools.HandlePointer(point,true,true,false,false);
+                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"Pressing should still allow a drag.");
                 tools.HandlePointer(point,false,false,true,false);
-                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"A single click must not open the clipboard.");
-                tools.HandlePointer(point,true,true,false,false);
-                Assert.IsFalse(panel.overlay.gameObject.activeSelf,"The second press should still allow a drag.");
-                tools.HandlePointer(point,false,false,true,false);
-                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A double click should open the clipboard.");
+                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A single click should open the clipboard.");
                 Assert.IsTrue(tools.Locked);
                 var magnesium=panel.tiles.Single(t => t.Info.symbol=="Mg");
                 Assert.AreEqual(Elements.Get("Mg").color,magnesium.background.color);

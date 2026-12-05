@@ -3,6 +3,7 @@ using System.Linq;
 using UnityEngine;
 
 // Membuka tutup kardus lewat kode. Saat Play dimulai, kardus harus tegak dan tutupnya harus tertutup.
+// Kalau ada selotip (mesh dengan material atau nama "selotip"), selotip dikelupas dulu sebelum tutup terbuka. Lihat BoxTape.
 public class BoxOpener : MonoBehaviour
 {
     [Tooltip("Boleh kosong. Mesh terbesar akan dianggap badan.")]
@@ -31,6 +32,7 @@ public class BoxOpener : MonoBehaviour
     }
 
     readonly List<Flap> parts=new List<Flap>();
+    BoxTape tape;
     float elapsed;
     float total;
     bool opening;
@@ -63,6 +65,8 @@ public class BoxOpener : MonoBehaviour
 #endif
         float next=Mathf.MoveTowards(elapsed,opening ? total : 0f,Time.deltaTime);
         if (Mathf.Approximately(next,elapsed)) return;
+        // Bunyi saat selotip yang sudah lepas dilempar.
+        if (tape!=null && elapsed<BoxTape.PeelTime && next>=BoxTape.PeelTime) Sfx.Play(Sfx.Kind.Whoosh,.5f);
         elapsed=next;
         Apply();
     }
@@ -71,6 +75,9 @@ public class BoxOpener : MonoBehaviour
     {
         parts.Clear();
         var meshes=GetComponentsInChildren<MeshFilter>().Where(m => m.sharedMesh).ToList();
+        var tapes=meshes.Where(IsTape).ToList();
+        // Tulisan di kardus (TextMeshPro) bukan tutup, jadi tetap menempel di dinding.
+        meshes=meshes.Except(tapes).Where(m => !m.GetComponent<TMPro.TMP_Text>()).ToList();
         if (!body) body=meshes.OrderByDescending(Volume).FirstOrDefault();
         if (!body || !body.sharedMesh)
         {
@@ -79,7 +86,7 @@ public class BoxOpener : MonoBehaviour
         }
         if (flaps==null || flaps.Length==0)
         {
-            var others=meshes.Where(m => m!=body && !m.name.ToLowerInvariant().Contains("selotip")).ToList();
+            var others=meshes.Where(m => m!=body).ToList();
             var named=others.Where(m => m.name.ToLowerInvariant().StartsWith("tutup")).ToList();
             flaps=(named.Count>0 ? named : others).ToArray();
         }
@@ -88,6 +95,7 @@ public class BoxOpener : MonoBehaviour
             Debug.LogError("BoxOpener: tutup tidak ditemukan. Pastikan tutup dan badan tidak di-Join di Blender.",this);
             return;
         }
+        if (tapes.Count>0) tape=BoxTape.Create(transform,tapes[0]);
 
         // Dua sumbu badan yang paling datar dipakai sebagai arah sisi kardus.
         // Dengan begitu, rotasi tambahan dari impor FBX tidak menjadi masalah.
@@ -119,21 +127,24 @@ public class BoxOpener : MonoBehaviour
         // Pasangan yang lebih tinggi adalah tutup luar, jadi dibuka lebih dulu.
         var pairs=parts.GroupBy(p => p.side).OrderByDescending(g => g.Average(p => p.height)).ToList();
         if (swapPairOrder) pairs.Reverse();
-        total=0f;
+        // Tutup baru mulai terbuka setelah selotip lepas.
+        float start=tape!=null ? BoxTape.Duration : 0f;
+        total=start;
         for (int pair=0;pair<pairs.Count;pair++)
         {
             int index=0;
             foreach (var flap in pairs[pair])
             {
-                flap.delay=pair*pairDelay+index++*flapDelay;
+                flap.delay=start+pair*pairDelay+index++*flapDelay;
                 total=Mathf.Max(total,flap.delay+duration);
             }
         }
-        Debug.Log($"BoxOpener: badan = {body.name}, tutup = {string.Join(", ",parts.Select(p => p.part.name))}",this);
+        Debug.Log($"BoxOpener: badan = {body.name}, tutup = {string.Join(", ",parts.Select(p => p.part.name))}, selotip = {(tape!=null ? tapes[0].name : "tidak ada")}",this);
     }
 
     void Apply()
     {
+        tape?.Pose(elapsed);
         foreach (var flap in parts)
         {
             float u=Mathf.Clamp01((elapsed-flap.delay)/duration)-1f;
@@ -150,6 +161,14 @@ public class BoxOpener : MonoBehaviour
             Debug.LogWarning($"BoxOpener: origin {mesh.name} masih di tengah tutup. Pindahkan ke engsel di Blender.",mesh);
         else if (bounds.SqrDistance(Vector3.zero)>limit*limit)
             Debug.LogWarning($"BoxOpener: origin {mesh.name} ada di luar tutup. Pindahkan ke engsel di Blender.",mesh);
+    }
+
+    // Selotip dikenali dari nama objek atau nama materialnya.
+    static bool IsTape(MeshFilter mesh)
+    {
+        if (mesh.name.ToLowerInvariant().Contains("selotip")) return true;
+        var renderer=mesh.GetComponent<MeshRenderer>();
+        return renderer && renderer.sharedMaterials.Any(m => m && m.name.ToLowerInvariant().Contains("selotip"));
     }
 
     static Vector3 Size(MeshFilter mesh)
