@@ -58,7 +58,7 @@ public static partial class GameBuilder
         // GasCloud sudah menambahkan Item lewat RequireComponent, jadi jangan dobel.
         if (!root.TryGetComponent<Item>(out var item)) item=root.AddComponent<Item>();
         item.id=def.id;
-        if (def.kind==Kind.Makanan && def.form==Form.Solid)
+        if (def.form==Form.Solid && Catalog.Rule(def,ToolType.Knife).change==Change.Slice)
         {
             var cut=root.AddComponent<Cuttable>();
             cut.cutsLeft=2;
@@ -110,7 +110,7 @@ public static partial class GameBuilder
             case "korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong","Korek_Laci"),.95f);
             case "bungkus_korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong"),.9f);
             case "batang_korek": return Fitted(TeamNode("Korek.fbx","Korek_Laci"),.85f);
-            case "kertas_gosok": return Laid(TeamNode("Korek.fbx","Korek_KertasGosok"),.75f);
+            case "kertas_gosok": return StrikerStrips();
             case "kertas_bungkus": return Wrapper();
             case "kembang_api": return Laid(TeamNode("kembang_api.fbx","kembang_api"),1.6f);
             case "kawat_sisa": return Sparkler();
@@ -429,6 +429,71 @@ public static partial class GameBuilder
     }
 
     // ---------- Package 2 ----------
+    public static void RebuildStrikerStrips()
+    {
+        SavePrefab(BuildItem(Catalog.Get("kertas_gosok")),ItemFolder+"kertas_gosok.prefab");
+        AssetDatabase.SaveAssets();
+    }
+
+    static GameObject StrikerStrips()
+    {
+        var model=TeamNode("Korek.fbx","Korek_KertasGosok");
+        var filter=model.GetComponentInChildren<MeshFilter>();
+        var mesh=Object.Instantiate(filter.sharedMesh);
+        mesh.name="StrikerStripsFlat";
+        var vertices=mesh.vertices;
+        var normals=mesh.normals;
+        var tangents=mesh.tangents;
+        var localToWorld=filter.transform.localToWorldMatrix;
+        var worldToLocal=filter.transform.worldToLocalMatrix;
+        var points=vertices.Select(localToWorld.MultiplyPoint3x4).ToArray();
+        float middle=(points.Min(v => v.z)+points.Max(v => v.z))*.5f;
+        foreach (int side in new[] { -1,1 })
+        {
+            var indices=Enumerable.Range(0,points.Length).Where(i => side*(points[i].z-middle)>0f).ToArray();
+            if (indices.Length==0) throw new InvalidOperationException("Expected two striker strips on opposite sides of the sleeve.");
+            var bounds=new Bounds(points[indices[0]],Vector3.zero);
+            foreach (int i in indices) bounds.Encapsulate(points[i]);
+
+            // Roll each outward-facing abrasive surface up and bring the pair closer.
+            var rotation=Quaternion.AngleAxis(side*3f,Vector3.up)*Quaternion.AngleAxis(-side*90f,Vector3.right);
+            var center=new Vector3(side*.00125f,bounds.extents.z,side*.0087f);
+            foreach (int i in indices)
+            {
+                vertices[i]=worldToLocal.MultiplyPoint3x4(center+rotation*(points[i]-bounds.center));
+                if (normals.Length==vertices.Length)
+                    normals[i]=worldToLocal.MultiplyVector(rotation*localToWorld.MultiplyVector(normals[i])).normalized;
+                if (tangents.Length==vertices.Length)
+                {
+                    var tangent=worldToLocal.MultiplyVector(rotation*localToWorld.MultiplyVector(tangents[i])).normalized;
+                    tangents[i]=new Vector4(tangent.x,tangent.y,tangent.z,tangents[i].w);
+                }
+            }
+        }
+        mesh.vertices=vertices;
+        if (normals.Length==vertices.Length) mesh.normals=normals;
+        if (tangents.Length==vertices.Length) mesh.tangents=tangents;
+        mesh.RecalculateBounds();
+        const string path="Assets/Art/Models/StrikerStripsFlat.asset";
+        var saved=AssetDatabase.LoadAssetAtPath<Mesh>(path);
+        if (saved)
+        {
+            EditorUtility.CopySerialized(mesh,saved);
+            Object.DestroyImmediate(mesh);
+            EditorUtility.SetDirty(saved);
+        }
+        else
+        {
+            AssetDatabase.CreateAsset(mesh,path);
+            saved=mesh;
+        }
+        filter.sharedMesh=saved;
+        Fit(model,.75f);
+        // The cutting mat sits slightly above the gameplay plane at y = 0.
+        model.transform.position+=Vector3.up*.025f;
+        return model;
+    }
+
     static GameObject Wrapper()
     {
         var model=TeamNode("Korek.fbx","Korek_Selongsong");

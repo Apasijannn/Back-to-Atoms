@@ -17,6 +17,7 @@ public class TableItem : MonoBehaviour
     public BoxOpener Opener { get; private set; }
     public Openable Opening { get; private set; }
     public Item Item { get; private set; }
+    internal void BindItem(Item item) => Item=item;
     // Skala tambahan untuk respons visual, misalnya memantul atau menggembung.
     public Vector3 Squash { get; set; }=Vector3.one;
     public bool CanOpen
@@ -53,7 +54,6 @@ public class TableItem : MonoBehaviour
         normalScale=transform.localScale;
         Opener=GetComponent<BoxOpener>();
         Opening=GetComponent<Openable>();
-        Item=GetComponent<Item>();
         area=GetComponent<BoxCollider>();
         AddColliders();
     }

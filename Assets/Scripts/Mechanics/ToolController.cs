@@ -824,7 +824,7 @@ public class ToolController : MonoBehaviour
     {
         if (!hoverLabel) return;
         var def=item && item.Item ? item.Item.Def : null;
-        string text=hoveringBoard ? "Periodic Table" : def!=null ? def.name : item ? "Box" : null;
+        string text=hoveringBoard ? "Periodic Table" : def!=null ? def.name : item && item.Opener ? "Box" : null;
         bool show=text!=null && !dragging && !torching && !moving && !Locked;
         if (hoverLabel.gameObject.activeSelf!=show) hoverLabel.gameObject.SetActive(show);
         if (!show) return;

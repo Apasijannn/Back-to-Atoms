@@ -13,8 +13,8 @@ public class MainMenuController : MonoBehaviour
         public Button play;
         public TMP_Text title;
         public TMP_Text progress;
-        public TMP_Text items;
-        public ElementTile[] tiles;
+        public TMP_Text playLabel;
+        public Image progressBackground;
     }
 
     public RectTransform mainPanel;
@@ -104,13 +104,12 @@ public class MainMenuController : MonoBehaviour
         for (int i=0;i<packages.Length;i++)
         {
             var card=packages[i];
-            var infos=Elements.OfPackage(i);
             int count=Progress.FoundIn(i);
+            bool done=Progress.Done(i);
             card.title.text="Shipment "+(i+1);
-            card.progress.text=Progress.Done(i) ? "Complete" : count>0 ? $"{count}/6 elements" : "Unopened";
-            var names=System.Array.ConvertAll(Catalog.Packages[i],id => Catalog.Get(id).name.ToLowerInvariant());
-            card.items.text=string.Join(", ",names);
-            for (int k=0;k<card.tiles.Length && k<infos.Count;k++) card.tiles[k].Set(infos[k],Progress.Has(infos[k].symbol),false);
+            card.progress.text=done ? "Complete" : count>0 ? $"{count}/6 elements" : "Unopened";
+            if (card.progressBackground) card.progressBackground.color=UiKit.Hex(done ? "#BBC798" : "#DECAA4");
+            if (card.playLabel) card.playLabel.text=done ? "Replay" : "Play";
         }
         packagesOverlay.gameObject.SetActive(true);
         packagesOverlay.transform.SetAsLastSibling();

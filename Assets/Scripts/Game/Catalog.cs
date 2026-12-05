@@ -120,7 +120,7 @@ public static partial class Catalog
     }
 
     // ---------- Bentuk singkat untuk Outcome ----------
-    static Outcome R(Fx fx) => new Outcome { fx=fx };
+    static Outcome R(Fx fx,string message=null) => new Outcome { fx=fx,message=message };
     static Outcome Open(params string[] results) => new Outcome { change=Change.Open,fx=Fx.Bounce,results=results };
     static Outcome Cut(params string[] results) => new Outcome { change=Change.Cut,fx=Fx.Line,results=results };
     static Outcome Slice() => new Outcome { change=Change.Slice,fx=Fx.Line };

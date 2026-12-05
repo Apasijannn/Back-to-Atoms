@@ -37,7 +37,7 @@ public class Interactions : MonoBehaviour
         Say(tool switch
         {
             ToolType.Hand => $"The {name} didn't open.",
-            ToolType.Knife => $"The knife didn't cut the {name}.",
+            ToolType.Knife => $"The knife can't cut the {name}.",
             ToolType.Torch => $"The {name} heated up, but didn't change form.",
             ToolType.Battery => $"The battery didn't change the {name}.",
             _ => $"The {name} came out of the blender unchanged.",
@@ -95,12 +95,13 @@ public class Interactions : MonoBehaviour
                 else
                 {
                     Effects.Play(Fx.Wobble,item,point);
-                    ReportUnchanged(item,ToolType.Knife);
+                    Say($"The {item.Def.name.ToLowerInvariant()} can't be cut any further.");
                 }
                 break;
             default:
                 Effects.Play(outcome.fx==Fx.None ? Fx.Wobble : outcome.fx,item,point);
-                ReportUnchanged(item,ToolType.Knife);
+                if (string.IsNullOrEmpty(outcome.message)) ReportUnchanged(item,ToolType.Knife);
+                else Say(outcome.message);
                 break;
         }
     }
@@ -110,15 +111,30 @@ public class Interactions : MonoBehaviour
         var bounds=item.Table.Bounds;
         var center=new Vector3(bounds.center.x,0f,bounds.center.z);
         Sfx.Play(Sfx.Kind.Knife);
+        Item strips=null;
         for (int i=0;i<results.Length;i++)
         {
             var piece=Spawn(results[i],center,item);
             if (!piece) continue;
+            if (piece.id=="kertas_gosok")
+            {
+                strips=piece;
+                continue;
+            }
             float side=results.Length==1 ? 0f : i-(results.Length-1)*.5f;
             piece.Table.SlideBy(Vector3.right*(side*.6f));
             piece.Table.Appear(1f);
         }
         item.Remove();
+        if (strips)
+        {
+            var area=TableItem.TableArea;
+            var extent=strips.Table.Bounds.extents;
+            var landing=new Vector3(
+                Mathf.Clamp(center.x-.76f,area.xMin+extent.x,area.xMax-extent.x),0f,
+                Mathf.Clamp(center.z-.10f,area.yMin+extent.z,area.yMax-extent.z));
+            strips.Table.HopTo(center+Vector3.up*(bounds.size.y*.5f),landing,1f,.04f);
+        }
     }
 
     // Barang diganti di tempat, misalnya serbuk yang meleleh atau gas yang menyala.

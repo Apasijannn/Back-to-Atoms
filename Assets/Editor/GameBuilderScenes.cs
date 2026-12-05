@@ -478,22 +478,39 @@ public static partial class GameBuilder
         return panel;
     }
 
-    static SettingsPanel BuildSettings(Transform canvas)
+    static SettingsPanel BuildSettings(Transform canvas,bool menu=false)
     {
-        var (overlay,card)=Overlay(canvas,"Pengaturan",new Vector2(600f,600f));
+        var (overlay,card)=Overlay(canvas,"Pengaturan",new Vector2(menu ? 690f : 600f,600f));
         var panel=overlay.gameObject.AddComponent<SettingsPanel>();
         panel.overlay=overlay;
         panel.card=card;
-        Text(card,"Judul","Settings",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-36f),new Vector2(520f,60f),new Vector2(.5f,1f));
-        Text(card,"Label musik","Music",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-140f),new Vector2(200f,40f),new Vector2(0f,.5f));
-        panel.music=Slider(card,new Vector2(80f,-140f));
-        Text(card,"Label efek","Sound effects",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-230f,-220f),new Vector2(200f,40f),new Vector2(0f,.5f));
-        panel.effects=Slider(card,new Vector2(80f,-220f));
-        var (reset,resetLabel)=Button(card,"Hapus progres","Reset progress",new Vector2(.5f,1f),new Vector2(0f,-310f),new Vector2(300f,64f),false);
+        var top=new Vector2(.5f,1f);
+        if (menu) MenuHeader(card,"Settings",86f);
+        else Text(card,"Judul","Settings",48f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(0f,-36f),new Vector2(520f,60f),top);
+        Text(card,"Label musik","Music",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,top,new Vector2(-244f,-142f),new Vector2(200f,40f),new Vector2(0f,.5f));
+        panel.music=Slider(card,new Vector2(80f,-142f));
+        Text(card,"Label efek","Sound effects",26f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,top,new Vector2(-244f,-215f),new Vector2(200f,40f),new Vector2(0f,.5f));
+        panel.effects=Slider(card,new Vector2(80f,-215f));
+        if (menu)
+        {
+            foreach (var slider in new[] { panel.music,panel.effects })
+            {
+                slider.GetComponent<RectTransform>().sizeDelta=new Vector2(220f,23f);
+                slider.fillRect.GetComponent<Image>().color=MenuForest;
+                slider.handleRect.GetComponent<Image>().color=MenuForest;
+                slider.transform.Find("Background").GetComponent<Image>().color=Hex("#D3C4A5");
+            }
+            panel.musicPercent=Text(card,"Music amount","",24f,Ink,TextAlignmentOptions.Right,FontStyles.Bold,top,new Vector2(249f,-142f),new Vector2(78f,40f),new Vector2(.5f,.5f));
+            panel.effectsPercent=Text(card,"Effects amount","",24f,Ink,TextAlignmentOptions.Right,FontStyles.Bold,top,new Vector2(249f,-215f),new Vector2(78f,40f),new Vector2(.5f,.5f));
+            var rule=Rect(card,"Rule",top,new Vector2(0f,-266f),new Vector2(580f,2f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+            rule.color=Hex("#A89D7E");
+            rule.raycastTarget=false;
+        }
+        var (reset,resetLabel)=Button(card,"Hapus progres","Reset progress",top,new Vector2(0f,menu ? -400f : -310f),new Vector2(340f,64f),false);
         panel.reset=reset;
         panel.resetLabel=resetLabel;
-        panel.tutorial=Button(card,"Ulangi tutorial","Replay tutorial",new Vector2(.5f,1f),new Vector2(0f,-390f),new Vector2(300f,64f),false).Item1;
-        panel.close=Button(card,"Selesai","Done",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(300f,72f),true).Item1;
+        panel.tutorial=Button(card,"Ulangi tutorial","Replay tutorial",top,new Vector2(0f,menu ? -318f : -390f),new Vector2(340f,64f),false).Item1;
+        panel.close=Button(card,"Selesai","Done",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(340f,72f),true).Item1;
         return panel;
     }
 
@@ -525,47 +542,43 @@ public static partial class GameBuilder
         var controller=new GameObject("Menu").AddComponent<MainMenuController>();
         BuildMenuFront(canvas,controller);
 
-        // Pilih kiriman.
-        var (packages,packagesCard)=Overlay(canvas,"Pilih kiriman",new Vector2(1500f,760f));
+        // Choose a shipment using the same box illustration as the in-game delivery.
+        var top=new Vector2(.5f,1f);
+        var (packages,packagesCard)=Overlay(canvas,"Pilih kiriman",new Vector2(1500f,750f));
         controller.packagesOverlay=packages;
         controller.packagesCard=packagesCard;
-        Text(packagesCard,"Judul","Choose shipment",50f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,1f),new Vector2(56f,-36f),new Vector2(700f,62f),new Vector2(0f,1f));
-        controller.packagesClose=IconButton(packagesCard,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-28f,-28f),Panel2,Ink);
-        var colors=new[] { Butter,Mint,Hex("#DCD3F2") };
+        MenuHeader(packagesCard,"Choose Shipment",160f,"Pick a shipment to open and discover elements.");
+        controller.packagesClose=IconButton(packagesCard,"Tutup","icon_close",new Vector2(1f,1f),new Vector2(-31f,-32f),MenuCream,Ink);
         controller.packages=new MainMenuController.PackageCard[3];
         for (int i=0;i<3;i++)
         {
-            var item=Card(packagesCard,"Kiriman "+(i+1),new Vector2(.5f,.5f),new Vector2((i-1)*470f,-40f),new Vector2(440f,560f),new Vector2(.5f,.5f),Panel2,false);
-            var band=Rect(item,"Pita",new Vector2(.5f,1f),new Vector2(0f,-10f),new Vector2(420f,120f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
-            band.sprite=RoundSprite;
-            band.type=Image.Type.Sliced;
-            band.color=colors[i];
+            var item=Framed(packagesCard,"Kiriman "+(i+1),top,new Vector2((i-1)*460f,-185f),new Vector2(430f,522f),top,Hex("#A3987B"),Hex("#F5E5C4"),2f);
             var entry=new MainMenuController.PackageCard();
-            entry.title=Text(band.rectTransform,"Judul","Shipment "+(i+1),40f,Ink,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,.5f),new Vector2(26f,14f),new Vector2(380f,50f),new Vector2(0f,.5f));
-            entry.progress=Text(band.rectTransform,"Progres","",22f,Ink,TextAlignmentOptions.Left,FontStyles.Normal,new Vector2(0f,.5f),new Vector2(28f,-26f),new Vector2(380f,30f),new Vector2(0f,.5f));
-            entry.items=Text(item,"Barang","",22f,Muted,TextAlignmentOptions.Center,FontStyles.Italic,new Vector2(.5f,1f),new Vector2(0f,-146f),new Vector2(390f,64f),new Vector2(.5f,1f));
-            entry.tiles=new ElementTile[6];
-            for (int k=0;k<6;k++)
-                entry.tiles[k]=Tile(item,new Vector2(.5f,1f),new Vector2((k%3-1)*112f,-230f-(k/3)*112f),new Vector2(96f,96f),false,false,new Vector2(.5f,1f));
-            entry.play=Button(item,"Main","Play",new Vector2(.5f,0f),new Vector2(0f,28f),new Vector2(360f,72f),true).Item1;
+            entry.title=Text(item,"Judul","Shipment "+(i+1),38f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(0f,-22f),new Vector2(380f,55f),top);
+            MenuIllustration(item,"icon_box",top,new Vector2(0f,-204f),new Vector2(310f,260f));
+            var badge=Card(item,"Progress badge",top,new Vector2(0f,-337f),new Vector2(294f,49f),top,Hex("#DECAA4"),false);
+            entry.progress=Text(badge,"Progres","Unopened",25f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(286f,46f),new Vector2(.5f,.5f));
+            entry.progressBackground=badge.Find("Isi").GetComponent<Image>();
+            (entry.play,entry.playLabel)=Button(item,"Main","Play",new Vector2(.5f,0f),new Vector2(0f,32f),new Vector2(344f,70f),true);
             controller.packages[i]=entry;
         }
 
         var card=BuildCard(canvas,null);
         controller.collectionPanel=BuildCollection(canvas,card,null);
-        controller.settingsPanel=BuildSettings(canvas);
+        controller.settingsPanel=BuildSettings(canvas,menu:true);
         card.overlay.transform.SetAsLastSibling();
 
-        // Peringatan keamanan konten.
-        var (warning,warningCard)=Overlay(canvas,"Peringatan",new Vector2(680f,460f));
+        // First-launch note framed like the other menu panels.
+        var (warning,warningCard)=Overlay(canvas,"Peringatan",new Vector2(1010f,560f));
         controller.warning=warning;
         controller.warningCard=warningCard;
-        var icon=Rect(warningCard,"Ikon",new Vector2(.5f,1f),new Vector2(0f,-34f),new Vector2(84f,84f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
-        icon.sprite=LoadSprite("logo_atom");
-        icon.color=Terra;
-        Text(warningCard,"Judul","Before you begin",44f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-128f),new Vector2(600f,56f),new Vector2(.5f,1f));
-        Text(warningCard,"Isi","The experiments in this game are fictional and simplified.\nDo not try cutting, burning, or applying electricity to objects at home.",25f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-196f),new Vector2(600f,120f),new Vector2(.5f,1f));
-        controller.warningOk=Button(warningCard,"Mengerti","I understand",new Vector2(.5f,0f),new Vector2(0f,36f),new Vector2(320f,72f),true).Item1;
+        MenuHeader(warningCard,"Before You Begin",106f);
+        MenuIllustration(warningCard,"icon_blender",top,new Vector2(-300f,-267f),new Vector2(215f,225f));
+        var line=Rect(warningCard,"Rule",top,new Vector2(-145f,-268f),new Vector2(2f,235f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        line.color=Hex("#AA9C7D");
+        line.raycastTarget=false;
+        Text(warningCard,"Isi","The experiments in this game are fictional and simplified.\n\nDo not try cutting, burning, or applying electricity to objects at home.",31f,Ink,TextAlignmentOptions.MidlineLeft,FontStyles.Normal,top,new Vector2(164f,-267f),new Vector2(540f,250f),new Vector2(.5f,.5f));
+        controller.warningOk=Button(warningCard,"Mengerti","I understand",new Vector2(.5f,0f),new Vector2(0f,35f),new Vector2(410f,76f),true).Item1;
         warning.transform.SetAsLastSibling();
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),MenuScene);
     }

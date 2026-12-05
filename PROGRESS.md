@@ -98,7 +98,7 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - Molten glass, green melt, molten salt, and molten toothpaste are puddles on the table without a watch glass.
 - Can pieces and can fragments use the team can materials `team_boba_bola___printed_aluminum` and `team_aluminum`, so they follow any color change made to the can.
 - Fragments no longer collapse into one point in Play mode. `FragmentGroup` used to read piece positions in the wrong space. The pieces are also spread apart a little.
-- Cutting a peeled egg gives a new item, **Halved egg** (`telur_belah`): two halves with the yolk still attached. Clicking or cutting it separates two egg whites and the yolk.
+- Cutting a peeled egg gives a new item, **Halved egg** (`telur_belah`): two halves with the yolk still attached. The Knife leaves these halves intact. Clicking them with the Hand separates two egg whites and two yolk halves.
 - The fertilizer sack shows only the closed sack. The empty sack uses the same scale, so it no longer grows when the sack opens.
 - EditMode passed **5/5** and all three shipment playthroughs passed in a scratch copy.
 

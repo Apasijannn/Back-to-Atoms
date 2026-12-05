@@ -20,7 +20,11 @@ public class Item : MonoBehaviour
     public bool Leaving { get; private set; }
     public string ProcessHistory { get; private set; }
 
-    void Awake() { Table=GetComponent<TableItem>(); }
+    void Awake()
+    {
+        Table=GetComponent<TableItem>();
+        Table.BindItem(this);
+    }
 
     void Start()
     {

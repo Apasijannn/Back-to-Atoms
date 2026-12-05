@@ -9,12 +9,14 @@ public static partial class GameBuilder
 {
     const string MenuFontFolder="Assets/Art/Fonts/";
     static readonly Color MenuCream=Hex("#FFF0D3");
-    static readonly Color MenuGold=Hex("#FAC775");
+    static readonly Color MenuForest=Hex("#485334");
+    static readonly Color MenuSage=Hex("#9CA772");
 
     [MenuItem("Tools/Back to Atoms/Build Main Menu")]
     public static void BuildMainMenu()
     {
         if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+        ToonSettingsAsset().Apply();
         BuildMenu();
         AssetDatabase.SaveAssets();
     }
@@ -161,6 +163,28 @@ public static partial class GameBuilder
         return asset;
     }
 
+    static void MenuHeader(RectTransform panel,string title,float height,string subtitle=null)
+    {
+        var top=new Vector2(.5f,1f);
+        var header=Card(panel,"Olive header",top,Vector2.zero,new Vector2(panel.sizeDelta.x,height),top,MenuForest,false);
+        header.Find("Isi").GetComponent<Image>().raycastTarget=false;
+        var edge=Rect(header,"Straight lower edge",new Vector2(.5f,0f),Vector2.zero,new Vector2(panel.sizeDelta.x,20f),new Vector2(.5f,0f)).gameObject.AddComponent<Image>();
+        edge.color=MenuForest;
+        edge.raycastTarget=false;
+        var heading=Text(header,"Title",title,54f,MenuCream,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(0f,-13f),new Vector2(panel.sizeDelta.x-160f,64f),top);
+        ApplyHudFont(heading.transform);
+        if (subtitle!=null)
+            Text(header,"Subtitle",subtitle,28f,MenuCream,TextAlignmentOptions.Center,FontStyles.Normal,top,new Vector2(0f,-79f),new Vector2(panel.sizeDelta.x-140f,44f),top);
+    }
+
+    static void MenuIllustration(Transform parent,string icon,Vector2 anchor,Vector2 position,Vector2 size)
+    {
+        var image=Rect(parent,icon,anchor,position,size,new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        image.sprite=LoadSprite(icon);
+        image.preserveAspect=true;
+        image.raycastTarget=false;
+    }
+
     static void BuildMenuFront(Transform canvas,MainMenuController controller)
     {
         var main=Stretch(canvas,"Layar utama");
@@ -187,12 +211,12 @@ public static partial class GameBuilder
         title.rectTransform.localRotation=Quaternion.Euler(0f,0f,5f);
         var atom=Rect(panel,"Atom",left,new Vector2(430f,193f),new Vector2(74f,74f),anchor).gameObject.AddComponent<Image>();
         atom.sprite=LoadSprite("logo_atom");
-        atom.color=MenuGold;
+        atom.color=MenuCream;
         atom.raycastTarget=false;
         var rule=Rect(panel,"Garis judul",left,new Vector2(9f,103f),new Vector2(274f,7f),left).gameObject.AddComponent<Image>();
         rule.sprite=RoundSprite;
         rule.type=Image.Type.Sliced;
-        rule.color=MenuGold;
+        rule.color=MenuSage;
         rule.raycastTarget=false;
         rule.rectTransform.localRotation=Quaternion.Euler(0f,0f,4f);
 
@@ -201,29 +225,39 @@ public static partial class GameBuilder
             var row=Rect(panel,name,left,new Vector2(0f,-24f-index*63f),new Vector2(430f,62f),left);
             var hit=row.gameObject.AddComponent<Image>();
             hit.color=Color.clear;
-            var text=Label(row,"Teks",label,43f,index==0 ? MenuGold : MenuCream,new Vector2(55f,0f),new Vector2(380f,60f));
+            var text=Label(row,"Teks",label,43f,MenuCream,new Vector2(67f,0f),new Vector2(360f,60f));
             var button=row.gameObject.AddComponent<Button>();
-            button.targetGraphic=text;
             var colors=button.colors;
-            colors.highlightedColor=colors.selectedColor=Hex("#FAC775");
-            colors.pressedColor=Hex("#E3AA63");
-            colors.disabledColor=Hex("#82788C");
-            button.colors=colors;
             if (index==0)
             {
-                var marker=Rect(row,"Penanda",left,new Vector2(5f,1f),new Vector2(29f,8f),left).gameObject.AddComponent<Image>();
-                marker.sprite=RoundSprite;
-                marker.type=Image.Type.Sliced;
-                marker.color=MenuGold;
-                marker.raycastTarget=false;
+                row.sizeDelta=new Vector2(405f,67f);
+                hit.sprite=RoundSprite;
+                hit.type=Image.Type.Sliced;
+                hit.pixelsPerUnitMultiplier=2.1f;
+                hit.color=Color.white;
+                button.targetGraphic=hit;
+                colors.normalColor=MenuForest;
+                colors.highlightedColor=colors.selectedColor=Hex("#566440");
+                colors.pressedColor=Hex("#39432B");
+                colors.disabledColor=Hex("#666B5E");
+                var arrow=Rect(row,"Play icon",left,new Vector2(40f,0f),new Vector2(33f,33f),anchor).gameObject.AddComponent<Image>();
+                arrow.sprite=LoadSprite("icon_back");
+                arrow.rectTransform.localRotation=Quaternion.Euler(0f,0f,180f);
+                arrow.color=MenuCream;
+                arrow.raycastTarget=false;
             }
             else
             {
-                var glyph=Rect(row,"Ikon",left,new Vector2(0f,0f),new Vector2(38f,38f),left).gameObject.AddComponent<Image>();
+                button.targetGraphic=text;
+                colors.highlightedColor=colors.selectedColor=Hex("#E2E9C8");
+                colors.pressedColor=Hex("#C8D7A2");
+                colors.disabledColor=Hex("#82788C");
+                var glyph=Rect(row,"Ikon",left,new Vector2(21f,0f),new Vector2(38f,38f),left).gameObject.AddComponent<Image>();
                 glyph.sprite=LoadSprite(icon);
                 glyph.color=MenuCream;
                 glyph.raycastTarget=false;
             }
+            button.colors=colors;
             return (button,text);
         }
 
