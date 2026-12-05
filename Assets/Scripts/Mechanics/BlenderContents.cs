@@ -54,7 +54,6 @@ public class BlenderContents : MonoBehaviour
     Transform home;
     Quaternion itemRotation;
     Vector3 startPosition;
-    Vector3 statusPosition;
     Vector3 holderStart;
     Vector3 fillScale;
     Vector3 rest;
@@ -72,7 +71,6 @@ public class BlenderContents : MonoBehaviour
     {
         machine=GetComponent<BlenderMachine>();
         startPosition=transform.position;
-        statusPosition=machine.status.transform.position;
         holderStart=holder.localPosition;
         fillScale=fill.localScale;
         fill.gameObject.SetActive(false);
@@ -84,12 +82,8 @@ public class BlenderContents : MonoBehaviour
         SetChips(0f);
     }
 
-    // Dipanggil saat blender digeser, karena kedua posisi ini disimpan dalam koordinat dunia.
-    public void Shift(Vector3 distance)
-    {
-        startPosition+=distance;
-        statusPosition+=distance;
-    }
+    // Dipanggil saat blender digeser, karena posisi awalnya disimpan dalam koordinat dunia.
+    public void Shift(Vector3 distance) { startPosition+=distance; }
 
     // Hasilnya null kalau barang bisa masuk.
     public string RejectReason(TableItem item)
@@ -292,10 +286,9 @@ public class BlenderContents : MonoBehaviour
         SetChips(phase==Phase.Inside ? power : 0f);
         UpdateFill(power);
 
-        // Badan blender bergetar, tetapi teks statusnya tetap diam.
+        // Badan blender bergetar saat menyala.
         float time=Time.time*70f;
         transform.position=startPosition+new Vector3(Mathf.Sin(time),0f,Mathf.Sin(time*1.3f))*(vibration*power);
-        machine.status.transform.position=statusPosition;
     }
 
     // Saat mata pisau melambat, semua gerakan ikut mengecil sampai barang diam.

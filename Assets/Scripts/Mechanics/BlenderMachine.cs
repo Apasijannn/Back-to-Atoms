@@ -1,4 +1,3 @@
-using TMPro;
 using UnityEngine;
 
 // Blender di meja. Tutupnya bisa digeser, dan tombolnya menyalakan atau mematikan blender.
@@ -13,7 +12,6 @@ public class BlenderMachine : MonoBehaviour
     public Transform lid;
     public Transform blade;
     public Transform button;
-    public TMP_Text status;
 
     [Header("Lid")]
     [Tooltip("Lid travel direction in the Blender's local space.")]
@@ -31,9 +29,6 @@ public class BlenderMachine : MonoBehaviour
     [Tooltip("Rotation speed in degrees per second.")]
     public float spinSpeed=1080f;
     [Min(.05f)] public float spinUpTime=.4f;
-
-    public Color onColor=new Color(.18f,.55f,.34f);
-    public Color offColor=new Color(.184f,.227f,.251f);
 
     public bool IsOn { get; private set; }
     // 0 berarti tertutup, 1 berarti terbuka sebagian sesuai lidOpenRatio.
@@ -79,7 +74,6 @@ public class BlenderMachine : MonoBehaviour
         area.Encapsulate(lidBounds);
         area.Encapsulate(new Vector3(transform.position.x,transform.position.y,transform.position.z));
         area.Encapsulate(area.max+Vector3.up*.6f);
-        UpdateStatus();
     }
 
     public Part PartOf(Collider hit)
@@ -109,11 +103,7 @@ public class BlenderMachine : MonoBehaviour
 
     public void CloseLid() { lidTarget=0f; }
 
-    public void TurnOff()
-    {
-        IsOn=false;
-        UpdateStatus();
-    }
+    public void TurnOff() { IsOn=false; }
 
     public void Toggle()
     {
@@ -125,7 +115,6 @@ public class BlenderMachine : MonoBehaviour
             draggingLid=false;
             lidTarget=0f;
         }
-        UpdateStatus();
     }
 
     public void ToggleLid()
@@ -169,11 +158,4 @@ public class BlenderMachine : MonoBehaviour
     }
 
     void OnDestroy() { Sfx.Loop(Sfx.Kind.Blender,false); }
-
-    void UpdateStatus()
-    {
-        if (!status) return;
-        status.text=IsOn ? "ON" : "OFF";
-        status.color=IsOn ? onColor : offColor;
-    }
 }

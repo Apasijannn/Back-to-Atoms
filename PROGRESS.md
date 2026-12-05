@@ -174,6 +174,12 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - **Test screenshots** no longer pile up in `Logs/shots`. Card shots are numbered instead of named by frame, so each run overwrites the last.
 - EditMode passed **5/5** and PlayMode passed **7/7**.
 
+### Blender text and tool highlight removed
+
+- The **ON/OFF** text in front of the blender is gone. The spinning blade, the sound, and the shaking body still show that it is on. `BlenderMachine.status`, its colors, and the code in `BlenderContents` that held the text still were removed too.
+- Tools no longer get the white highlight when picked up. It mixed 22% white into the tool colors, which made the dark battery body look faded. The `_Highlight` slider is still in the ItemToon shader.
+- Only the blender prefab was rebuilt (Build Tools Only). EditMode passed **5/5** and PlayMode passed **7/7**.
+
 ## Remaining work
 
 - Replace the system cursor with the 2D hand cursor described in section 6.2.

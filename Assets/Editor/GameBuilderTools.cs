@@ -300,19 +300,6 @@ public static partial class GameBuilder
         foreach (var part in new[] { body,FindRenderer(renderers,"glass"),FindRenderer(renderers,"lid") }) part.gameObject.AddComponent<BoxCollider>();
         button.gameObject.AddComponent<BoxCollider>().size*=2f;
 
-        var label=new GameObject("Status",typeof(TextMeshPro)).GetComponent<TextMeshPro>();
-        label.transform.SetParent(root.transform,false);
-        label.transform.localPosition=new Vector3(0f,.25f,-1.45f);
-        label.transform.localRotation=Quaternion.Euler(38f,0f,0f);
-        label.rectTransform.sizeDelta=new Vector2(3f,.6f);
-        label.font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
-        label.fontSize=2.6f;
-        label.fontStyle=FontStyles.Bold;
-        label.alignment=TextAlignmentOptions.Center;
-        label.color=Ink;
-        label.text="OFF";
-        machine.status=label;
-
         var contents=root.AddComponent<BlenderContents>();
         contents.fillMaterial=Toon("blender_isi","#FFFFFF");
         contents.holder=Child(root,"Titik barang",new Vector3(0f,AboveBlade,0f));

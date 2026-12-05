@@ -5,7 +5,6 @@ using UnityEngine.Rendering;
 // Alat di meja. Pivot-nya ada di gagang, sedangkan Tip adalah ujung yang mengikuti kursor.
 public class TableTool : MonoBehaviour
 {
-    static readonly int HighlightId=Shader.PropertyToID("_Highlight");
     // Alat yang dipegang digeser mendekati kamera supaya selalu terlihat di depan barang.
     const float CameraOffset=4f;
 
@@ -119,11 +118,9 @@ public class TableTool : MonoBehaviour
         if (Battery) Battery.SetHeld(held);
         // Badan baterai tetap di meja, jadi collider-nya tidak perlu dimatikan.
         else foreach (var part in GetComponentsInChildren<Collider>()) part.enabled=!held;
-        foreach (var part in GetComponentsInChildren<MeshRenderer>())
-        {
-            if (!Battery) part.shadowCastingMode=held ? ShadowCastingMode.Off : ShadowCastingMode.On;
-            if (part.sharedMaterial && part.sharedMaterial.HasProperty(HighlightId)) part.material.SetFloat(HighlightId,held ? 1f : 0f);
-        }
+        // Tanpa efek sorot: warna alat tetap sama saat dipegang.
+        if (!Battery)
+            foreach (var part in GetComponentsInChildren<MeshRenderer>()) part.shadowCastingMode=held ? ShadowCastingMode.Off : ShadowCastingMode.On;
     }
 
     public void Follow(Vector3 target,Transform view)
