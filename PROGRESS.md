@@ -109,6 +109,13 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - Export settings that match the old file: **Apply Scalings: FBX All** and **Apply Transform** turned on. Other settings stay at their defaults.
 - EditMode passed **5/5** and PlayMode passed **7/7** in the project.
 
+### Glass and salt sizes
+
+- The glass of ice, glass of water, and empty glass are now **1.725** tall instead of 1.15. The salt cube is **0.54** instead of 0.72. The glass is now about three times the height of the salt cube.
+- `GlassSize` and `SaltSize` in `GameBuilderItems.cs` set both sizes. The **SALT** label scales with the cube.
+- Only the item prefabs were rebuilt. The glass prop in the main menu keeps its old size until Build Game runs again.
+- EditMode passed **5/5** and PlayMode passed **7/7** in the project.
+
 ## Remaining work
 
 - Replace the system cursor with the 2D hand cursor described in section 6.2.
@@ -119,7 +126,6 @@ Click to open and drag to move. Press 1–4 to select the knife, blowtorch, blen
 - **Team models with shape keys are skipped by heat and clicks.** Unity imports them as `SkinnedMeshRenderer`, but `HeatFx`, `TableItem.AddColliders`, and `BoundsOf()` only read `MeshRenderer` and `MeshFilter`. Apply shape keys before export, or extend those three to skinned renderers.
 - **Gas looks like solid balls.** `GasModel()` builds gas from glowing toon spheres. A soft transparent gas shader would fix it.
 - **Replay shipment resets discovered elements.** `GameSession` starts each session with an empty found list. Decide whether replay should keep them.
-- **The glass and the salt cube look far apart in size.** The glass is fitted to 1.15 and the salt cube to 0.72. Decide which one to change.
 - **Battery clamp cables should start at the clamp base, not at the jaw tip.** Keep the jaw tip (the Blender origin) as the contact and zap point. In `Clamp()` in `GameBuilderTools.cs`, add a child point "Pangkal kabel" at the handle end (+Y side of the model before rotation). Add `redEnd` and `blackEnd` to `BatteryRig.cs` and use them in `Cable()`. Tested in a scratch copy. Postponed until teammates finish editing the same files.
 - **Remove the + and − signs above the battery terminals.** Keep the 9V label. The labels are made in `Battery()` in `GameBuilderTools.cs`.
 - **Main menu item colors should match the game.** Props in `GameBuilderMainMenu.cs` reuse the game prefab materials, except the blender: `Recolor` swaps its body to `menu_blender_enamel` (#83B5A6) and its button to `menu_blender_button` (#DC644E). Remove that `Recolor`. The menu light also points in a different direction (39°, −32°), and the side view shows more shaded faces.

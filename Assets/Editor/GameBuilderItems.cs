@@ -379,6 +379,10 @@ public static partial class GameBuilder
     }
 
     // ---------- Gelas ----------
+    // Gelas jauh lebih tinggi dari kubus garam, seperti perbandingan ukuran aslinya.
+    const float GlassSize=1.725f;
+    const float SaltSize=.54f;
+
     // Gelas tim berisi tiga es. Air dipindahkan dari gelas kedua di file yang sama.
     static GameObject GlassCup(GameObject root,float melt,float water)
     {
@@ -389,7 +393,7 @@ public static partial class GameBuilder
         fill.SetParent(glass,true);
         fill.position+=glass.position-other.position;
         Object.DestroyImmediate(other.gameObject);
-        Fit(model,1.15f);
+        Fit(model,GlassSize);
         var waterBounds=fill.GetComponent<Renderer>().bounds;
         var pivot=new GameObject("air");
         pivot.transform.SetParent(glass,false);
@@ -417,9 +421,10 @@ public static partial class GameBuilder
     {
         // Model tim sudah diperkecil, jadi tulisan ditaruh di induk baru supaya ukurannya tidak ikut mengecil.
         var model=new GameObject("model");
-        Fitted(TeamNode("salt.fbx","salt"),.72f).transform.SetParent(model.transform,true);
+        Fitted(TeamNode("salt.fbx","salt"),SaltSize).transform.SetParent(model.transform,true);
         var bounds=BoundsOf(model);
-        Label3D(model,"SALT",new Vector3(0f,bounds.max.y+.005f,0f),new Vector3(90f,0f,0f),1.45f,Hex("#8FA9B3"));
+        // Ukuran tulisan mengikuti sisi kubus, supaya tetap muat di atasnya.
+        Label3D(model,"SALT",new Vector3(0f,bounds.max.y+.005f,0f),new Vector3(90f,0f,0f),SaltSize*2f,Hex("#8FA9B3"));
         return model;
     }
 
