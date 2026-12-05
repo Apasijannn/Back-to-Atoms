@@ -3034,9 +3034,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 163114806}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.775511, y: -0.09183572, z: 0.2638042, w: 0.5661767}
+  m_LocalPosition: {x: 1.9852147, y: 1.5390904, z: -3.7336478}
+  m_LocalScale: {x: 1.5, y: 9, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1049263902}
@@ -6414,7 +6414,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: 0.01}
+  m_AnchoredPosition: {x: -5.35, y: 0.01}
   m_SizeDelta: {x: 2.2, y: 1}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!114 &337693576
@@ -17695,7 +17695,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 788cde45289d4e24dbc3291a86d6bc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Urai.Runtime::LightBeam
-  source: {fileID: 0}
+  source: {fileID: 1940957463}
   beam: {fileID: 1977054306}
   length: 9
   width: 1.15
@@ -18332,7 +18332,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 788cde45289d4e24dbc3291a86d6bc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Urai.Runtime::LightBeam
-  source: {fileID: 0}
+  source: {fileID: 1940957463}
   beam: {fileID: 163114807}
   length: 9
   width: 1.5
@@ -21035,7 +21035,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 788cde45289d4e24dbc3291a86d6bc83, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Urai.Runtime::LightBeam
-  source: {fileID: 0}
+  source: {fileID: 1940957463}
   beam: {fileID: 1834368242}
   length: 9
   width: 0.8
@@ -22628,7 +22628,7 @@ Transform:
   m_GameObject: {fileID: 1271426874}
   serializedVersion: 2
   m_LocalRotation: {x: 0.5952579, y: -0, z: -0, w: 0.80353475}
-  m_LocalPosition: {x: 4.17, y: 2.45, z: 57.59}
+  m_LocalPosition: {x: 4.11, y: 5.65, z: -1.29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -29132,7 +29132,8 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Select a model and use StatePreview in the Inspector to change its state.  See Assets/Art/Shaders/PANDUAN_SHADER.md'
+  m_text: Select a model and use StatePreview in the Inspector to change its state. 
+    See Assets/Art/Shaders/PANDUAN_SHADER.md
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
   m_sharedMaterial: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
@@ -32200,9 +32201,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1834368241}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.775511, y: -0.09183572, z: 0.2638042, w: 0.5661767}
+  m_LocalPosition: {x: 1.9852146, y: 1.5390904, z: -3.7336478}
+  m_LocalScale: {x: 0.8, y: 9, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1191378892}
@@ -40291,9 +40292,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1977054305}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalRotation: {x: 0.775511, y: -0.09183572, z: 0.2638042, w: 0.5661767}
+  m_LocalPosition: {x: 1.9852146, y: 1.5390904, z: -3.7336476}
+  m_LocalScale: {x: 1.15, y: 9, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 966907017}

@@ -25,8 +25,8 @@ Material:
     m_TexEnvs:
     - _BaseMap:
         m_Texture: {fileID: 2800000, guid: d2d6842e6bf8cf249b0ab88c9a0f09eb, type: 3}
-        m_Scale: {x: 6.4999995, y: 6}
-        m_Offset: {x: 0, y: 0}
+        m_Scale: {x: 2, y: 2}
+        m_Offset: {x: 1, y: 0}
     m_Ints: []
     m_Floats:
     - _BurnRadius: 0
@@ -41,7 +41,7 @@ Material:
     - _SrcBlend: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.8117647, g: 0.9098039, b: 0.8745098, a: 1}
+    - _BaseColor: {r: 0.5268779, g: 0.8726415, b: 0.7754321, a: 1}
     - _BurnCenter: {r: 0, g: 0, b: 0, a: 0}
     - _CharColor: {r: 0.19999996, g: 0.16999996, b: 0.15999997, a: 1}
     - _GlowColor: {r: 1, g: 0.6, b: 0.2, a: 1}

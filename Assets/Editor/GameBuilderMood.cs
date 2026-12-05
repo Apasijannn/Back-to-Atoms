@@ -19,6 +19,8 @@ public static partial class GameBuilder
     {
         (new Vector3(-5.2f,0f,-3.4f),1.5f),(new Vector3(-3.7f,0f,-2.6f),.8f),(new Vector3(-2.3f,0f,-1.8f),1.15f),
     };
+    // Seluruh berkas digeser bersama, sesuai letaknya di scene Gameplay.
+    static readonly Vector3 BeamShift=new Vector3(4.95f,0f,2.74f);
 
     // Dibuat sekali. Setelah itu nilainya milikmu: Build Game tidak menimpanya.
     public static VolumeProfile MoodProfile()
@@ -94,6 +96,7 @@ public static partial class GameBuilder
         var beamMaterial=MoodMaterial(BeamMaterialPath,"Urai/Light Beam");
         var beams=new GameObject("Berkas cahaya");
         beams.transform.SetParent(root.transform,false);
+        beams.transform.localPosition=BeamShift;
         foreach (var (foot,width) in Beams)
         {
             var holder=new GameObject("Berkas");

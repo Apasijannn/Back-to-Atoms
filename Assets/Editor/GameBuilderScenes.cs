@@ -86,8 +86,9 @@ public static partial class GameBuilder
     static readonly Vector3 GameCameraPosition=new Vector3(0f,7.3f,-10f);
     static readonly Vector3 GameCameraAngle=new Vector3(40f,0f,0f);
     const float GameFov=35f;       // field of view vertikal
-    // Warna lampu dari scene VisualTest. Sudutnya tetap 52°, supaya bayangan tidak memanjang melintasi meja.
-    static readonly Color GameLight=Hex("#FFB070");
+    // Warna dan kekuatan lampu, diatur di scene Gameplay. Sudutnya tetap 52°, supaya bayangan tidak memanjang melintasi meja.
+    static readonly Color GameLight=Hex("#FFC89A");
+    const float GameLightIntensity=1f;
 
     static void GameView(Camera camera)
     {
@@ -96,7 +97,9 @@ public static partial class GameBuilder
         camera.nearClipPlane=.3f;
         camera.farClipPlane=60f;
         camera.transform.SetPositionAndRotation(GameCameraPosition,Quaternion.Euler(GameCameraAngle));
-        GameObject.Find("Cahaya").GetComponent<Light>().color=GameLight;
+        var light=GameObject.Find("Cahaya").GetComponent<Light>();
+        light.color=GameLight;
+        light.intensity=GameLightIntensity;
     }
 
     static Sfx Audio()

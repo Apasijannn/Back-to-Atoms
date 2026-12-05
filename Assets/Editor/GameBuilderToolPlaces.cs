@@ -12,6 +12,10 @@ public static partial class GameBuilder
     public const float FreeToolbarScale=.7f;
     // Badan baterai muncul lebih ke tengah supaya terlihat jelas dari kamera game.
     static readonly Vector3 FreeBatterySpot=new Vector3(3.8f,0f,-3f);
+    // Tempat pisau, blowtorch, dan blender, diatur di scene Gameplay. Tempat lama di pinggir meja kini tertutup dinding Latar.
+    static readonly Vector3 FreeKnifeSpot=new Vector3(.46f,.1f,-2.29f);
+    static readonly Vector3 FreeTorchSpot=new Vector3(.72f,0f,-.2f);
+    static readonly Vector3 FreeBlenderSpot=new Vector3(-3.98f,0f,0f);
 
     // Dipanggil setelah HUD dibuat. Prefab alat dimuat ulang di sini, karena membuat scene baru bisa melepas aset yang dimuat sebelumnya.
     static void FreeToolTable(ToolController controller)
@@ -20,10 +24,10 @@ public static partial class GameBuilder
         controller.knifeButton.transform.parent.localScale=Vector3.one*FreeToolbarScale;
         var tools=LoadTools();
         var root=new GameObject("Tempat alat").transform;
-        AddToolPlace(root,"Tempat pisau",ToolType.Knife,tools.knife.gameObject,tools.knife.transform.position);
-        AddToolPlace(root,"Tempat blowtorch",ToolType.Torch,tools.torch.gameObject,tools.torch.transform.position);
+        AddToolPlace(root,"Tempat pisau",ToolType.Knife,tools.knife.gameObject,FreeKnifeSpot);
+        AddToolPlace(root,"Tempat blowtorch",ToolType.Torch,tools.torch.gameObject,FreeTorchSpot);
         AddToolPlace(root,"Tempat baterai",ToolType.Battery,tools.battery.gameObject,FreeBatterySpot);
-        AddToolPlace(root,"Tempat blender",ToolType.Blender,tools.blender.gameObject,tools.blender.transform.position);
+        AddToolPlace(root,"Tempat blender",ToolType.Blender,tools.blender.gameObject,FreeBlenderSpot);
     }
 
     // Membangun ulang prefab alat saja (pisau, blowtorch, baterai, dan blender), misalnya setelah FBX alat diganti.

@@ -169,7 +169,7 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
   - Keep the table top at y = 0, and keep the item area (x −5.1 to 5.1, z −5 to 4.5) flat and clear. Scenery does not need colliders. A collider in front of an item blocks clicks on it.
   - To make edits show in Tutorial right away, select Latar in Gameplay and choose **Overrides → Apply All**, or edit the prefab directly.
 - **Cutting board grid.** The old 64-pixel grid was stretched over the board, so its lines were blurry and the outer cells were cut off. `Assets/Art/Scenery/meja_grid.png` is a 512-pixel grid made once by code. It has 4 × 4 cells of 0.4 units per tile, trilinear filtering, and anisotropic level 8. The board shows exactly 26 × 24 cells, and its edges fall on grid lines. The board color is still set by the `alas_potong` material, and Build Game no longer overwrites it.
-- **Light color from VisualTest.** Gameplay and Tutorial use #FFB070 at intensity 1.15 with hard shadows, the same as the VisualTest light. The angle stays at 52°, −28°. VisualTest's angle is 20°, which would stretch shadows across the table. Change `GameLight` in `GameBuilderScenes.cs`, or the **Cahaya** light in the scene. The main menu keeps its own light.
+- **Light color from VisualTest.** Gameplay and Tutorial first used #FFB070 at intensity 1.15 with hard shadows, the same as the VisualTest light. The Gameplay light was later changed to #FFC89A at intensity 1, see "Scenery saved from Gameplay". The angle stays at 52°, −28°. VisualTest's angle is 20°, which would stretch shadows across the table. Change `GameLight` in `GameBuilderScenes.cs`, or the **Cahaya** light in the scene. The main menu keeps its own light.
 - **Tutorial.** In free mode the Blender follows the cursor after its button is pressed, so a new step, "Place the Blender", asks the player to click the table first. `RefreshCamera` now also widens a perspective camera in windows narrower than 16:9.
 - **Test screenshots** no longer pile up in `Logs/shots`. Card shots are numbered instead of named by frame, so each run overwrites the last.
 - EditMode passed **5/5** and PlayMode passed **7/7**.
@@ -179,6 +179,20 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - The **ON/OFF** text in front of the blender is gone. The spinning blade, the sound, and the shaking body still show that it is on. `BlenderMachine.status`, its colors, and the code in `BlenderContents` that held the text still were removed too.
 - Tools no longer get the white highlight when picked up. It mixed 22% white into the tool colors, which made the dark battery body look faded. The `_Highlight` slider is still in the ItemToon shader.
 - Only the blender prefab was rebuilt (Build Tools Only). EditMode passed **5/5** and PlayMode passed **7/7**.
+
+### Scenery saved from Gameplay
+
+- **Latar** now holds the scenery made in Gameplay: three walls, four shelves, and a border under the cutting board. The table top uses `menu_bench`, and the cutting board is 10.4 × 8 at z −0.75 with a 2 × 2 grid tiling. The prefab was updated from Gameplay with Apply All, so Tutorial's Latar matches already.
+- Changes made in Gameplay to objects that Build Game creates are now in the builder, so Build Game keeps them:
+  - Light #FFC89A at intensity 1 (`GameLight` and `GameLightIntensity` in `GameBuilderScenes.cs`).
+  - Tool markers for the knife (0.46, 0.1, −2.29), blowtorch (0.72, 0, −0.2), and blender (−3.98, 0, 0). The old spots at the table sides are inside the new walls (`GameBuilderToolPlaces.cs`).
+  - The light beams moved by (4.95, 0, 2.74) (`BeamShift` in `GameBuilderMood.cs`).
+- Tutorial still has the old light, markers, and beams until Build Game runs or the scene is matched by hand.
+- Canvas in Gameplay had been saved switched off. It is on again.
+- Things to check:
+  - Tools and the blender can be dropped anywhere on the full table (`ToolController.TableTop`), including inside the side and back walls.
+  - The walls and shelves use main menu materials (`menu_skyline`, `menu_lamp_frame`), and the table top uses `menu_bench`. Changing them also changes the main menu. The border uses `tes_bayangan_0` from the VisualTest folder. Separate materials would keep the scenery independent.
+- EditMode passed **5/5** and PlayMode passed **7/7**.
 
 ## Remaining work
 
