@@ -115,7 +115,7 @@ public static partial class GameBuilder
         return root;
     }
 
-    static void Dust(GameObject root)
+    static ParticleSystem Dust(GameObject root)
     {
         var system=new GameObject("Debu").AddComponent<ParticleSystem>();
         system.transform.SetParent(root.transform,false);
@@ -152,6 +152,7 @@ public static partial class GameBuilder
         renderer.sharedMaterial=MoodMaterial(DustMaterialPath,"Urai/Dust");
         renderer.shadowCastingMode=ShadowCastingMode.Off;
         renderer.receiveShadows=false;
+        return system;
     }
 
     // Untuk scene yang tidak dibuat ulang Build Game, misalnya scene tes visual yang sudah kamu ubah.

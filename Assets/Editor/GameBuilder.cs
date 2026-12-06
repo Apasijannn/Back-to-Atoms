@@ -196,7 +196,7 @@ public static partial class GameBuilder
         label.transform.SetParent(root.transform,false);
         label.transform.localPosition=position;
         label.transform.localEulerAngles=angles;
-        label.font=AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        SetUiFont(label);
         label.text=text;
         label.fontSize=size;
         label.fontStyle=FontStyles.Bold;

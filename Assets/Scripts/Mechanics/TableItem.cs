@@ -6,8 +6,9 @@ using UnityEngine;
 // Kalau objek utamanya punya Box Collider, ukuran barang mengikuti collider itu. Contohnya kelompok fragmen.
 public class TableItem : MonoBehaviour
 {
-    // Area barang: x, z, lebar, dan panjang. Sisi kiri untuk blender, sisi kanan untuk alat lain.
-    public static readonly Rect TableArea=new Rect(-5.1f,-5f,10.2f,9.5f);
+    // Area barang, alat, blender, dan papan tabel periodik: x, z, lebar, dan panjang.
+    // Sama dengan bingkai alas potong ("border" di prefab Latar): x -5.35 sampai 5.35, z -5 sampai 3.5.
+    public static readonly Rect TableArea=new Rect(-5.35f,-5f,10.7f,8.5f);
     const float MinThickness=.04f;
     // Jarak antarbarang, supaya potongan yang bersebelahan tidak terlihat menyatu.
     const float Gap=.08f;

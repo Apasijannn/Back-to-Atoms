@@ -54,7 +54,7 @@ public class TutorialDirector : MonoBehaviour
         ("Back to Atoms",
          "Break down everyday objects to discover their <b>elements</b>."),
         ("Your goal",
-         "Find <b>6 elements</b> per shipment, <b>18</b> in all. There's no time limit."),
+         "Find <b>all 18 elements</b> across as many shipments as you need. There's no time limit."),
         ("How to play",
          "Find <b>carbon</b> in a banana, then explore on your own."),
     };
@@ -192,14 +192,14 @@ public class TutorialDirector : MonoBehaviour
         yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it.");
         yield return Show(Rect(hud.cleanButton),"Clean up","Clear ash and other unusable leftovers.");
         yield return ShowFocus(() => World(tools.periodicBoard.bounds),"Periodic Table",
-            "Drag the clipboard to move it. Double-click it to see all elements.");
+            "Drag the clipboard to move it. Click it to see all elements.");
 
         hud.periodic.OpenTutorialPreview();
         yield return Show(hud.periodic.card,"Your periodic table",
             "Each element you discover lights up here. Select a colored tile later to read its card.");
         hud.periodic.EndTutorialPreview();
 
-        yield return Show(Rect(hud.hintButton),"Hint","Press <b>?</b> for a clue. Press again for the tool.");
+        yield return Show(null,"Hints",$"Keep exploring. A clue appears after {GameSession.HintDelay:0} seconds of active searching without a new step.");
         yield return Show(Rect(hud.pauseButton),"Menu","Pause, restart, or adjust sound.");
         yield return Show(Rect(tools.knifeButton.transform.parent),"Put a tool down","Right-click or press Escape to return to your hand.");
         spotlight.Hide();

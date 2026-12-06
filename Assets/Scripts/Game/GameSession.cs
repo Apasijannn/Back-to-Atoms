@@ -1,9 +1,10 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// Alur satu package (DESIGN_SYSTEM 2.2 dan 2.3): kardus datang, unsur ditemukan, barang dikirim ulang kalau buntu.
+// One continuous collection. Dispatch more supplies only when the current workbench is exhausted.
 public class GameSession : MonoBehaviour
 {
     public ItemLibrary library;
@@ -12,44 +13,58 @@ public class GameSession : MonoBehaviour
     public Hud hud;
     public CardPopup cards;
     public CompletePanel complete;
-    [Tooltip("Leave empty to use the shipment selected in the menu. Set for test scenes.")]
+    [Tooltip("Enable only for developer test scenes.")]
     public bool sandbox;
     [Tooltip("Force the tutorial when the preview scene opens directly.")]
     public bool tutorial;
 
-    public int Package { get; private set; }
+    int sandboxBatch;
+    public int ShipmentNumber => shipmentNumber;
 
+    public const float HintDelay=20f;
+    const int DeliverySize=3;
     readonly HashSet<string> found=new HashSet<string>();
+    readonly HashSet<string> delivered=new HashSet<string>();
     readonly List<string> targets=new List<string>();
-    readonly HashSet<string> pending=new HashSet<string>();
-    Coroutine check;
     TableItem firstBox;
+    bool deliveryPending;
     bool completed;
+    int shipmentNumber;
     bool bananaDelivered;
+    float idleTime;
+    float lastCursorMove=float.NegativeInfinity;
+    Vector3 lastCursor;
+    bool attemptedStep;
+    // Ada unsur baru yang ditemukan sejak kardus terakhir datang.
+    bool discoveredSinceCrate;
     Item hintItem;
     string hintItemId;
     ToolType hintTool;
 
     void Start()
     {
-        Package=tutorial ? 0 : Mathf.Clamp(Progress.SelectedPackage,0,Catalog.Packages.Length-1);
-        foreach (var info in Elements.OfPackage(Package)) targets.Add(info.symbol);
+        foreach (var info in Elements.All)
+        {
+            targets.Add(info.symbol);
+            if (Progress.Has(info.symbol)) found.Add(info.symbol);
+        }
         var guide=GetComponent<TutorialDirector>();
-        tutorial=guide && !sandbox && Package==0 && (tutorial || Progress.ReplayTutorial || !Progress.TutorialDone);
+        tutorial=guide && !sandbox && (tutorial || Progress.ReplayTutorial || !Progress.TutorialDone);
         if (tutorial) Progress.ReplayTutorial=false;
         Item.Announced+=OnAnnounced;
-        Item.Removed+=OnRemoved;
-        if (hud) hud.Setup(this,Package,targets);
+        tools.TableStep+=RecordStep;
+        if (hud) hud.Setup(this,found.Count,targets.Count);
         if (guide) guide.enabled=tutorial;
         if (sandbox) SpawnSandbox();
         else if (tutorial) guide.Begin();
-        else StartCoroutine(FirstDelivery(Catalog.Packages[Package]));
+        else if (found.Count==targets.Count) StartCoroutine(Complete());
+        else StartCoroutine(FirstDelivery(Catalog.Packages[0]));
     }
 
     void OnDestroy()
     {
         Item.Announced-=OnAnnounced;
-        Item.Removed-=OnRemoved;
+        if (tools) tools.TableStep-=RecordStep;
     }
 
     public bool IsFound(string symbol) => found.Contains(symbol);
@@ -57,8 +72,14 @@ public class GameSession : MonoBehaviour
     // ---------- Kardus ----------
     IEnumerator FirstDelivery(string[] contents)
     {
+        deliveryPending=true;
         yield return new WaitForSeconds(.35f);
+        while (firstBox) yield return null;
+        shipmentNumber=1;
+        delivered.UnionWith(Catalog.Packages[0]);
+        discoveredSinceCrate=false;
         firstBox=Deliver(contents,new Vector3(0f,0f,.4f),1f,false);
+        deliveryPending=false;
         tools.ShowMessage("Shipment arrived! Click the box to open it.");
     }
 
@@ -73,7 +94,16 @@ public class GameSession : MonoBehaviour
     {
         tutorial=false;
         Progress.TutorialDone=true;
-        var contents=Catalog.Packages[Package];
+        if (found.Count==targets.Count) { StartCoroutine(Complete()); return; }
+        var contents=Catalog.Packages[0];
+        if (bananaDelivered && firstBox && !firstBox.GetComponent<Openable>().Started)
+        {
+            firstBox.GetComponent<Openable>().contents=contents;
+            delivered.UnionWith(contents);
+            discoveredSinceCrate=false;
+            shipmentNumber=1;
+            return;
+        }
         if (bananaDelivered) contents=System.Array.FindAll(contents,id => id!="pisang");
         StartCoroutine(FirstDelivery(contents));
     }
@@ -132,7 +162,7 @@ public class GameSession : MonoBehaviour
         yield return box.Resize(1f,0f,.35f);
         if (box==firstBox) firstBox=null;
         Destroy(box.gameObject);
-        ScheduleCheck();
+        RecordStep();
     }
 
     // ---------- Unsur ----------
@@ -140,12 +170,8 @@ public class GameSession : MonoBehaviour
     {
         var def=item.Def;
         if (def==null) return;
-        pending.Remove(item.id);
         if (def.element!=null) Discover(def.element,item);
-        ScheduleCheck();
     }
-
-    void OnRemoved(Item item) => ScheduleCheck();
 
     void Discover(string symbol,Item item)
     {
@@ -154,8 +180,9 @@ public class GameSession : MonoBehaviour
         bool target=targets.Contains(symbol) && found.Add(symbol);
         if (target)
         {
-            hintItem=null;
-            if (hud) hud.MarkFound(symbol,item.transform.position);
+            discoveredSinceCrate=true;
+            RecordStep();
+            if (hud) hud.MarkFound();
         }
         if (!Progress.Has(symbol))
         {
@@ -174,95 +201,94 @@ public class GameSession : MonoBehaviour
     IEnumerator Complete()
     {
         completed=true;
-        Progress.SetDone(Package);
         yield return new WaitForSeconds(1.2f);
         while (cards && cards.Showing) yield return null;
-        if (complete) complete.Show(this,Package);
+        if (complete) complete.Show(this);
     }
 
-    // ---------- Kirim ulang ----------
-    void ScheduleCheck()
+    public List<Item> ItemsOnTable() => interactions.itemsRoot.GetComponentsInChildren<Item>()
+        .Where(item => item.isActiveAndEnabled && !item.Leaving).ToList();
+
+    void RecordStep()
     {
-        if (sandbox || tutorial || !isActiveAndEnabled) return;
-        if (check!=null) StopCoroutine(check);
-        check=StartCoroutine(CheckLater());
+        attemptedStep=true;
+        idleTime=0f;
+        hintItem=null;
+        if (hud) hud.HideHint();
     }
 
-    IEnumerator CheckLater()
+    public void TickIdle(float seconds,bool cursorActive)
     {
-        yield return new WaitForSeconds(1f);
-        check=null;
-        CheckResend();
-    }
-
-    public List<Item> ItemsOnTable()
-    {
-        var result=new List<Item>();
-        foreach (var item in FindObjectsByType<Item>(FindObjectsSortMode.None))
-            if (item.isActiveAndEnabled && !item.Leaving) result.Add(item);
-        return result;
-    }
-
-    // Kalau unsur yang belum ditemukan tidak bisa didapat lagi, barang sumbernya dikirim ulang.
-    public void CheckResend()
-    {
-        if (firstBox) return;
-        var present=ItemsOnTable();
-        var send=new List<string>();
-        foreach (var symbol in targets)
+        if (sandbox || tutorial || completed || deliveryPending || !attemptedStep ||
+            tools.Locked || tools.TableInteractionActive || (cards && cards.Showing)) return;
+        if (firstBox && firstBox.Busy) return;
+        foreach (Transform child in interactions.itemsRoot)
+            if (child.TryGetComponent<Item>(out var item) && !item.Leaving && item.Table.Busy) return;
+        if (tools.Blender && tools.Blender.Running) return;
+        // Pemain baru menemukan unsur, dan barang di meja sudah tidak bisa memberi unsur baru: kardus berikutnya langsung datang.
+        // Kalau buntu tanpa menemukan apa pun, kardus datang setelah HintDelay, lewat Hint() di bawah.
+        if (!firstBox && discoveredSinceCrate && (!tools.Blender || tools.Blender.Contents.IsEmpty) && !CanStillDiscover())
         {
-            if (found.Contains(symbol)) continue;
-            bool reachable=present.Exists(item => Catalog.Reach(item.id).Contains(symbol));
-            if (reachable) continue;
-            string source=Catalog.ResendFor(symbol,Package);
-            if (source==null || pending.Contains(source) || send.Contains(source)) continue;
-            // Satu barang yang menjadi sumber beberapa unsur cukup dikirim sekali.
-            if (send.Exists(other => Catalog.Reach(other).Contains(symbol))) continue;
-            send.Add(source);
+            Dispatch();
+            return;
         }
-        if (send.Count==0) return;
-        foreach (var id in send) pending.Add(id);
-        var names=send.ConvertAll(id => Catalog.Get(id).name);
-        tools.ShowMessage("Replacement shipment: "+string.Join(", ",names));
-        Deliver(send.ToArray(),new Vector3(-1.5f,0f,2.6f),.7f,true);
+        if (!cursorActive) return;
+        idleTime+=seconds;
+        if (idleTime<HintDelay) return;
+        idleTime=0f;
+
+        string hint=Hint();
+        if (hint!=null) ShowHint(hint);
+        else Dispatch();
+    }
+
+    // Kardus berikutnya selalu berisi barang baru. Barang lama di meja sudah tidak bisa memberi unsur baru, jadi dibersihkan.
+    void Dispatch()
+    {
+        RecordStep();
+        var present=ItemsOnTable();
+        var open=targets.Where(symbol => !found.Contains(symbol)).ToHashSet();
+        var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
+        var contents=new List<string>();
+        for (int i=0;i<DeliverySize;i++)
+        {
+            // Prefer unused sources and cover different missing elements within a crate.
+            string id=pool.Where(source => !contents.Contains(source))
+                .OrderByDescending(source => Catalog.Reach(source).Overlaps(open))
+                .ThenBy(source => delivered.Contains(source))
+                .ThenByDescending(source => Catalog.Reach(source).Count(open.Contains))
+                .First();
+            contents.Add(id);
+            open.ExceptWith(Catalog.Reach(id));
+        }
+
+        deliveryPending=true;
+        foreach (var item in present) item.Remove();
+        delivered.UnionWith(contents);
+        discoveredSinceCrate=false;
+        firstBox=Deliver(contents.ToArray(),new Vector3(0f,0f,.4f),1f,false);
+        shipmentNumber++;
+        deliveryPending=false;
+        tools.ShowMessage($"New shipment: {contents.Count} items.");
     }
 
     // ---------- Petunjuk ----------
-    // Petunjuk hanya muncul saat diminta (DESIGN_SYSTEM 1: hint disembunyikan dulu).
+    // Return null only when no remaining element is reachable from the current items.
     public string Hint()
     {
         if (firstBox && firstBox.GetComponent<Openable>().CanOpen)
             return "Hint: Click the box to open it.";
         var open=targets.FindAll(t => !found.Contains(t));
-        if (open.Count==0) return "You've found every element in this shipment!";
-        Item best=null;
-        var bestTool=ToolType.Hand;
-        Outcome bestOutcome=null;
-        int bestScore=0;
-        var order=new[] { ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
-        foreach (var item in ItemsOnTable())
-        {
-            var def=item.Def;
-            if (def==null || def.fleeting || item.Table.Busy || item.transform.parent!=interactions.itemsRoot) continue;
-            foreach (var tool in order)
-            {
-                var rule=Catalog.Rule(def,tool);
-                if (!rule.Transforms) continue;
-                var reach=new HashSet<string>();
-                foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
-                int score=open.FindAll(reach.Contains).Count;
-                bool previousTarget=item==hintItem && item.id==hintItemId && tool==hintTool;
-                if (score==0 || score<bestScore || (score==bestScore && !previousTarget)) continue;
-                bestScore=score;
-                best=item;
-                bestTool=tool;
-                bestOutcome=rule;
-            }
-        }
+        if (open.Count==0) return null;
+        if (tools.Blender && !tools.Blender.Contents.IsEmpty)
+            return tools.Blender.Contents.CanTakeOut
+                ? "Hint: Start the Blender, or take its item out to try another tool."
+                : "Hint: Finish the experiment in the Blender.";
+        var best=BestStep(open,out var bestTool,out var bestOutcome);
         if (!best)
         {
             hintItem=null;
-            return pending.Count>0 ? "Hint: Wait for a replacement shipment." : "Hint: Try other tools on the items on the table.";
+            return null;
         }
         string name=best.Def.name.ToLowerInvariant();
         bool direct=best==hintItem && best.id==hintItemId && bestTool==hintTool;
@@ -299,14 +325,51 @@ public class GameSession : MonoBehaviour
         };
     }
 
+    // Masih ada barang di meja yang bisa memberi unsur yang belum ditemukan, atau kardus yang belum dibuka.
+    bool CanStillDiscover()
+    {
+        if (firstBox && firstBox.GetComponent<Openable>().CanOpen) return true;
+        var open=targets.FindAll(t => !found.Contains(t));
+        return open.Count>0 && BestStep(open,out _,out _);
+    }
+
+    // Barang dan alat yang memberi unsur baru paling banyak. Null kalau tidak ada.
+    Item BestStep(List<string> open,out ToolType bestTool,out Outcome bestOutcome)
+    {
+        Item best=null;
+        bestTool=ToolType.Hand;
+        bestOutcome=null;
+        int bestScore=0;
+        var order=new[] { ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
+        foreach (var item in ItemsOnTable())
+        {
+            var def=item.Def;
+            if (def==null || def.fleeting || item.Table.Busy || item.transform.parent!=interactions.itemsRoot) continue;
+            foreach (var tool in order)
+            {
+                var rule=Catalog.Rule(def,tool);
+                if (!rule.Transforms || (tool==ToolType.Blender && def.big)) continue;
+                var reach=new HashSet<string>();
+                foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
+                int score=open.FindAll(reach.Contains).Count;
+                bool previousTarget=item==hintItem && item.id==hintItemId && tool==hintTool;
+                if (score==0 || score<bestScore || (score==bestScore && !previousTarget)) continue;
+                bestScore=score;
+                best=item;
+                bestTool=tool;
+                bestOutcome=rule;
+            }
+        }
+        return best;
+    }
+
     public event System.Action HintShown;
     public event System.Action Cleaned;
 
-    public void ShowHint()
+    void ShowHint(string hint)
     {
         HintShown?.Invoke();
         Sfx.Play(Sfx.Kind.Chime,.5f);
-        string hint=Hint();
         if (!hud || !hud.ShowHint(hint)) tools.ShowMessage(hint);
     }
 
@@ -337,7 +400,6 @@ public class GameSession : MonoBehaviour
 
     public void Restart()
     {
-        Progress.SelectedPackage=Package;
         int index=SceneManager.GetActiveScene().buildIndex;
         // Scene uji tidak ada di Build Settings, jadi mejanya dikosongkan saja.
         if (index<0)
@@ -349,28 +411,23 @@ public class GameSession : MonoBehaviour
         SceneManager.LoadScene(index==Progress.TutorialScene ? Progress.GameplayScene : index);
     }
 
-    public void NextPackage()
-    {
-        if (Package+1>=Catalog.Packages.Length)
-        {
-            ToMenu();
-            return;
-        }
-        Progress.SelectedPackage=Package+1;
-        int index=SceneManager.GetActiveScene().buildIndex;
-        SceneManager.LoadScene(index==Progress.TutorialScene ? Progress.GameplayScene : index);
-    }
-
     public void ToMenu() => SceneManager.LoadScene(0);
 
     // Scene tes: tombol F1, F2, dan F3 memunculkan isi package 1, 2, dan 3.
     void Update()
     {
-        if (!sandbox) return;
+        if (!sandbox)
+        {
+            var cursor=Input.mousePosition;
+            if (cursor!=lastCursor) lastCursorMove=Time.unscaledTime;
+            lastCursor=cursor;
+            TickIdle(Time.deltaTime,Application.isFocused && Time.unscaledTime-lastCursorMove<1f);
+            return;
+        }
         for (int i=0;i<Catalog.Packages.Length;i++)
             if (Input.GetKeyDown(KeyCode.F1+i))
             {
-                Package=i;
+                sandboxBatch=i;
                 SpawnSandbox();
                 tools.ShowMessage($"Shipment {i+1} contents placed on the table");
             }
@@ -378,7 +435,7 @@ public class GameSession : MonoBehaviour
 
     void SpawnSandbox()
     {
-        var ids=Catalog.Packages[Package];
+        var ids=Catalog.Packages[sandboxBatch];
         for (int i=0;i<ids.Length;i++)
         {
             float x=(i-(ids.Length-1)*.5f)*2.2f;

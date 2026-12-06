@@ -26,8 +26,6 @@ public class ToolController : MonoBehaviour
     public BoxCollider periodicBoard;
     public CollectionPanel periodicPanel;
     bool hoveringBoard;
-    float clipboardClickTime=float.NegativeInfinity;
-    Vector2 clipboardClickPosition;
     public RectTransform hoverLabel;
     public Transform itemsRoot;
     [Tooltip("Tool position on the right side of the table. A ToolPlace marker in the scene overrides it.")]
@@ -37,13 +35,15 @@ public class ToolController : MonoBehaviour
     [Tooltip("A tool button puts the tool in the hand, and right-click drops it on the table under the cursor. Tools on the table can be dragged anywhere, or clicked to pick them up again. The Blender is carried the same way.")]
     public bool freeTools;
 
-    // Permukaan meja: x, z, lebar, dan panjang. Di mode bebas, alat dan blender bisa ditaruh di mana saja di dalamnya.
-    static readonly Rect TableTop=new Rect(-8.8f,-6.6f,17.6f,13.2f);
+    // Di mode bebas, alat, blender, dan papan bisa ditaruh di mana saja di atas alas potong, sama dengan barang.
+    static Rect TableTop => TableItem.TableArea;
 
     public TableTool ActiveTool { get; private set; }
     public BlenderMachine Blender { get; private set; }
     public ToolType ActiveType => ActiveTool ? ActiveTool.type : ToolType.Hand;
     public bool Locked { get; set; }
+    public bool TableInteractionActive => pressed || moving || torching || holdingLid || carryingBlender;
+    public event System.Action TableStep;
     public bool KeepDraggingOverUi { get; set; }
     // Mode bebas: blender sedang dibawa dan belum ditaruh di meja.
     public bool CarryingBlender => carryingBlender;
@@ -330,6 +330,7 @@ public class ToolController : MonoBehaviour
         var tool=hasHit ? hit.collider.GetComponentInParent<TableTool>() : null;
         var machine=hasHit ? hit.collider.GetComponentInParent<BlenderMachine>() : null;
         var target=item || machine ? hit.point : PointAtHeight(ray,0f);
+        if (down && !overUI && (item || machine) && !Locked) TableStep?.Invoke();
         pointer=PointAtHeight(ray,0f);
 
         if (carryingBlender && Blender)
@@ -348,7 +349,6 @@ public class ToolController : MonoBehaviour
             SetHovered(null);
             return;
         }
-        if (down) clipboardClickTime=float.NegativeInfinity;
 
         SetHovered(overUI || pressed || holdingLid ? null : item);
         if (down && !overUI && !(machine && Blender==machine && PressBlender(position,machine.PartOf(hit.collider),target)))
@@ -357,7 +357,7 @@ public class ToolController : MonoBehaviour
             (KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand);
         if (held && (!overUI || capturedDrag)) Hold(position,ray,item,target);
         else if (!held) StopTorch();
-        if (ActiveTool) ActiveTool.Follow(target,gameCamera.transform);
+        if (ActiveTool) ActiveTool.Follow(target,gameCamera);
         if (up) Release(overUI);
     }
 
@@ -526,27 +526,16 @@ public class ToolController : MonoBehaviour
             moved=moveRefused=false;
             if (wasMoved)
             {
-                clipboardClickTime=float.NegativeInfinity;
                 Sfx.Play(Sfx.Kind.Soft,.5f);
                 return;
             }
+            // Papan tabel periodik: tahan lalu geser untuk memindah, klik sekali tanpa geser untuk membuka.
             if (periodicBoard && target==periodicBoard.transform)
             {
-                if (overUI || !hoveringBoard)
-                {
-                    clipboardClickTime=float.NegativeInfinity;
-                    return;
-                }
-                bool doubleClick=Time.unscaledTime-clipboardClickTime<=DoubleClickTime &&
-                    Vector2.Distance(pressPosition,clipboardClickPosition)<ClickDistance;
-                clipboardClickTime=doubleClick ? float.NegativeInfinity : Time.unscaledTime;
-                clipboardClickPosition=pressPosition;
-                if (doubleClick)
-                {
-                    Sfx.Play(Sfx.Kind.Click);
-                    periodicPanel.Open();
-                    UpdateHoverLabel(null);
-                }
+                if (overUI || !hoveringBoard) return;
+                Sfx.Play(Sfx.Kind.Click);
+                periodicPanel.Open();
+                UpdateHoverLabel(null);
                 return;
             }
             // Klik tanpa geser: alat dipegang dan siap dipakai. Klik pada badan blender sudah ditangani saat ditekan.
@@ -645,14 +634,17 @@ public class ToolController : MonoBehaviour
     {
         var heldPosition=tool.transform.position;
         var heldRotation=tool.transform.rotation;
-        // Ukuran alat diukur dalam posisi diamnya, lalu alat dikembalikan ke tangan sebelum turun.
+        var heldScale=tool.transform.localScale;
+        // Ukuran alat diukur dalam posisi dan ukuran diamnya, lalu alat dikembalikan ke tangan sebelum turun.
         // Bagian bawahnya diletakkan tepat di permukaan meja.
         tool.transform.SetPositionAndRotation(tool.RestPosition,tool.RestRotation);
+        tool.transform.localScale=tool.RestScale;
         var bounds=BoundsOf(tool.transform);
         var center=bounds.center-tool.transform.position;
         float height=tool.transform.position.y-bounds.min.y;
         var rest=OnTable(tool.transform,new Vector3(point.x-center.x,height,point.z-center.z));
         tool.transform.SetPositionAndRotation(heldPosition,heldRotation);
+        tool.transform.localScale=heldScale;
         tool.Land(rest);
         Sfx.Play(Sfx.Kind.Soft,.5f);
     }
@@ -717,7 +709,7 @@ public class ToolController : MonoBehaviour
         return bounds;
     }
 
-    // Seluruh badan alat tetap di atas meja, bukan hanya pivot-nya.
+    // Seluruh badan alat tetap di atas alas potong, bukan hanya pivot-nya.
     static Vector3 OnTable(Transform target,Vector3 position)
     {
         var bounds=BoundsOf(target);

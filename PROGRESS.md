@@ -1,5 +1,12 @@
 # Back to Atoms progress
 
+## Continuous discovery mode
+
+Gameplay opens with three supplies and continues on the same workbench until the collection reaches 18 elements. Shipment selection has been removed from the main menu. The clipboard shows collection progress.
+
+After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. If nothing on the table can reveal a new element, the next crate arrives at the 20-second threshold. If the player has just discovered an element and nothing left on the table can reveal another one, the next crate drops as soon as the discovery card closes and the table is ready. The next crate always holds three new supplies, and the objects left on the table are cleared. They are not packed back into the crate. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
+
+
 ## Status
 
 The 3D mechanics from `MechanicTest` became the main gameplay, following [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md). All three shipments, with 18 elements in total, can be played from the main menu through the shipment completion panel.
@@ -203,6 +210,40 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - **Tutorial matched to Gameplay.** The light (#FFC89A at intensity 1), the light beams, and the knife, blowtorch, and blender markers in Tutorial were copied from Gameplay. A comparison of every object and setting in both scenes now differs only in `GameSession.tutorial`. The builder already uses the same values, so Build Game makes both scenes the same way.
 - EditMode passed **5/5** and PlayMode passed **7/7**.
 
+### Held blowtorch and knife follow the cursor again
+
+- **Cause.** A held tool is moved 4 units toward the camera so it is always drawn in front of the items. That worked with the old orthographic camera. With the perspective camera, the tool was moved along the camera's forward axis instead of the line through the cursor, so it looked about 1.6 times bigger and drifted away from the cursor. The blowtorch tip was 157 to 492 pixels from the cursor in a 1600 × 900 view, and at the right side of the screen the blowtorch left the screen. The knife tip was 47 pixels off.
+- **Fix in `TableTool.Follow`.** With a perspective camera, the tool is moved toward the camera along the line through the cursor and scaled down by the same ratio. On screen it now has the size and place it would have at the cursor point, and it is still drawn in front of the items. The flame uses hierarchy scaling so it shrinks with the blowtorch. A dropped tool grows back to its normal size while it falls, and `DropTool` measures it at normal size.
+- After the fix, the knife tip is exactly on the cursor. The blowtorch tip stays 56 to 96 pixels up and to the right of the cursor, which is the intended `tipOffset`, and the flame reaches the cursor. An orthographic camera still uses the old behavior.
+- The battery clamp (`BatteryRig.Hover`) and the knife trail (`SlashLine`) still move toward the camera along the forward axis, so they may also be slightly off the cursor.
+- EditMode passed **5/5** and PlayMode passed **7/7**.
+
+### Team model for the periodic table board, and more scenery
+
+- Pulled `831faf5` (audio volume in decibels) and `b232a97` (periodic table clipboard and HUD update). The held tool fix above was kept on top of the new `ToolController`. `Follow` gets the camera, and `DropTool` measures the tool at its normal size.
+- **More scenery.** `pot`, `bulletin`, and `eraser` (`Assets/Art/Scenery/`) were added to Latar in Gameplay and applied to the prefab before the pull, so both scenes have them. They have no colliders.
+- **Periodic table board model.** The board on the table now uses the team model `Assets/Art/Models/Team/Periodic/tabel periodik.fbx` (exported from `C:\Blender	abel periodik.blend`). The drag and panel system from `b232a97` is kept, but the panel now opens on a single click (see below).
+  - Its slots are colored by code: `Board` is wood (`periodic_wood`), `paper` is plain paper (`periodic_paper`), and `clip` is metal (`periodic_clip`). The slot names of `PeriodicClipboard.fbx` still work.
+  - The model has no picture of the table. A plane named **Gambar tabel periodik** sits just above the paper inside the board. It has no collider, so clicks still reach the board collider. It covers 94% of the paper so the rounded paper corners stay visible.
+  - **To use another picture,** drag a PNG into the Texture of `Assets/Art/Materials/Generated/periodic_print.mat`. Build Game puts `periodic_print.png` there only when the Texture is empty, so your picture is kept. The plane is about 1.65 times as wide as it is tall, so a PNG with that shape (for example 1650 × 1000) is not stretched. Build Game sets the picture's wrap mode to Clamp.
+  - The model is scaled to the old board width (1.95), turned so the clip is on the left like the panel picture, and moved so the board is centered. Its origin in Blender was not at the board center.
+  - `PlacePeriodicBoard` now calls `DressPeriodicBoard`, which can also replace the contents of a board already in a scene. Gameplay and Tutorial were changed that way, not rebuilt.
+- Things to check:
+  - The panel still shows `PeriodicClipboardFront.png`, a render of the old `PeriodicClipboard.fbx`. Its clip, colors, and corners differ from the new model. The element hit areas in `BuildPeriodicPanel` are placed for that picture.
+  - The battery body appears at (3.8, 0, −3) (`FreeBatterySpot`), which is on the board (x 2.2 to 4.1, z −3.6 to −2.5).
+  - `AudioSettingsTests.cs.meta` was missing from `831faf5`. Unity made it, and it is added here.
+- EditMode passed **5/5** and PlayMode passed **12/12**.
+
+### Box tape is peeled before the box opens
+
+- `box.fbx` has the tape as its own object (`Plane.002`, material `Selotip`). `BoxOpener` looked for tape by object name only, so the tape was treated as a third flap. The 3D "SHIPMENT" text was also treated as a flap and ended up upside down on the open box.
+- `BoxOpener` now finds the tape by object or material name, and skips TextMeshPro meshes. `BoxTape` (`Assets/Scripts/BoxTape.cs`) peels the tape before the flaps open:
+  - The tape is peeled from the bottom of one side, over the top, to the bottom of the other side (0.6 s). The peeled part rolls up at the peel point.
+  - The roll is then thrown up while it shrinks away (0.25 s), with the whoosh sound. The flaps open after that.
+  - The tape mesh in the model has only a few faces, so it is hidden, and a strip with many segments is drawn by code in its place. The strip follows the size, place, and material of the model's tape. `box.fbx` was not changed.
+- One full PlayMode run failed once in `TutorialTests` ("pisang is missing from the table"). The next three runs passed, so it looks like a timing issue, but keep an eye on it.
+- EditMode passed **5/5** and PlayMode passed **12/12**.
+
 ## Remaining work
 
 - Replace the system cursor with the 2D hand cursor described in section 6.2.
@@ -214,3 +255,24 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - **Gas looks like solid balls.** `GasModel()` builds gas from glowing toon spheres. A soft transparent gas shader would fix it.
 - **Replay shipment resets discovered elements.** `GameSession` starts each session with an empty found list. Decide whether replay should keep them.
 - **Main menu item colors should match the game.** Props in `GameBuilderMainMenu.cs` reuse the game prefab materials, except the blender: `Recolor` swaps its body to `menu_blender_enamel` (#83B5A6) and its button to `menu_blender_button` (#DC644E). Remove that `Recolor`. The menu light also points in a different direction (39°, −32°), and the side view shows more shaded faces.
+
+### Periodic table board opens on a single click
+
+- Holding the left button on the board and moving the pointer still moves it, like an item. A click without moving now opens the periodic table panel right away. Before, it took a double-click.
+- `ToolController.Release` opens the panel when the board was pressed and released without moving. The double-click timer for the board was removed. Double-click on the blender and on held tools is unchanged.
+- The tutorial hint now says "Click it to see all elements". `PackagePlaythroughTests.WorldClipboardOpensPeriodicTable` checks that one click opens the panel and a drag does not.
+- Not run yet, because Unity was open when this was changed.
+
+### Everything stays on the cutting board
+
+- Items, tools, the blender, and the periodic table board can only be moved within the `border` of the cutting board in Latar: x −5.35 to 5.35, z −5 to 3.5. Before, items could go about 1 unit past the back of the board, and tools, the blender, and the periodic table board could go anywhere on the whole table (17.6 × 13.2), into the walls and shelves.
+- `TableItem.TableArea` is now that area, and `ToolController.TableTop` uses `TableItem.TableArea`, so both limits are the same. All tool, blender, and board starting spots are inside it.
+- If the cutting board in Latar is moved or resized again, `TableItem.TableArea` has to be changed by hand to match.
+
+### Next crate only when the player is stuck, always with new supplies
+
+- `945c4a7` packed up to three objects from the table back into the next crate. When those objects could not reveal anything new, the crate had no new supplies, and the same three objects came back in every crate. `DiscoverAllElements` got stuck at 9 of 18 elements, with crates 3 to 34 all holding the same matches, camera frame, and battery shell.
+- The next crate now comes only when nothing on the table can reveal an element that has not been found yet. It always holds three new supplies, and the old objects are cleared from the table.
+- "Can still reveal a new element" uses the same search as the hints (`GameSession.BestStep`), so a hint and a crate never disagree. The crate drops right after a discovery if nothing else is left, and otherwise after the 20-second idle wait.
+- `Openable` no longer has carried items. `IdleHintAndCarryOver` became `IdleHintAndNextCrate`, and `CrateArrivesAfterTheLastReachableDiscovery` was added.
+- `TutorialTests` allows the periodic table panel to be open in the "Your periodic table" tour step, which opens it on purpose.

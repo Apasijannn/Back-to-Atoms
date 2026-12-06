@@ -20,22 +20,21 @@ public class CompletePanel : MonoBehaviour
     void Awake()
     {
         // Panel ada di objek overlay yang awalnya mati, jadi Awake baru jalan saat panel pertama dibuka.
-        next.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); session.NextPackage(); });
+        next.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); session.ToMenu(); });
         stay.onClick.AddListener(Hide);
     }
 
-    public void Show(GameSession owner,int package)
+    public void Show(GameSession owner)
     {
         session=owner;
-        title.text=$"Shipment {package+1} complete!";
-        bool last=package+1>=Catalog.Packages.Length;
-        subtitle.text=last ? "You've finished every shipment. Your collection is complete!" : "You found all six elements.";
-        nextLabel.text=last ? "Main menu" : $"Open Shipment {package+2}";
-        var infos=Elements.OfPackage(package);
+        title.text="Collection complete!";
+        subtitle.text="You discovered all 18 elements.";
+        nextLabel.text="Main menu";
+        var infos=Elements.All;
         for (int i=0;i<tiles.Length;i++)
         {
-            tiles[i].gameObject.SetActive(i<infos.Count);
-            if (i<infos.Count) tiles[i].Set(infos[i],true);
+            tiles[i].gameObject.SetActive(i<infos.Length);
+            if (i<infos.Length) tiles[i].Set(infos[i],true);
         }
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();
