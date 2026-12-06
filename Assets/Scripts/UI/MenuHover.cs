@@ -16,6 +16,7 @@ public class MenuHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
     Button button;
     bool hovered;
     bool keyboardSelected;
+    static float nextHoverSound;
 
     void Awake() => button = GetComponent<Button>();
 
@@ -23,8 +24,12 @@ public class MenuHover : MonoBehaviour, IPointerEnterHandler, IPointerExitHandle
 
     public void OnPointerEnter(PointerEventData eventData)
     {
+        bool entered = !hovered;
         hovered = true;
         Refresh();
+        if (!entered || !button.IsInteractable() || Time.unscaledTime < nextHoverSound) return;
+        nextHoverSound = Time.unscaledTime + .08f;
+        Sfx.Play(Sfx.Kind.MenuHover);
     }
 
     public void OnPointerExit(PointerEventData eventData)

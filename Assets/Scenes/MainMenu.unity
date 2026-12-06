@@ -3873,6 +3873,8 @@ MonoBehaviour:
   torch: {fileID: 8300000, guid: 80a61dd1468bc7249b7a1b0987f04e51, type: 3}
   discover: {fileID: 8300000, guid: bb0f6200f5ac40e47b17d599148a5b98, type: 3}
   click: {fileID: 8300000, guid: eabba10e51758df4b9111192cd5eb518, type: 3}
+  openPeriodic: {fileID: 8300000, guid: 4c74c5005ccb426c977beff1440be445, type: 3}
+  menuHover: {fileID: 8300000, guid: 711e65b0d02749628bed1d72086bdab8, type: 3}
   open: {fileID: 8300000, guid: 512e4c7bc10edb34982a9f51c59c72d5, type: 3}
   whoosh: {fileID: 8300000, guid: 846f950e73947d245b7f55c5671d10fa, type: 3}
   music: {fileID: 8300000, guid: b9c54471563f4d441a6387acdf28ee2f, type: 3}

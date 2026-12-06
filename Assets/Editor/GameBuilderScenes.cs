@@ -126,6 +126,8 @@ public static partial class GameBuilder
         sfx.torch=Clip("torch");
         sfx.discover=Clip("discovered");
         sfx.click=Clip("click");
+        sfx.openPeriodic=Clip("open-periodic");
+        sfx.menuHover=Clip("menu-hover");
         sfx.open=Clip("open");
         sfx.whoosh=Clip("whoosh");
         sfx.music=Clip("music");

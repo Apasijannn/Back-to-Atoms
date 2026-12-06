@@ -565,7 +565,6 @@ public class ToolController : MonoBehaviour
             if (periodicBoard && target==periodicBoard.transform)
             {
                 if (overUI || !hoveringBoard) return;
-                Sfx.Play(Sfx.Kind.Click);
                 periodicPanel.Open();
                 UpdateHoverLabel(null);
                 return;

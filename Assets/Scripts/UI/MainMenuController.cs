@@ -32,7 +32,7 @@ public class MainMenuController : MonoBehaviour
     void Start()
     {
         play.onClick.AddListener(RequestPlay);
-        collection.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); collectionPanel.Open(); });
+        collection.onClick.AddListener(collectionPanel.Open);
         settings.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); settingsPanel.Open(); });
         quit.onClick.AddListener(QuitGame);
         quit.gameObject.SetActive(Application.platform!=RuntimePlatform.WebGLPlayer);

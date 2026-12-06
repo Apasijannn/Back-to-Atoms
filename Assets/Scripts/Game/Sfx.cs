@@ -3,7 +3,7 @@ using UnityEngine;
 // Suara efek dan musik. Klip dipasang oleh scene builder. Semua suara dibuat lewat kode (Tools/generate_sfx.py).
 public class Sfx : MonoBehaviour
 {
-    public enum Kind { Soft, Clink, Pop, Bubble, Zap, Sizzle, Chime, Knife, Blender, Torch, Discover, Click, Open, Whoosh }
+    public enum Kind { Soft, Clink, Pop, Bubble, Zap, Sizzle, Chime, Knife, Blender, Torch, Discover, Click, Open, Whoosh, OpenPeriodic, MenuHover }
 
     public static Sfx Instance { get; private set; }
 
@@ -11,7 +11,7 @@ public class Sfx : MonoBehaviour
     const float LoopGain=.55f;
     const float MinVolumeDb=-40f;
 
-    public AudioClip soft, clink, pop, bubble, zap, sizzle, chime, knife, blender, torch, discover, click, open, whoosh;
+    public AudioClip soft, clink, pop, bubble, zap, sizzle, chime, knife, blender, torch, discover, click, open, whoosh, openPeriodic, menuHover;
     public AudioClip music;
 
     AudioSource effects;
@@ -66,7 +66,7 @@ public class Sfx : MonoBehaviour
     {
         Kind.Soft => soft, Kind.Clink => clink, Kind.Pop => pop, Kind.Bubble => bubble, Kind.Zap => zap,
         Kind.Sizzle => sizzle, Kind.Chime => chime, Kind.Knife => knife, Kind.Blender => blender, Kind.Torch => torch,
-        Kind.Discover => discover, Kind.Click => click, Kind.Open => open, _ => whoosh,
+        Kind.Discover => discover, Kind.Click => click, Kind.Open => open, Kind.OpenPeriodic => openPeriodic, Kind.MenuHover => menuHover, _ => whoosh,
     };
 
     public static void Play(Kind kind,float volume=1f)

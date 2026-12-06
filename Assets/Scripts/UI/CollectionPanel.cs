@@ -73,6 +73,7 @@ public class CollectionPanel : MonoBehaviour,IPointerClickHandler
         }
         counter.text=periodicLayout ? $"{count}/{Elements.All.Length} discovered" : $"{count} of {Elements.All.Length} elements found";
         overlay.gameObject.SetActive(true);
+        if (periodicLayout) Sfx.Play(Sfx.Kind.OpenPeriodic);
         overlay.transform.SetAsLastSibling();
         if (tools) tools.Locked=true;
         StartCoroutine(UiKit.Fade(overlay,1f,.15f));
