@@ -64,6 +64,11 @@ public class SettingsPanel : MonoBehaviour
             return;
         }
         Progress.ResetAll();
+        if (FindFirstObjectByType<GameSession>())
+        {
+            UnityEngine.SceneManagement.SceneManager.LoadScene(Progress.MenuScene);
+            return;
+        }
         confirming=false;
         resetLabel.text="Progress reset";
     }

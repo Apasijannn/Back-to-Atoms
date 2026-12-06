@@ -2,7 +2,7 @@
 
 ## Continuous discovery mode
 
-Gameplay opens with three supplies and continues on the same workbench until the collection reaches 18 elements. Shipment selection has been removed from the main menu. The clipboard shows collection progress.
+Gameplay opens with three supplies and continues on the same workbench until the collection reaches 18 elements. Shipment selection has been removed from the main menu. Continue selects a fresh crate using the missing symbols in the saved collection, without storing a shipment number. The clipboard shows collection progress. Confirming Reset progress clears the collection and restores the Start Game label.
 
 After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. When no recipe can reveal a missing element, the next crate drops as soon as the discovery cards are closed and the table is ready, without waiting for the hint timer. Existing objects stay on the table. A crate fills the three-item allocation based on actionable paths to undiscovered elements. Spent objects and paths that only repeat discoveries do not use supply slots. With the current single-item recipes, a workbench with no remaining path receives three new supplies even if spent objects are still visible. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
 

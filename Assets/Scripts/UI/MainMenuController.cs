@@ -31,10 +31,9 @@ public class MainMenuController : MonoBehaviour
         play.onClick.AddListener(Load);
         collection.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); collectionPanel.Open(); });
         settings.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); settingsPanel.Open(); });
-        quit.onClick.AddListener(Application.Quit);
+        quit.onClick.AddListener(QuitGame);
         quit.gameObject.SetActive(Application.platform!=RuntimePlatform.WebGLPlayer);
-        bool started=Progress.Found.Count>0;
-        playLabel.text=started ? "Continue" : "Start Game";
+        RefreshProgress();
         // Peringatan keamanan konten saat game pertama kali dibuka (DESIGN_SYSTEM 11).
         warning.gameObject.SetActive(!Progress.WarningSeen);
         warningOk.onClick.AddListener(() =>
@@ -64,10 +63,14 @@ public class MainMenuController : MonoBehaviour
     }
 
     // Tabel kecil 18 unsur ikut berubah saat koleksi bertambah atau dihapus.
-    void Update()
+    void Update() => RefreshProgress();
+
+    void RefreshProgress()
     {
-        if (collectionTiles==null || collectionTiles.Length==0 || shownCount==Progress.Found.Count) return;
+        if (shownCount==Progress.Found.Count) return;
         shownCount=Progress.Found.Count;
+        playLabel.text=shownCount>0 ? "Continue" : "Start Game";
+        if (collectionTiles==null || collectionTiles.Length==0) return;
         for (int i=0;i<collectionTiles.Length && i<Elements.All.Length;i++)
             collectionTiles[i].Set(Elements.All[i],Progress.Has(Elements.All[i].symbol),false);
         if (collectionCount) collectionCount.text=$"COLLECTION  {shownCount}/{Elements.All.Length}";
@@ -77,5 +80,14 @@ public class MainMenuController : MonoBehaviour
     {
         Sfx.Play(Sfx.Kind.Click);
         SceneManager.LoadScene(gameplayScene);
+    }
+
+    void QuitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.ExitPlaymode();
+#else
+        Application.Quit();
+#endif
     }
 }

@@ -57,5 +57,6 @@ public static class Progress
         for (int i=0;i<Catalog.Packages.Length;i++) PlayerPrefs.DeleteKey(DoneKey+i);
         PlayerPrefs.Save();
         found=null;
+        ReplayTutorial=false;
     }
 }

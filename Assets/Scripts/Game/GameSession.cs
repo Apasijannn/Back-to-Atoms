@@ -49,7 +49,7 @@ public class GameSession : MonoBehaviour
             if (Progress.Has(info.symbol)) found.Add(info.symbol);
         }
         var guide=GetComponent<TutorialDirector>();
-        tutorial=guide && !sandbox && (tutorial || Progress.ReplayTutorial || !Progress.TutorialDone);
+        tutorial=guide && !sandbox && (tutorial || Progress.ReplayTutorial || (!Progress.TutorialDone && found.Count==0));
         if (tutorial) Progress.ReplayTutorial=false;
         Item.Announced+=OnAnnounced;
         Item.Removed+=OnRemoved;
@@ -63,7 +63,7 @@ public class GameSession : MonoBehaviour
         if (sandbox) SpawnSandbox();
         else if (tutorial) guide.Begin();
         else if (found.Count==targets.Count) StartCoroutine(Complete());
-        else StartCoroutine(FirstDelivery(Catalog.Packages[0]));
+        else StartCoroutine(FirstDelivery(found.Count==0 ? Catalog.Packages[0] : SelectSupplies(DeliverySize)));
     }
 
     void OnDestroy()
@@ -82,7 +82,7 @@ public class GameSession : MonoBehaviour
         yield return new WaitForSeconds(.35f);
         while (firstBox) yield return null;
         shipmentNumber=1;
-        delivered.UnionWith(Catalog.Packages[0]);
+        delivered.UnionWith(contents);
         firstBox=Deliver(contents,new Vector3(0f,0f,.4f),1f,false);
         deliveryPending=false;
         tools.ShowMessage("Shipment arrived! Click the box to open it.");
@@ -109,7 +109,11 @@ public class GameSession : MonoBehaviour
             shipmentNumber=1;
             return;
         }
-        if (bananaDelivered) contents=System.Array.FindAll(contents,id => id!="pisang");
+        if (bananaDelivered)
+        {
+            delivered.Add("pisang");
+            contents=System.Array.FindAll(contents,id => id!="pisang");
+        }
         StartCoroutine(FirstDelivery(contents));
     }
 
@@ -256,31 +260,42 @@ public class GameSession : MonoBehaviour
         idleTime=0f;
         hintItem=null;
         if (hud) hud.HideHint();
-        var open=targets.Where(symbol => !found.Contains(symbol)).ToHashSet();
+        var open=MissingElements();
         int usable=ExperimentItems().Count(item => ExperimentTools.Any(tool =>
             RecipeScore(item.Def,tool,Catalog.Rule(item.Def,tool),open)>0));
         int newSupplies=DeliverySize-usable;
         if (newSupplies<=0) return;
-        var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
-        var contents=new List<string>();
-        for (int i=0;i<newSupplies;i++)
-        {
-            // Prefer unused sources and cover different missing elements within a crate.
-            string id=pool.Where(source => !contents.Contains(source))
-                .OrderByDescending(source => Catalog.Reach(source).Overlaps(open))
-                .ThenBy(source => delivered.Contains(source))
-                .ThenByDescending(source => Catalog.Reach(source).Count(open.Contains))
-                .First();
-            contents.Add(id);
-            open.ExceptWith(Catalog.Reach(id));
-        }
+        var contents=SelectSupplies(newSupplies);
 
         deliveryPending=true;
         delivered.UnionWith(contents);
-        firstBox=Deliver(contents.ToArray(),new Vector3(0f,0f,.4f),1f,false);
+        firstBox=Deliver(contents,new Vector3(0f,0f,.4f),1f,false);
         shipmentNumber++;
         deliveryPending=false;
-        tools.ShowMessage($"New shipment: {contents.Count} new.");
+        tools.ShowMessage($"New shipment: {contents.Length} new.");
+    }
+
+    HashSet<string> MissingElements() => targets.Where(symbol => !found.Contains(symbol)).ToHashSet();
+
+    string[] SelectSupplies(int count)
+    {
+        var missing=MissingElements();
+        var uncovered=new HashSet<string>(missing);
+        var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
+        var contents=new List<string>(count);
+        for (int i=0;i<count;i++)
+        {
+            // Prefer unused sources and cover different missing elements within a crate.
+            string id=pool.Where(source => !contents.Contains(source))
+                .OrderByDescending(source => Catalog.Reach(source).Overlaps(uncovered))
+                .ThenByDescending(source => Catalog.Reach(source).Overlaps(missing))
+                .ThenBy(source => delivered.Contains(source))
+                .ThenByDescending(source => Catalog.Reach(source).Count(uncovered.Contains))
+                .First();
+            contents.Add(id);
+            uncovered.ExceptWith(Catalog.Reach(id));
+        }
+        return contents.ToArray();
     }
 
     // ---------- Petunjuk ----------
@@ -298,7 +313,7 @@ public class GameSession : MonoBehaviour
     {
         if (firstBox && firstBox.GetComponent<Openable>().CanOpen)
             return "Hint: Click the box to open it.";
-        var open=targets.Where(t => !found.Contains(t)).ToHashSet();
+        var open=MissingElements();
         if (open.Count==0) return null;
         if (tools.Blender && !tools.Blender.Contents.IsEmpty)
             return tools.Blender.Contents.CanTakeOut

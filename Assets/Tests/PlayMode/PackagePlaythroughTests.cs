@@ -505,29 +505,51 @@ namespace Urai.Tests
         }
 
         [UnityTest]
-        public IEnumerator SavedDiscoveriesLeaveOriginalSuppliesOnTable()
+        public IEnumerator ContinueChoosesSuppliesForMissingElements()
         {
             Progress.ResetAll();
             Progress.TutorialDone=true;
-            foreach (var symbol in Catalog.Packages[0].SelectMany(Catalog.Reach).Distinct())
-                Progress.Add(symbol);
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+            var saved=new[] { "C","H","O","Si","Na","Cl" };
+            foreach (var symbol in saved) Progress.Add(symbol);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuScene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu=Object.FindFirstObjectByType<MainMenuController>();
+            Assert.AreEqual("Continue",menu.playLabel.text);
+            menu.play.onClick.Invoke();
+            yield return WaitFor(() => SceneManager.GetActiveScene().path==GameScene,5f);
             var session=Object.FindFirstObjectByType<GameSession>();
             yield return WaitFor(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
                 .Any(box => box.Opener && !box.Busy && box.CanOpen),5f);
             var first=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            first.UseHand();
-            yield return WaitFor(() => !first,7f);
-            var salt=session.ItemsOnTable().Single(item => item.id=="garam");
-            session.interactions.Hand(salt,salt.Table.Bounds.center);
-            session.TickIdle(0f,false);
-            Assert.AreEqual(2,session.ShipmentNumber);
-            Assert.IsFalse(salt.Leaving);
-            Assert.Contains(salt,session.ItemsOnTable());
-            var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            Assert.AreEqual(3,next.GetComponent<Openable>().contents.Length,
-                "Objects that could only repeat saved discoveries must not reduce the next crate.");
+            var contents=first.GetComponent<Openable>().contents;
+            Assert.AreEqual(3,contents.Length);
+            Assert.AreEqual(1,session.ShipmentNumber,"Continue starts with an immediately useful crate.");
+            Assert.IsTrue(saved.All(session.IsFound));
+            Assert.IsTrue(contents.All(id => Catalog.Reach(id).Any(symbol => !session.IsFound(symbol))),
+                "Each supply should have a path to an undiscovered element.");
+            CollectionAssert.DoesNotContain(contents,"garam");
             Progress.ResetAll();
+        }
+
+        [UnityTest]
+        public IEnumerator ResetProgressUpdatesMenuPlayLabel()
+        {
+            Progress.ResetAll();
+            Progress.TutorialDone=true;
+            Progress.Add("C");
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuScene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return null;
+            var menu=Object.FindFirstObjectByType<MainMenuController>();
+            Assert.AreEqual("Continue",menu.playLabel.text);
+            menu.settings.onClick.Invoke();
+            menu.settingsPanel.reset.onClick.Invoke();
+            Assert.IsTrue(Progress.Has("C"),"Reset requires confirmation.");
+            menu.settingsPanel.reset.onClick.Invoke();
+            menu.settingsPanel.close.onClick.Invoke();
+            yield return null;
+            Assert.IsEmpty(Progress.Found);
+            Assert.IsFalse(Progress.TutorialDone);
+            Assert.AreEqual("Start Game",menu.playLabel.text);
         }
 
         [UnityTest]
@@ -548,7 +570,7 @@ namespace Urai.Tests
             session.TickIdle(0f,false);
             Assert.AreEqual(1,session.ShipmentNumber);
 
-            session.ItemsOnTable().Single(item => item.id=="pisang").Remove();
+            foreach (var supply in session.ItemsOnTable()) supply.Remove();
             var product=Catalog.All.First(def => def.element==lastElement);
             var item=session.interactions.Spawn(product.id,new Vector3(-2f,0f,0f));
             item.Announce();
