@@ -227,9 +227,9 @@ public class TutorialDirector : MonoBehaviour
         Guide(() => UiRect(tools.torchButton),"Pick up the Blowtorch","Click the tool or press <b>2</b>.");
         yield return Until(() => tools.ActiveType==ToolType.Torch);
 
-        Guide(() => World(Find("kulit_pisang") ?? Find("daging_pisang")),"Char the peel",
+        Guide(() => World(Find("kulit_pisang")),"Char the peel",
             "<b>Click and hold</b> until the peel turns to charcoal.");
-        yield return Until(() => FindAny("arang_kulit","arang_daging","arang_pisang"),Ensure("kulit_pisang","daging_pisang","arang_kulit","arang_daging"));
+        yield return Until(() => FindAny("arang_kulit","arang_daging","arang_pisang"),Ensure("kulit_pisang","arang_kulit","arang_daging","arang_pisang"));
 
         Guide(null,"Return to Hand","Right-click or press Esc to put the tool down.",false);
         yield return Until(() => tools.ActiveType==ToolType.Hand);

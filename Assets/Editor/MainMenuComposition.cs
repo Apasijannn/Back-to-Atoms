@@ -219,14 +219,6 @@ public static partial class GameBuilder
         var pin = Solid("Pin", "#AC514A");
         Part(board,PrimitiveType.Sphere,"Pin",new Vector3(-.76f,.84f,-.19f),Vector3.zero,Vector3.one*.12f,pin);
 
-        var atom = new GameObject("Sketsa atom", typeof(SpriteRenderer)).GetComponent<SpriteRenderer>();
-        atom.transform.SetParent(board.transform,false);
-        atom.transform.localPosition = new Vector3(.82f,.36f,-.19f);
-        atom.transform.localRotation = Quaternion.Euler(0f,0f,8f);
-        atom.sprite = LoadSprite("logo_atom");
-        float ratio = .56f / atom.sprite.bounds.size.x;
-        atom.transform.localScale = Vector3.one*ratio;
-        atom.color = Hex("#62818B");
 
         foreach (var oldPart in oldParts) Object.DestroyImmediate(oldPart);
 
@@ -271,7 +263,6 @@ public static partial class GameBuilder
         title.fontSize = 124f;
         title.rectTransform.anchoredPosition = new Vector2(0,180f);
         title.lineSpacing = -13f;
-        panel.Find("Atom").localPosition = new Vector3(436f,117f,0f);
         panel.Find("Garis judul").localRotation = Quaternion.identity;
         var rule = (RectTransform)panel.Find("Garis judul");
         rule.anchoredPosition = new Vector2(9f,46f);

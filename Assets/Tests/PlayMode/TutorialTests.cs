@@ -175,6 +175,10 @@ namespace Urai.Tests
             var peel=Find("kulit_pisang");
             for (int frame=0;frame<600 && peel && !interactions.Heat(peel,peel.Table.Bounds.center,1f/30f);frame++) yield return null;
 
+            Assert.IsNotNull(Find("daging_pisang"));
+            director.spotlight.Refresh();
+            Assert.Zero(director.spotlight.mask.material.GetVector("_FocusA").z,
+                "The peel spotlight closes after charring without moving to the banana flesh.");
             yield return Wait(() => director.Heading=="Return to Hand");
             yield return Snap("c_demo_05_release");
             tools.ReleaseTool();
