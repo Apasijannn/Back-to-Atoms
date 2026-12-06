@@ -18,7 +18,7 @@ public static partial class GameBuilder
     }
 
     [MenuItem("Tools/Back to Atoms/Build Windows")]
-    public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64,BuildFolder+"Windows/BackToAtoms.exe");
+    public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64,BuildFolder+"Windows/BitsAndBonds.exe");
 
     static void Build(BuildTarget target,string path)
     {

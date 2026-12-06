@@ -196,7 +196,7 @@ public static partial class GameBuilder
             return text;
         }
 
-        var title=Label(panel,"Judul","Back to\nAtoms",128f,MenuCream,new Vector2(0f,230f),new Vector2(645f,252f));
+        var title=Label(panel,"Judul","Bits &\nBonds",128f,MenuCream,new Vector2(0f,230f),new Vector2(645f,252f));
         title.lineSpacing=-14f;
         title.rectTransform.localRotation=Quaternion.Euler(0f,0f,5f);
         var atom=Rect(panel,"Atom",left,new Vector2(430f,193f),new Vector2(74f,74f),anchor).gameObject.AddComponent<Image>();
