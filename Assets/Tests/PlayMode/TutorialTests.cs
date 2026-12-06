@@ -122,7 +122,9 @@ namespace Urai.Tests
                 yield return Wait(() => director.spotlight.body.maxVisibleCharacters==int.MaxValue);
                 Debug.Log($"[tutorial] tour {tour+1}: {director.Heading} t={Time.realtimeSinceStartup:F1}");
                 Assert.IsEmpty(director.spotlight.stepLabel.text);
-                Assert.IsFalse(director.cards.Showing || director.collection.overlay.gameObject.activeSelf);
+                Assert.IsFalse(director.cards.Showing);
+                // The periodic table preview is opened on purpose in the "Your periodic table" step.
+                Assert.AreEqual(director.Heading=="Your periodic table",director.collection.overlay.gameObject.activeSelf);
                 StringAssert.DoesNotContain("Check both clips",director.spotlight.body.text);
                 if (tour==5)
                 {

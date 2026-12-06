@@ -268,3 +268,11 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - Items, tools, the blender, and the periodic table board can only be moved within the `border` of the cutting board in Latar: x −5.35 to 5.35, z −5 to 3.5. Before, items could go about 1 unit past the back of the board, and tools, the blender, and the periodic table board could go anywhere on the whole table (17.6 × 13.2), into the walls and shelves.
 - `TableItem.TableArea` is now that area, and `ToolController.TableTop` uses `TableItem.TableArea`, so both limits are the same. All tool, blender, and board starting spots are inside it.
 - If the cutting board in Latar is moved or resized again, `TableItem.TableArea` has to be changed by hand to match.
+
+### Earlier shipment experiment (superseded by the current continuous discovery rules)
+
+- `945c4a7` packed up to three objects from the table back into the next crate. When those objects could not reveal anything new, the crate had no new supplies, and the same three objects came back in every crate. `DiscoverAllElements` got stuck at 9 of 18 elements, with crates 3 to 34 all holding the same matches, camera frame, and battery shell.
+- The next crate now comes only when nothing on the table can reveal an element that has not been found yet. It always holds three new supplies, and the old objects are cleared from the table.
+- "Can still reveal a new element" uses the same search as the hints (`GameSession.BestStep`), so a hint and a crate never disagree. The crate drops right after a discovery if nothing else is left, and otherwise after the 20-second idle wait.
+- `Openable` no longer has carried items. `IdleHintAndCarryOver` became `IdleHintAndNextCrate`, and `CrateArrivesAfterTheLastReachableDiscovery` was added.
+- `TutorialTests` allows the periodic table panel to be open in the "Your periodic table" tour step, which opens it on purpose.
