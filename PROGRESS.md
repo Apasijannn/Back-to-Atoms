@@ -4,7 +4,7 @@
 
 Gameplay opens with three supplies and continues on the same workbench until the collection reaches 18 elements. Shipment selection has been removed from the main menu. The clipboard shows collection progress.
 
-After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. If the table is exhausted, the next crate arrives at the 20-second threshold. If a new discovery completes the set obtainable from the current batch, the next crate drops as soon as the discovery card closes and the table is ready. The next crate repacks up to three remaining objects (excluding residue, temporary objects, and elements) and fills any free slots with new supplies. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
+After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. If nothing on the table can reveal a new element, the next crate arrives at the 20-second threshold. If the player has just discovered an element and nothing left on the table can reveal another one, the next crate drops as soon as the discovery card closes and the table is ready. The next crate always holds three new supplies, and the objects left on the table are cleared. They are not packed back into the crate. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
 
 
 ## Status
@@ -268,3 +268,11 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - Items, tools, the blender, and the periodic table board can only be moved within the `border` of the cutting board in Latar: x −5.35 to 5.35, z −5 to 3.5. Before, items could go about 1 unit past the back of the board, and tools, the blender, and the periodic table board could go anywhere on the whole table (17.6 × 13.2), into the walls and shelves.
 - `TableItem.TableArea` is now that area, and `ToolController.TableTop` uses `TableItem.TableArea`, so both limits are the same. All tool, blender, and board starting spots are inside it.
 - If the cutting board in Latar is moved or resized again, `TableItem.TableArea` has to be changed by hand to match.
+
+### Next crate only when the player is stuck, always with new supplies
+
+- `945c4a7` packed up to three objects from the table back into the next crate. When those objects could not reveal anything new, the crate had no new supplies, and the same three objects came back in every crate. `DiscoverAllElements` got stuck at 9 of 18 elements, with crates 3 to 34 all holding the same matches, camera frame, and battery shell.
+- The next crate now comes only when nothing on the table can reveal an element that has not been found yet. It always holds three new supplies, and the old objects are cleared from the table.
+- "Can still reveal a new element" uses the same search as the hints (`GameSession.BestStep`), so a hint and a crate never disagree. The crate drops right after a discovery if nothing else is left, and otherwise after the 20-second idle wait.
+- `Openable` no longer has carried items. `IdleHintAndCarryOver` became `IdleHintAndNextCrate`, and `CrateArrivesAfterTheLastReachableDiscovery` was added.
+- `TutorialTests` allows the periodic table panel to be open in the "Your periodic table" tour step, which opens it on purpose.

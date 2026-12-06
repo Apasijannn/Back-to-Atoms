@@ -25,7 +25,6 @@ public class GameSession : MonoBehaviour
     const int DeliverySize=3;
     readonly HashSet<string> found=new HashSet<string>();
     readonly HashSet<string> delivered=new HashSet<string>();
-    readonly HashSet<string> shipmentElements=new HashSet<string>();
     readonly List<string> targets=new List<string>();
     TableItem firstBox;
     bool deliveryPending;
@@ -36,7 +35,8 @@ public class GameSession : MonoBehaviour
     float lastCursorMove=float.NegativeInfinity;
     Vector3 lastCursor;
     bool attemptedStep;
-    bool discoveredFromShipment;
+    // Ada unsur baru yang ditemukan sejak kardus terakhir datang.
+    bool discoveredSinceCrate;
     Item hintItem;
     string hintItemId;
     ToolType hintTool;
@@ -77,7 +77,7 @@ public class GameSession : MonoBehaviour
         while (firstBox) yield return null;
         shipmentNumber=1;
         delivered.UnionWith(Catalog.Packages[0]);
-        SetShipmentElements(Catalog.Packages[0]);
+        discoveredSinceCrate=false;
         firstBox=Deliver(contents,new Vector3(0f,0f,.4f),1f,false);
         deliveryPending=false;
         tools.ShowMessage("Shipment arrived! Click the box to open it.");
@@ -100,7 +100,7 @@ public class GameSession : MonoBehaviour
         {
             firstBox.GetComponent<Openable>().contents=contents;
             delivered.UnionWith(contents);
-            SetShipmentElements(contents);
+            discoveredSinceCrate=false;
             shipmentNumber=1;
             return;
         }
@@ -108,21 +108,12 @@ public class GameSession : MonoBehaviour
         StartCoroutine(FirstDelivery(contents));
     }
 
-    public TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen,Item[] carriedItems=null)
+    public TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen)
     {
         var box=Instantiate(library.box,spot+Vector3.up*6f,Quaternion.Euler(0f,Random.Range(-8f,8f),0f),interactions.itemsRoot);
         box.transform.localScale*=scale;
         var openable=box.GetComponent<Openable>();
         openable.contents=contents;
-        if (carriedItems!=null)
-        {
-            openable.CarriedItems=carriedItems;
-            foreach (var item in carriedItems)
-            {
-                item.gameObject.SetActive(false);
-                item.transform.SetParent(box.transform,true);
-            }
-        }
         openable.Finished+=() => StartCoroutine(RemoveBox(box));
         StartCoroutine(DropBox(box,spot,autoOpen));
         return box;
@@ -189,7 +180,7 @@ public class GameSession : MonoBehaviour
         bool target=targets.Contains(symbol) && found.Add(symbol);
         if (target)
         {
-            discoveredFromShipment|=shipmentElements.Contains(symbol);
+            discoveredSinceCrate=true;
             RecordStep();
             if (hud) hud.MarkFound();
         }
@@ -234,8 +225,9 @@ public class GameSession : MonoBehaviour
         foreach (Transform child in interactions.itemsRoot)
             if (child.TryGetComponent<Item>(out var item) && !item.Leaving && item.Table.Busy) return;
         if (tools.Blender && tools.Blender.Running) return;
-        if (!firstBox && discoveredFromShipment && shipmentElements.IsSubsetOf(found) &&
-            (!tools.Blender || tools.Blender.Contents.IsEmpty))
+        // Pemain baru menemukan unsur, dan barang di meja sudah tidak bisa memberi unsur baru: kardus berikutnya langsung datang.
+        // Kalau buntu tanpa menemukan apa pun, kardus datang setelah HintDelay, lewat Hint() di bawah.
+        if (!firstBox && discoveredSinceCrate && (!tools.Blender || tools.Blender.Contents.IsEmpty) && !CanStillDiscover())
         {
             Dispatch();
             return;
@@ -250,18 +242,15 @@ public class GameSession : MonoBehaviour
         else Dispatch();
     }
 
+    // Kardus berikutnya selalu berisi barang baru. Barang lama di meja sudah tidak bisa memberi unsur baru, jadi dibersihkan.
     void Dispatch()
     {
         RecordStep();
         var present=ItemsOnTable();
-        var keep=present.Where(item => item.Def!=null && !item.Def.fleeting &&
-                item.Def.kind!=Kind.Sisa && item.Def.element==null)
-            .OrderByDescending(item => Catalog.Packages.Any(batch => batch.Contains(item.id)))
-            .Take(DeliverySize).ToArray();
         var open=targets.Where(symbol => !found.Contains(symbol)).ToHashSet();
         var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
         var contents=new List<string>();
-        for (int i=keep.Length;i<DeliverySize;i++)
+        for (int i=0;i<DeliverySize;i++)
         {
             // Prefer unused sources and cover different missing elements within a crate.
             string id=pool.Where(source => !contents.Contains(source))
@@ -274,22 +263,13 @@ public class GameSession : MonoBehaviour
         }
 
         deliveryPending=true;
-        foreach (var item in present)
-            if (!keep.Contains(item)) item.Remove();
+        foreach (var item in present) item.Remove();
         delivered.UnionWith(contents);
-        SetShipmentElements(contents.Concat(keep.Select(item => item.id)));
-        firstBox=Deliver(contents.ToArray(),new Vector3(0f,0f,.4f),1f,false,keep);
+        discoveredSinceCrate=false;
+        firstBox=Deliver(contents.ToArray(),new Vector3(0f,0f,.4f),1f,false);
         shipmentNumber++;
         deliveryPending=false;
-        tools.ShowMessage(keep.Length==0 ? "New shipment: 3 items." :
-            $"New shipment: {keep.Length} carried over, {contents.Count} new.");
-    }
-
-    void SetShipmentElements(IEnumerable<string> sources)
-    {
-        discoveredFromShipment=false;
-        shipmentElements.Clear();
-        foreach (var source in sources) shipmentElements.UnionWith(Catalog.Reach(source));
+        tools.ShowMessage($"New shipment: {contents.Count} items.");
     }
 
     // ---------- Petunjuk ----------
@@ -304,30 +284,7 @@ public class GameSession : MonoBehaviour
             return tools.Blender.Contents.CanTakeOut
                 ? "Hint: Start the Blender, or take its item out to try another tool."
                 : "Hint: Finish the experiment in the Blender.";
-        Item best=null;
-        var bestTool=ToolType.Hand;
-        Outcome bestOutcome=null;
-        int bestScore=0;
-        var order=new[] { ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
-        foreach (var item in ItemsOnTable())
-        {
-            var def=item.Def;
-            if (def==null || def.fleeting || item.Table.Busy || item.transform.parent!=interactions.itemsRoot) continue;
-            foreach (var tool in order)
-            {
-                var rule=Catalog.Rule(def,tool);
-                if (!rule.Transforms || (tool==ToolType.Blender && def.big)) continue;
-                var reach=new HashSet<string>();
-                foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
-                int score=open.FindAll(reach.Contains).Count;
-                bool previousTarget=item==hintItem && item.id==hintItemId && tool==hintTool;
-                if (score==0 || score<bestScore || (score==bestScore && !previousTarget)) continue;
-                bestScore=score;
-                best=item;
-                bestTool=tool;
-                bestOutcome=rule;
-            }
-        }
+        var best=BestStep(open,out var bestTool,out var bestOutcome);
         if (!best)
         {
             hintItem=null;
@@ -366,6 +323,44 @@ public class GameSession : MonoBehaviour
             ToolType.Blender => $"Hint: Put the {name} in the Blender.",
             _ => $"Hint: Use the Battery on the {name}.",
         };
+    }
+
+    // Masih ada barang di meja yang bisa memberi unsur yang belum ditemukan, atau kardus yang belum dibuka.
+    bool CanStillDiscover()
+    {
+        if (firstBox && firstBox.GetComponent<Openable>().CanOpen) return true;
+        var open=targets.FindAll(t => !found.Contains(t));
+        return open.Count>0 && BestStep(open,out _,out _);
+    }
+
+    // Barang dan alat yang memberi unsur baru paling banyak. Null kalau tidak ada.
+    Item BestStep(List<string> open,out ToolType bestTool,out Outcome bestOutcome)
+    {
+        Item best=null;
+        bestTool=ToolType.Hand;
+        bestOutcome=null;
+        int bestScore=0;
+        var order=new[] { ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
+        foreach (var item in ItemsOnTable())
+        {
+            var def=item.Def;
+            if (def==null || def.fleeting || item.Table.Busy || item.transform.parent!=interactions.itemsRoot) continue;
+            foreach (var tool in order)
+            {
+                var rule=Catalog.Rule(def,tool);
+                if (!rule.Transforms || (tool==ToolType.Blender && def.big)) continue;
+                var reach=new HashSet<string>();
+                foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
+                int score=open.FindAll(reach.Contains).Count;
+                bool previousTarget=item==hintItem && item.id==hintItemId && tool==hintTool;
+                if (score==0 || score<bestScore || (score==bestScore && !previousTarget)) continue;
+                bestScore=score;
+                best=item;
+                bestTool=tool;
+                bestOutcome=rule;
+            }
+        }
+        return best;
     }
 
     public event System.Action HintShown;
