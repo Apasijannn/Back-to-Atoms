@@ -50,7 +50,7 @@ public class TutorialDirector : MonoBehaviour
 
     static readonly (string title,string body)[] IntroPages=
     {
-        ("Back to Atoms",
+        ("Bits & Bonds",
          "Break down everyday objects to discover their <b>elements</b>."),
         ("Your goal",
          "Find <b>all 18 elements</b> across as many shipments as you need. There's no time limit."),

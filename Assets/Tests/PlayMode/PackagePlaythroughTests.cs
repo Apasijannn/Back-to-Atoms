@@ -83,6 +83,7 @@ namespace Urai.Tests
             Assert.IsTrue(popup.Showing);
             Assert.AreEqual("Hydrogen",popup.elementName.text);
             Assert.AreEqual(hydrogen.found,popup.found.text);
+            Assert.IsFalse(popup.badge.transform.parent.gameObject.activeSelf,"A collection card has no empty NEW ELEMENT ribbon.");
             Assert.IsNull(popup.card.Find("Catatan"));
             Assert.IsFalse(popup.card.GetComponentsInChildren<TMPro.TMP_Text>(true).Any(label => label.text.StartsWith("Note:")));
         }
@@ -188,7 +189,7 @@ namespace Urai.Tests
                 Assert.IsTrue(board && panel);
                 Assert.IsFalse(panel.overlay.gameObject.activeSelf);
                 Assert.AreEqual(18,panel.tiles.Length);
-                Assert.IsNotNull(panel.card.Find("Panel").GetComponent<UnityEngine.UI.Image>().sprite,"The board uses panel_bg.png.");
+                Assert.IsNotNull(panel.card.Find("Panel").GetComponent<UnityEngine.UI.Image>().sprite,"The board uses the Frame 3 paper.");
                 Assert.IsNull(panel.close,"The board has no close button. A click outside it closes the panel.");
                 Assert.IsTrue(panel.tiles.All(t => t.background.sprite && t.background.sprite.name=="cell"));
                 Assert.Less(board.bounds.size.y,.2f,"The physical clipboard must lie flat on the workbench.");
@@ -682,7 +683,7 @@ namespace Urai.Tests
             Shot($"campaign_complete");
             Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"The shipment completion panel should appear");
             var completeArt=session.complete.card.Find("Panel");
-            Assert.IsTrue(completeArt && completeArt.GetComponent<UnityEngine.UI.Image>().sprite.name=="panel_bg","The completion panel should use the periodic table board");
+            Assert.IsTrue(completeArt && completeArt.GetComponent<UnityEngine.UI.Image>().sprite.name=="Frame 3","The completion panel should use the periodic table board");
             Assert.IsTrue(session.complete.tiles.All(t => t.background.sprite && t.background.sprite.name=="cell"),"Completion cells should use cell.png");
         }
 

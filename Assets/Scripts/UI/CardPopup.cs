@@ -73,7 +73,9 @@ public class CardPopup : MonoBehaviour
         found.fontSizeMax=25f;
         found.fontSize=25f;
         found.text=path ?? info.found;
+        // Pita "NEW ELEMENT!" ikut disembunyikan, bukan cuma tulisannya.
         badge.gameObject.SetActive(isNew);
+        badge.transform.parent.gameObject.SetActive(isNew);
         buttonLabel.text=isNew && queue.Count>0 ? "Next card" : isNew ? "Save to collection" : "Close";
         if (isNew) Sfx.Play(Sfx.Kind.Discover);
         StopAllCoroutines();
