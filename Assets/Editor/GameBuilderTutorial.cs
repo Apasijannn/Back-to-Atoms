@@ -30,14 +30,9 @@ public static partial class GameBuilder
         Style(introNext);
         introNext.transition=Selectable.Transition.None;
         director.introNext=introNext;
-        var logo=Rect(intro,"Atom",TutorialCenter,new Vector2(0f,150f),new Vector2(84f,84f),TutorialCenter).gameObject.AddComponent<Image>();
-        logo.sprite=LoadSprite("logo_atom");
-        logo.color=Mint;
-        logo.preserveAspect=true;
-        logo.raycastTarget=false;
-        director.introBody=TutorialNarration(intro,"Narasi pembuka",new Vector2(0f,86f),new Vector2(760f,172f));
+        director.introBody=TutorialNarration(intro,"Narasi pembuka",new Vector2(0f,80f),new Vector2(760f,172f));
         director.introNextLabel=Text(intro,"Lanjut","",20f,Butter,TextAlignmentOptions.Center,FontStyles.Bold,
-            TutorialCenter,new Vector2(0f,-128f),new Vector2(540f,30f),TutorialCenter);
+            TutorialCenter,new Vector2(0f,-70f),new Vector2(540f,30f),TutorialCenter);
 
         var (skip,skipLabel)=Button(canvas,"Lewati tutorial","Skip tutorial",new Vector2(1f,0f),new Vector2(-134f,25f),new Vector2(216f,54f),false);
         skipLabel.fontSize=21f;
