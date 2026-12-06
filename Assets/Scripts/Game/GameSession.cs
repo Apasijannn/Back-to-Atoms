@@ -37,6 +37,7 @@ public class GameSession : MonoBehaviour
     Vector3 lastCursor;
     bool attemptedStep;
     bool checkWorkbench;
+    float nextWorkbenchCheck;
     Item hintItem;
     string hintItemId;
     ToolType hintTool;
@@ -231,22 +232,24 @@ public class GameSession : MonoBehaviour
 
     public void TickIdle(float seconds,bool cursorActive)
     {
-        if (sandbox || tutorial || completed || deliveryPending || !attemptedStep ||
+        if (sandbox || tutorial || completed || deliveryPending ||
             tools.Locked || tools.TableInteractionActive || (cards && cards.Showing)) return;
         if (firstBox && firstBox.Busy) return;
         foreach (Transform child in interactions.itemsRoot)
             if (child.TryGetComponent<Item>(out var item) && !item.Leaving && item.Table.Busy) return;
-        if (tools.Blender && tools.Blender.Running) return;
-        if (!firstBox && checkWorkbench)
+        if (tools.Blender && (tools.Blender.Running || tools.Blender.Contents.IsTransitioning)) return;
+        if (!firstBox && (checkWorkbench || Time.time>=nextWorkbenchCheck))
         {
             checkWorkbench=false;
+            // Recheck settled state even if an animation ended without an item event.
+            nextWorkbenchCheck=Time.time+.25f;
             if (Hint(checkOnly:true)==null)
             {
                 Dispatch();
                 return;
             }
         }
-        if (!cursorActive) return;
+        if (!attemptedStep || !cursorActive) return;
         idleTime+=seconds;
         if (idleTime<HintDelay) return;
         idleTime=0f;

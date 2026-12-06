@@ -262,7 +262,7 @@ public class TutorialDirector : MonoBehaviour
         tools.Locked=true;
         skip.gameObject.SetActive(false);
         Sfx.Play(Sfx.Kind.Chime,.65f);
-        yield return Show(null,"Tutorial complete","You found <b>Carbon</b>! You're ready to play. Open the next box to continue <b>Shipment 1</b> on your own.");
+        yield return Show(null,"Tutorial complete","You found <b>Carbon</b>! You're ready to play. Open the next box to explore your <b>first shipment</b> on your own.");
     }
 
     void Finish()

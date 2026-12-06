@@ -520,15 +520,27 @@ public static partial class GameBuilder
         controller.settingsPanel=BuildSettings(canvas,menu:true);
         card.overlay.transform.SetAsLastSibling();
 
-        // First-launch note framed like the other menu panels.
+        // Warning shown before starting a new game.
         var (warning,warningCard)=Overlay(canvas,"Peringatan",new Vector2(1010f,560f));
         controller.warning=warning;
         controller.warningCard=warningCard;
         MenuHeader(warningCard,"Before You Begin",106f);
-        var illustration=Rect(warningCard,"icon_blender",top,new Vector2(-300f,-267f),new Vector2(215f,225f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
-        illustration.sprite=LoadSprite("icon_blender");
-        illustration.preserveAspect=true;
-        illustration.raycastTarget=false;
+        var tools = new (string icon, Vector2 position)[]
+        {
+            ("icon_blender",new Vector2(-360f,-207f)),
+            ("icon_torch",new Vector2(-240f,-207f)),
+            ("icon_knife",new Vector2(-360f,-327f)),
+            ("icon_battery",new Vector2(-240f,-327f)),
+        };
+        foreach (var tool in tools)
+        {
+            var illustration=Rect(warningCard,tool.icon,top,tool.position,new Vector2(106f,106f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+            illustration.sprite=LoadSprite(tool.icon=="icon_torch" ? "icon_torch_warning" : tool.icon);
+            illustration.preserveAspect=true;
+            illustration.raycastTarget=false;
+        }
+        controller.warningMark=Text(warningCard,"Warning mark","!",76f,Color.black,TextAlignmentOptions.Center,FontStyles.Bold,top,new Vector2(-300f,-267f),new Vector2(60f,94f),new Vector2(.5f,.5f));
+        controller.warningMark.raycastTarget=false;
         var line=Rect(warningCard,"Rule",top,new Vector2(-145f,-268f),new Vector2(2f,235f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         line.color=Hex("#AA9C7D");
         line.raycastTarget=false;

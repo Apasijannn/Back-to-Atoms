@@ -49,10 +49,11 @@ namespace Urai.Tests
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Menu,new LoadSceneParameters(LoadSceneMode.Single));
             yield return null;
             var menu=Object.FindFirstObjectByType<MainMenuController>();
-            Assert.IsTrue(menu.warning.gameObject.activeSelf);
+            Assert.IsFalse(menu.warning.gameObject.activeSelf);
             Assert.AreEqual("Start Game",menu.playLabel.text);
-            menu.warningOk.onClick.Invoke();
             menu.play.onClick.Invoke();
+            Assert.IsTrue(menu.warning.gameObject.activeSelf);
+            menu.warningOk.onClick.Invoke();
             yield return PlayThrough(false);
         }
 

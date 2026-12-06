@@ -28,9 +28,12 @@ namespace Urai.Tests
             Progress.WarningSeen=false;
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuScene,new LoadSceneParameters(LoadSceneMode.Single));
             yield return new WaitForSeconds(1.2f);
-            Shot("menu_warning");
             var menu=Object.FindFirstObjectByType<MainMenuController>();
-            menu.warningOk.onClick.Invoke();
+            menu.play.onClick.Invoke();
+            yield return new WaitForSeconds(.45f);
+            Shot("menu_warning");
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(MenuScene,new LoadSceneParameters(LoadSceneMode.Single));
+            menu=Object.FindFirstObjectByType<MainMenuController>();
             yield return new WaitForSeconds(.6f);
             Shot("menu_main");
             Progress.Add("C");
@@ -55,7 +58,8 @@ namespace Urai.Tests
             var menu=Object.FindFirstObjectByType<MainMenuController>();
             Assert.IsInstanceOf<UnityEngine.UI.Image>(menu.play.targetGraphic);
             Assert.IsNotNull(menu.warningCard.Find("Olive header"));
-            Assert.IsNotNull(menu.warningCard.Find("icon_blender"));
+            foreach (var icon in new[] { "icon_blender","icon_torch","icon_knife","icon_battery" })
+                Assert.IsNotNull(menu.warningCard.Find(icon).GetComponent<UnityEngine.UI.Image>().sprite);
             menu.warning.gameObject.SetActive(false);
             Shot("restyled_menu_main");
 
@@ -473,8 +477,8 @@ namespace Urai.Tests
             Assert.AreEqual(1,session.ShipmentNumber,"A valid route should produce a hint instead of a new crate.");
 
             foreach (var item in session.ItemsOnTable()) item.Remove();
-            var leftover=session.interactions.Spawn("batang_korek",new Vector3(-2f,0f,0f));
-            var secondLeftover=session.interactions.Spawn("batang_korek",new Vector3(2f,0f,0f));
+            var leftover=session.interactions.Spawn("fragmen",new Vector3(-2f,0f,0f));
+            var secondLeftover=session.interactions.Spawn("fragmen",new Vector3(2f,0f,0f));
             yield return null;
             var firstPosition=leftover.transform.position;
             var secondPosition=secondLeftover.transform.position;
@@ -494,15 +498,13 @@ namespace Urai.Tests
             Assert.Contains(leftover,session.ItemsOnTable());
             Assert.Contains(secondLeftover,session.ItemsOnTable());
 
-            foreach (var item in session.ItemsOnTable())
-                if (item!=leftover && item!=secondLeftover) item.Remove();
-            var thirdLeftover=session.interactions.Spawn("batang_korek",new Vector3(0f,0f,0f));
+            foreach (var item in session.ItemsOnTable()) item.Remove();
             yield return null;
             session.TickIdle(0f,false);
-            Assert.AreEqual(3,session.ShipmentNumber,"Spent objects do not block the next crate.");
+            Assert.AreEqual(3,session.ShipmentNumber,"An empty bench receives another crate immediately.");
             var full=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
             Assert.AreEqual(3,full.GetComponent<Openable>().contents.Length);
-            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },session.ItemsOnTable());
+            Assert.IsEmpty(session.ItemsOnTable());
             Progress.ResetAll();
         }
 

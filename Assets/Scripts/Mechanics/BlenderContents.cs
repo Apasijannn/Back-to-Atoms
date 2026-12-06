@@ -39,6 +39,7 @@ public class BlenderContents : MonoBehaviour
     // 0–1. Progres tidak turun saat blender dimatikan.
     public float Progress { get; private set; }
     public bool IsEmpty => phase==Phase.Empty;
+    public bool IsTransitioning => phase==Phase.Entering || phase==Phase.Leaving;
     public bool CanTakeOut => phase==Phase.Inside && Progress<=0f && !machine.IsOn;
     // Titik bawah barang saat ditahan di atas celah tutup.
     public Vector3 HoverPoint => machine.OpeningPoint+Vector3.up*OpeningHeight;
