@@ -143,7 +143,8 @@ namespace Urai.Tests
                 {
                     director.spotlight.Refresh();
                     Assert.Greater(director.spotlight.mask.material.GetVector("_FocusA").z,0f);
-                    Assert.AreEqual("Drag unwanted items into the bin to discard them.",director.spotlight.body.text);
+                    // The spotlight puts the heading in bold above the text.
+                    StringAssert.EndsWith("\nDrag unwanted items into the bin to discard them.",director.spotlight.body.text);
                 }
                 Shot($"b_tour_{++tour:00}");
                 int before=director.Step;

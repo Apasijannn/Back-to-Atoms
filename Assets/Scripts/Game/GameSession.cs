@@ -33,8 +33,6 @@ public class GameSession : MonoBehaviour
     int shipmentNumber;
     bool bananaDelivered;
     float idleTime;
-    float lastCursorMove=float.NegativeInfinity;
-    Vector3 lastCursor;
     bool attemptedStep;
     bool checkWorkbench;
     float nextWorkbenchCheck;
@@ -230,7 +228,9 @@ public class GameSession : MonoBehaviour
         if (hud) hud.HideHint();
     }
 
-    public void TickIdle(float seconds,bool cursorActive)
+    // focused: jendela game aktif. Waktu idle tetap dihitung walaupun mouse diam,
+    // supaya pemain yang sedang berpikir tetap mendapat petunjuk.
+    public void TickIdle(float seconds,bool focused)
     {
         if (sandbox || tutorial || completed || deliveryPending ||
             tools.Locked || tools.TableInteractionActive || (cards && cards.Showing)) return;
@@ -249,7 +249,7 @@ public class GameSession : MonoBehaviour
                 return;
             }
         }
-        if (!attemptedStep || !cursorActive) return;
+        if (!attemptedStep || !focused) return;
         idleTime+=seconds;
         if (idleTime<HintDelay) return;
         idleTime=0f;
@@ -385,10 +385,7 @@ public class GameSession : MonoBehaviour
     {
         if (!sandbox)
         {
-            var cursor=Input.mousePosition;
-            if (cursor!=lastCursor) lastCursorMove=Time.unscaledTime;
-            lastCursor=cursor;
-            TickIdle(Time.deltaTime,Application.isFocused && Time.unscaledTime-lastCursorMove<1f);
+            TickIdle(Time.deltaTime,Application.isFocused);
             return;
         }
         for (int i=0;i<Catalog.Packages.Length;i++)
