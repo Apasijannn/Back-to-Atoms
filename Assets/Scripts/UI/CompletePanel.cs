@@ -34,7 +34,13 @@ public class CompletePanel : MonoBehaviour
         for (int i=0;i<tiles.Length;i++)
         {
             tiles[i].gameObject.SetActive(i<infos.Length);
-            if (i<infos.Length) tiles[i].Set(infos[i],true);
+            if (i<infos.Length)
+            {
+                // Sama seperti kotak yang sudah ditemukan di tabel periodik: gambar sel diwarnai golongannya.
+                tiles[i].Set(infos[i],true);
+                tiles[i].border.color=Color.clear;
+                tiles[i].symbol.enabled=true;
+            }
         }
         overlay.gameObject.SetActive(true);
         overlay.transform.SetAsLastSibling();

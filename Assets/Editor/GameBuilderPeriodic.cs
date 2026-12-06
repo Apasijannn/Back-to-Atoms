@@ -161,15 +161,7 @@ public static partial class GameBuilder
     // setelah itu semuanya bisa digeser langsung di Canvas.
     public static void DressPeriodicPanel(CollectionPanel panel)
     {
-        ImportUiSprite(PanelArt,Vector4.zero);
-        ImportUiSprite(CellArt,new Vector4(10f,10f,10f,10f));
-        var panelSprite=AssetDatabase.LoadAssetAtPath<Sprite>(PanelArt);
-        var cellSprite=AssetDatabase.LoadAssetAtPath<Sprite>(CellArt);
-        if (!panelSprite || !cellSprite) throw new InvalidOperationException("panel_bg.png and cell.png must be in "+PeriodicAssets);
-        var center=new Vector2(.5f,.5f);
         var board=panel.card;
-        board.sizeDelta=PanelSize;
-
         var old=board.Find("Orthographic clipboard");
         if (old) UnityEngine.Object.DestroyImmediate(old.gameObject);
         if (panel.close)
@@ -177,6 +169,56 @@ public static partial class GameBuilder
             UnityEngine.Object.DestroyImmediate(panel.close.gameObject);
             panel.close=null;
         }
+        var title=board.Find("Title");
+        var titleText=title ? title.GetComponent<TMP_Text>() : null;
+        if (!titleText) titleText=Text(board,"Title","Periodic Table",46f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),Vector2.zero,new Vector2(700f,64f),new Vector2(.5f,.5f));
+        PeriodicBoard(board,panel.tiles,titleText,panel.counter);
+    }
+
+    // Panel "Collection complete" memakai papan yang sama: judul di tempat judul tabel,
+    // subjudul di tempat hitungan, 18 unsur di kotaknya. Tombol ada di bawah papan.
+    public static void DressCompletePanel(CompletePanel panel)
+    {
+        var board=panel.card;
+        foreach (var name in new[] {"Isi","Bayangan","Logo"})
+        {
+            var part=board.Find(name);
+            if (part) UnityEngine.Object.DestroyImmediate(part.gameObject);
+        }
+        PeriodicBoard(board,panel.tiles,panel.title,panel.subtitle);
+        panel.title.fontSize=46f;
+        panel.subtitle.fontSize=25f;
+        panel.subtitle.color=Ink;
+        // Papan dinaikkan supaya papan dan tombol di bawahnya berada di tengah layar, di atas toolbar.
+        board.anchoredPosition=new Vector2(0f,60f);
+        PlaceBelowBoard(panel.stay,-175f,300f);
+        PlaceBelowBoard(panel.next,175f,330f);
+    }
+
+    // Bagian atas tombol 24 di bawah tepi bawah papan.
+    static void PlaceBelowBoard(Button button,float x,float width)
+    {
+        var rect=(RectTransform)button.transform;
+        rect.anchorMin=rect.anchorMax=new Vector2(.5f,0f);
+        rect.pivot=new Vector2(.5f,1f);
+        rect.anchoredPosition=new Vector2(x,-24f);
+        rect.sizeDelta=new Vector2(width,rect.sizeDelta.y);
+        var label=button.GetComponentInChildren<TMP_Text>();
+        if (label) ((RectTransform)label.transform).sizeDelta=rect.sizeDelta-new Vector2(24f,8f);
+        rect.SetAsLastSibling();
+    }
+
+    // Memasang panel_bg.png dan cell.png ke papan. Posisi awalnya mengikuti grid di gambar,
+    // setelah itu semuanya bisa digeser langsung di Canvas.
+    static void PeriodicBoard(RectTransform board,ElementTile[] tiles,TMP_Text title,TMP_Text counter)
+    {
+        ImportUiSprite(PanelArt,Vector4.zero);
+        ImportUiSprite(CellArt,new Vector4(10f,10f,10f,10f));
+        var panelSprite=AssetDatabase.LoadAssetAtPath<Sprite>(PanelArt);
+        var cellSprite=AssetDatabase.LoadAssetAtPath<Sprite>(CellArt);
+        if (!panelSprite || !cellSprite) throw new InvalidOperationException("panel_bg.png and cell.png must be in "+PeriodicAssets);
+        var center=new Vector2(.5f,.5f);
+        board.sizeDelta=PanelSize;
 
         var art=board.Find("Panel");
         if (!art) art=Rect(board,"Panel",center,Vector2.zero,PanelSize,center);
@@ -190,17 +232,19 @@ public static partial class GameBuilder
         image.raycastTarget=true;
         ((RectTransform)art).sizeDelta=PanelSize;
 
-        var title=board.Find("Title");
-        if (!title) title=Text(board,"Title","Periodic Table",46f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,center,Vector2.zero,new Vector2(700f,64f),center).transform;
-        ((RectTransform)title).anchoredPosition=FromArt(ArtSize.x/2f,62f);
-        var counter=(RectTransform)panel.counter.transform;
-        counter.anchoredPosition=FromArt(ArtSize.x/2f,112f);
-        counter.sizeDelta=new Vector2(550f,35f);
+        var titleRect=(RectTransform)title.transform;
+        titleRect.anchorMin=titleRect.anchorMax=titleRect.pivot=center;
+        titleRect.anchoredPosition=FromArt(ArtSize.x/2f,62f);
+        titleRect.sizeDelta=new Vector2(700f,64f);
+        var counterRect=(RectTransform)counter.transform;
+        counterRect.anchorMin=counterRect.anchorMax=counterRect.pivot=center;
+        counterRect.anchoredPosition=FromArt(ArtSize.x/2f,112f);
+        counterRect.sizeDelta=new Vector2(550f,35f);
 
-        for (int i=0;i<panel.tiles.Length && i<Elements.All.Length;i++)
+        for (int i=0;i<tiles.Length && i<Elements.All.Length;i++)
         {
             var info=Elements.All[i];
-            var tile=panel.tiles[i];
+            var tile=tiles[i];
             int n=info.number;
             int row=n<=2 ? 0 : n<=10 ? 1 : 2;
             int col=n switch {1=>0,2=>17,<=4=>n-3,<=10=>n+7,<=12=>n-11,_=>n-1};
