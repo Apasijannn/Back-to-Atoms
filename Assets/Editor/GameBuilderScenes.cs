@@ -165,6 +165,7 @@ public static partial class GameBuilder
         controller.itemsRoot=interactions.itemsRoot;
 
         var hud=BuildHud(canvas,controller,sandbox);
+        hud.trash=PlaceTrash(systems.transform);
         FreeToolTable(controller);
         var card=BuildCard(canvas,controller);
         hud.periodic=BuildPeriodicPanel(canvas,card,controller);
@@ -188,6 +189,7 @@ public static partial class GameBuilder
         session.sandbox=sandbox;
         session.tutorial=tutorial;
         if (!sandbox) BuildTutorialUi(canvas,session,controller,hud,card,hud.periodic,camera,interactions);
+        MatchWorkbenchCorners(canvas);
         EditorSceneManager.SaveScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene(),path);
     }
 
@@ -234,26 +236,25 @@ public static partial class GameBuilder
         hud.pauseButton=HudButton(root,"Menu","icon_menu",new Vector2(-32f,-32f));
 
         // Bawah: toolbar alat dengan bingkai kayu.
-        var bar=Framed(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(660f,164f),new Vector2(.5f,0f),FrameEdge,Frame,6f);
-        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-234f);
-        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-78f);
-        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",78f);
-        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",234f);
-
-        // Kiri atas: kartu petunjuk, muncul saat tombol ? ditekan. Tidak menghalangi klik ke meja.
-        var hintCard=Framed(root,"Kartu petunjuk",new Vector2(0f,1f),new Vector2(36f,-32f),new Vector2(360f,200f),new Vector2(0f,1f),Hex("#B8A481"),Cream,3f);
+        var bar=Framed(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(632f,150f),new Vector2(.5f,0f),FrameEdge,Frame,5f);
+        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-228f);
+        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-76f);
+        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",76f);
+        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",228f);
+        // Kiri atas: kartu petunjuk horizontal yang tidak menghalangi klik ke meja.
+        var hintCard=Framed(root,"Kartu petunjuk",new Vector2(0f,1f),new Vector2(36f,-32f),new Vector2(630f,76f),new Vector2(0f,1f),Hex("#B8A481"),Cream,3f);
         var hintGroup=hintCard.gameObject.AddComponent<CanvasGroup>();
         hintGroup.blocksRaycasts=false;
-        var bulb=Rect(hintCard,"Lampu",new Vector2(.5f,1f),new Vector2(-46f,-38f),new Vector2(42f,42f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        var bulb=Rect(hintCard,"Lampu",new Vector2(0f,.5f),new Vector2(36f,0f),new Vector2(34f,34f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         bulb.sprite=LoadSprite("icon_bulb");
         bulb.color=Hex("#E8A33A");
         bulb.raycastTarget=false;
-        Text(hintCard,"Judul","Hint",32f,BrownInk,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(-18f,-38f),new Vector2(120f,44f),new Vector2(0f,.5f));
-        var rule=Rect(hintCard,"Garis",new Vector2(.5f,1f),new Vector2(0f,-68f),new Vector2(280f,3f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
-        rule.color=Hex("#A49B78");
-        rule.raycastTarget=false;
-        hud.hintText=Text(hintCard,"Teks","",24f,BrownInk,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-80f),new Vector2(320f,104f),new Vector2(.5f,1f));
+        Text(hintCard,"Judul","Hint",28f,BrownInk,TextAlignmentOptions.Left,FontStyles.Bold,new Vector2(0f,.5f),new Vector2(64f,0f),new Vector2(65f,44f),new Vector2(0f,.5f));
+        hud.hintText=Text(hintCard,"Teks","",24f,BrownInk,TextAlignmentOptions.Left,FontStyles.Normal,new Vector2(0f,.5f),new Vector2(132f,0f),new Vector2(480f,64f),new Vector2(0f,.5f));
         hud.hintCard=hintGroup;
+        StyleWorkbenchUi(bar);
+        StyleWorkbenchUi(hintCard);
+        StyleWorkbenchUi(hud.pauseButton.transform);
 
         // Nama barang yang mengikuti kursor.
         var label=Rect(root,"Nama barang",new Vector2(0f,0f),Vector2.zero,new Vector2(260f,44f),new Vector2(0f,1f));
@@ -292,12 +293,12 @@ public static partial class GameBuilder
 
     static Button HudButton(Transform parent,string name,string icon,Vector2 position)
     {
-        var rect=Framed(parent,name,new Vector2(1f,1f),position,new Vector2(92f,92f),new Vector2(1f,1f),Hex("#B8A481"),Cream,3f);
+        var rect=Framed(parent,name,new Vector2(1f,1f),position,new Vector2(82f,82f),new Vector2(1f,1f),Hex("#B8A481"),Cream,3f);
         var button=rect.gameObject.AddComponent<Button>();
         button.targetGraphic=rect.Find("Dalam").GetComponent<Image>();
         Style(button);
         if (icon==null) return button;
-        var glyph=Rect(rect,"Ikon",new Vector2(.5f,.5f),Vector2.zero,new Vector2(54f,54f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        var glyph=Rect(rect,"Ikon",new Vector2(.5f,.5f),Vector2.zero,new Vector2(48f,48f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         glyph.sprite=LoadSprite(icon);
         glyph.color=BrownInk;
         glyph.raycastTarget=false;
@@ -332,13 +333,13 @@ public static partial class GameBuilder
 
     static ToolButton ToolSlot(RectTransform bar,string name,string caption,string icon,string key,float x)
     {
-        var slot=Framed(bar,name,new Vector2(.5f,.5f),new Vector2(x,0f),new Vector2(146f,132f),new Vector2(.5f,.5f),SlotLine,WoodDeep,3f,false);
+        var slot=Framed(bar,name,new Vector2(.5f,.5f),new Vector2(x,0f),new Vector2(144f,126f),new Vector2(.5f,.5f),SlotLine,WoodDeep,3f,false);
         var button=slot.gameObject.AddComponent<Button>();
         button.targetGraphic=slot.Find("Dalam").GetComponent<Image>();
         Style(button);
         var tool=slot.gameObject.AddComponent<ToolButton>();
         tool.button=button;
-        var ring=Rect(slot,"Cincin",new Vector2(.5f,.5f),Vector2.zero,new Vector2(166f,152f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
+        var ring=Rect(slot,"Cincin",new Vector2(.5f,.5f),Vector2.zero,new Vector2(144f,126f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         ring.sprite=LoadSprite("ui_outline");
         ring.type=Image.Type.Sliced;
         ring.pixelsPerUnitMultiplier=1.6f;
@@ -346,21 +347,11 @@ public static partial class GameBuilder
         ring.raycastTarget=false;
         ring.enabled=false;
         tool.ring=ring;
-        if (icon=="icon_clean")
-        {
-            var pad=Rect(slot,"Alas ikon",new Vector2(.5f,.5f),new Vector2(0f,14f),new Vector2(76f,76f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
-            pad.sprite=RoundSprite;
-            pad.type=Image.Type.Sliced;
-            pad.pixelsPerUnitMultiplier=2.4f;
-            pad.color=Hex("#FBE3C2");
-            pad.raycastTarget=false;
-        }
-        var iconRect=Rect(slot,"Ikon",new Vector2(.5f,.5f),new Vector2(0f,14f),new Vector2(86f,86f),new Vector2(.5f,.5f));
+        var iconRect=Rect(slot,"Ikon",new Vector2(.5f,.5f),Vector2.zero,new Vector2(100f,100f),new Vector2(.5f,.5f));
         var iconImage=iconRect.gameObject.AddComponent<Image>();
         iconImage.sprite=LoadSprite(icon);
         iconImage.preserveAspect=true;
         iconImage.raycastTarget=false;
-        if (icon=="icon_clean") { iconImage.color=Terra; iconRect.sizeDelta=new Vector2(54f,54f); }
         tool.icon=iconRect;
         var dot=Rect(slot,"Di meja",new Vector2(1f,1f),new Vector2(-16f,-16f),new Vector2(18f,18f),new Vector2(.5f,.5f)).gameObject.AddComponent<Image>();
         dot.sprite=CircleSprite;
@@ -368,7 +359,8 @@ public static partial class GameBuilder
         dot.raycastTarget=false;
         dot.enabled=false;
         tool.dot=dot;
-        Text(slot,"Nama",caption,20f,Cream,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,0f),new Vector2(0f,20f),new Vector2(140f,28f),new Vector2(.5f,.5f));
+        tool.tooltip=Text(slot,"Nama",caption,22f,BrownInk,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,.5f),new Vector2(0f,102f),new Vector2(146f,38f),new Vector2(.5f,.5f));
+        tool.tooltip.gameObject.SetActive(false);
         if (key.Length>0)
         {
             var badge=Rect(slot,"Tombol",new Vector2(0f,1f),new Vector2(20f,-20f),new Vector2(28f,28f),new Vector2(.5f,.5f));
@@ -477,17 +469,40 @@ public static partial class GameBuilder
 
     static PausePanel BuildPause(Transform canvas,SettingsPanel settings,ToolController controller)
     {
-        var (overlay,card)=Overlay(canvas,"Jeda",new Vector2(500f,470f));
+        var (overlay,card)=Overlay(canvas,"Jeda",new Vector2(500f,410f));
         var panel=overlay.gameObject.AddComponent<PausePanel>();
         panel.overlay=overlay;
         panel.card=card;
         panel.settingsPanel=settings;
         panel.tools=controller;
-        Text(card,"Judul","Paused",52f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-40f),new Vector2(420f,64f),new Vector2(.5f,1f));
-        panel.resume=Button(card,"Lanjutkan","Continue",new Vector2(.5f,1f),new Vector2(0f,-150f),new Vector2(360f,72f),true).Item1;
-        panel.settings=Button(card,"Pengaturan","Settings",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
-        panel.menu=Button(card,"Menu","Main menu",new Vector2(.5f,1f),new Vector2(0f,-330f),new Vector2(360f,72f),false).Item1;
+        Text(card,"Judul","Paused",52f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-32f),new Vector2(420f,64f),new Vector2(.5f,1f)).horizontalAlignment=HorizontalAlignmentOptions.Geometry;
+        panel.resume=Button(card,"Lanjutkan","Continue",new Vector2(.5f,1f),new Vector2(0f,-116f),new Vector2(360f,72f),true).Item1;
+        panel.settings=Button(card,"Pengaturan","Settings",new Vector2(.5f,1f),new Vector2(0f,-204f),new Vector2(360f,72f),false).Item1;
+        panel.menu=Button(card,"Menu","Main menu",new Vector2(.5f,1f),new Vector2(0f,-292f),new Vector2(360f,72f),false).Item1;
+        StyleWorkbenchUi(card);
         return panel;
+    }
+
+    static void MatchWorkbenchCorners(Transform root)
+    {
+        var rounded = RoundSprite;
+        var outline = LoadSprite("ui_outline");
+        foreach (var image in root.GetComponentsInChildren<Image>(true))
+        {
+            if (image.type == Image.Type.Sliced && (image.sprite == rounded || image.sprite == outline))
+                image.pixelsPerUnitMultiplier = 3f;
+        }
+    }
+
+    static void StyleWorkbenchUi(Transform root)
+    {
+        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
+        {
+            if (label.name == "Judul") continue;
+            label.font = font;
+            label.fontSharedMaterial = font.material;
+        }
     }
 
     // ---------- Menu utama ----------

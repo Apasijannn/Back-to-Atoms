@@ -162,6 +162,7 @@ public class ToolController : MonoBehaviour
         var tool=Instantiate(prefab,spot+Vector3.up*1.5f,rotation);
         // Bagian bawah pisau dan blowtorch menempel di meja, di mana pun pivot modelnya.
         if (type!=ToolType.Battery) spot.y=tool.transform.position.y-BoundsOf(tool.transform).min.y;
+        spot=OffBoard(tool.transform,spot);
         tool.SetRest(spot);
         StartCoroutine(Drop(tool.transform,spot));
         tools[type]=tool;
@@ -644,10 +645,91 @@ public class ToolController : MonoBehaviour
         var tool=target.GetComponent<TableTool>();
         wanted.y=tool ? tool.RestPosition.y : target.position.y;
         var position=OnTable(target,wanted);
+        if (periodicBoard && target==periodicBoard.transform)
+        {
+            target.position=BoardStep(target.position,position);
+            return;
+        }
+        position=OffBoard(target,position);
         if (tool) tool.SetRest(position);
-        else if (periodicBoard && target==periodicBoard.transform) target.position=position;
         else Blender.MoveBy(position-target.position);
     }
+
+    // ---------- Papan tabel periodik sebagai benda padat ----------
+    // Papan yang digeser berhenti di depan alat dan blender, lalu meluncur di sepanjang sisinya.
+    // Langkahnya dipecah kecil supaya papan tidak melompati alat saat kursor bergerak cepat.
+    // Kalau papan sudah menindih sesuatu, papan hanya boleh bergerak keluar, tidak makin masuk.
+    Vector3 BoardStep(Vector3 from,Vector3 to)
+    {
+        var blocks=Obstacles();
+        blocks.RemoveAt(0);
+        var start=periodicBoard.bounds;
+        var delta=to-from;
+        delta.y=0f;
+        int steps=Mathf.Max(1,Mathf.CeilToInt(delta.magnitude/.05f));
+        var step=delta/steps;
+        var offset=Vector3.zero;
+        var covered=new float[blocks.Count];
+        for (int i=0;i<blocks.Count;i++) covered[i]=FlatOverlap(start,blocks[i]);
+        bool Free(Vector3 shift)
+        {
+            var box=start;
+            box.center+=shift;
+            for (int i=0;i<blocks.Count;i++)
+                if (FlatOverlap(box,blocks[i])>covered[i]+1e-5f) return false;
+            return true;
+        }
+        void Take(Vector3 shift)
+        {
+            offset=shift;
+            var box=start;
+            box.center+=shift;
+            for (int i=0;i<blocks.Count;i++) covered[i]=FlatOverlap(box,blocks[i]);
+        }
+        for (int i=0;i<steps;i++)
+        {
+            if (Free(offset+step)) Take(offset+step);
+            else if (Free(offset+new Vector3(step.x,0f,0f))) Take(offset+new Vector3(step.x,0f,0f));
+            else if (Free(offset+new Vector3(0f,0f,step.z))) Take(offset+new Vector3(0f,0f,step.z));
+        }
+        return new Vector3(from.x+offset.x,to.y,from.z+offset.z);
+    }
+
+    static float FlatOverlap(Bounds a,Bounds b) =>
+        Mathf.Max(0f,Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x))*Mathf.Max(0f,Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z));
+
+    // Alat atau blender yang mendarat di atas papan digeser ke sisi papan terdekat yang masih di meja.
+    Vector3 OffBoard(Transform target,Vector3 position)
+    {
+        if (!periodicBoard) return position;
+        var box=BoundsOf(target);
+        box.center+=position-target.position;
+        var board=periodicBoard.bounds;
+        if (!OverlapFlat(box,board)) return position;
+        const float gap=.03f;
+        var moves=new[]
+        {
+            new Vector3(board.min.x-box.max.x-gap,0f,0f),
+            new Vector3(board.max.x-box.min.x+gap,0f,0f),
+            new Vector3(0f,0f,board.min.z-box.max.z-gap),
+            new Vector3(0f,0f,board.max.z-box.min.z+gap),
+        };
+        var best=position;
+        float shortest=float.PositiveInfinity;
+        foreach (var move in moves)
+        {
+            var moved=box;
+            moved.center+=move;
+            bool onTable=moved.min.x>=TableTop.xMin && moved.max.x<=TableTop.xMax && moved.min.z>=TableTop.yMin && moved.max.z<=TableTop.yMax;
+            if (!onTable || move.sqrMagnitude>=shortest) continue;
+            shortest=move.sqrMagnitude;
+            best=position+move;
+        }
+        return best;
+    }
+
+    static bool OverlapFlat(Bounds a,Bounds b) =>
+        a.min.x<b.max.x && a.max.x>b.min.x && a.min.z<b.max.z && a.max.z>b.min.z;
 
     // Alat yang dipegang turun ke meja di bawah kursor. Seluruh badannya tetap di dalam tepi meja.
     void DropTool(TableTool tool,Vector3 point)
@@ -663,6 +745,7 @@ public class ToolController : MonoBehaviour
         var center=bounds.center-tool.transform.position;
         float height=tool.transform.position.y-bounds.min.y;
         var rest=OnTable(tool.transform,new Vector3(point.x-center.x,height,point.z-center.z));
+        rest=OffBoard(tool.transform,rest);
         tool.transform.SetPositionAndRotation(heldPosition,heldRotation);
         tool.transform.localScale=heldScale;
         tool.Land(rest);
@@ -696,6 +779,8 @@ public class ToolController : MonoBehaviour
     {
         carryingBlender=false;
         if (!Blender) return;
+        var floor=OffBoard(Blender.transform,Blender.transform.position);
+        Blender.MoveBy(new Vector3(floor.x-Blender.transform.position.x,0f,floor.z-Blender.transform.position.z));
         blenderFall=StartCoroutine(BlenderFall(Blender));
         RefreshButtons();
     }

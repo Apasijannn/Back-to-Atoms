@@ -1,9 +1,11 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 // Koleksi 18 unsur dari ketiga package. Klik unsur yang sudah ditemukan untuk melihat kartunya.
-public class CollectionPanel : MonoBehaviour
+// Klik di luar papan (di lapisan gelap) menutup panel.
+public class CollectionPanel : MonoBehaviour,IPointerClickHandler
 {
     public CanvasGroup overlay;
     public RectTransform card;
@@ -13,12 +15,17 @@ public class CollectionPanel : MonoBehaviour
     public CardPopup cardPopup;
     public ToolController tools;
     public bool periodicLayout;
+    [Header("Papan tabel periodik")]
+    [Tooltip("Warna kotak unsur yang belum ditemukan. Kotak yang sudah ditemukan memakai warna golongannya.")]
+    public Color emptyCell=Color.white;
+    [Tooltip("Warna simbol unsur yang belum ditemukan.")]
+    public Color emptySymbol=new Color(.18f,.23f,.25f,.35f);
     bool tutorialPreview;
 
     void Awake()
     {
         // Panel ada di objek overlay yang awalnya mati, jadi Awake baru jalan saat panel pertama dibuka.
-        close.onClick.AddListener(Close);
+        if (close) close.onClick.AddListener(Close);
         foreach (var tile in tiles)
         {
             var target=tile;
@@ -56,10 +63,11 @@ public class CollectionPanel : MonoBehaviour
             tiles[i].Set(info,found,periodicLayout);
             if (periodicLayout)
             {
-                // The render already contains the uncollected symbols and the gray cells.
+                // Semua 18 simbol ditulis di sini. Gambar papan hanya berisi kotak unsur lain.
                 tiles[i].border.color=Color.clear;
-                tiles[i].background.color=found ? info.color : Color.clear;
-                tiles[i].symbol.enabled=found;
+                tiles[i].background.color=found ? info.color : emptyCell;
+                if (!found) tiles[i].symbol.color=emptySymbol;
+                tiles[i].symbol.enabled=true;
                 tiles[i].button.interactable=found;
             }
         }
@@ -74,6 +82,14 @@ public class CollectionPanel : MonoBehaviour
     void Update()
     {
         if (periodicLayout && !cardPopup.Showing && Input.GetKeyDown(KeyCode.Escape)) Close();
+    }
+
+    // Klik yang mengenai lapisan gelap langsung, bukan papan atau kotak unsur di atasnya.
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (tutorialPreview || (cardPopup && cardPopup.Showing)) return;
+        if (eventData.pointerPressRaycast.gameObject!=gameObject) return;
+        Close();
     }
 
     public void Close()

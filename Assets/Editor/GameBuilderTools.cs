@@ -393,6 +393,8 @@ public static partial class GameBuilder
     }
 
     // ---------- Kardus ----------
+    const float BoxLift=.03f;
+
     static GameObject Box()
     {
         var importer=AssetImporter.GetAtPath(BoxPath) as ModelImporter;
@@ -421,8 +423,9 @@ public static partial class GameBuilder
         var bounds=Bounds(renderers);
         model.transform.localScale*=1.5f/Mathf.Max(bounds.size.x,bounds.size.z);
         bounds=Bounds(renderers);
-        model.transform.position-=new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
-        Label3D(root,"SHIPMENT",new Vector3(0f,.45f,-.76f),Vector3.zero,2.2f,Hex("#8A6A48"));
+        // Dasar kardus sedikit di atas talenan (tebal 0.02), supaya tidak terlihat tenggelam.
+        model.transform.position-=new Vector3(bounds.center.x,bounds.min.y-BoxLift,bounds.center.z);
+        Label3D(root,"SHIPMENT",new Vector3(0f,.45f+BoxLift,-.76f),Vector3.zero,2.2f,Hex("#8A6A48"));
         root.AddComponent<BoxOpener>();
         root.AddComponent<TableItem>();
         var delivery=root.AddComponent<Openable>();

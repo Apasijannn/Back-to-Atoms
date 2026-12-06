@@ -88,6 +88,73 @@ namespace Urai.Tests
         }
 
         [UnityTest]
+        public IEnumerator PeriodicBoardIsSolidForToolsAndBlender()
+        {
+            bool tutorialDone=Progress.TutorialDone;
+            try
+            {
+                Progress.TutorialDone=true;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var tools=Object.FindFirstObjectByType<GameSession>().tools;
+                var board=tools.periodicBoard;
+                var camera=tools.gameCamera;
+                bool Overlaps(Bounds a,Bounds b) => a.min.x<b.max.x && a.max.x>b.min.x && a.min.z<b.max.z && a.max.z>b.min.z;
+
+                // The board is dragged straight through the blender and stops at its side.
+                tools.ShowBlender();
+                yield return null;
+                Physics.SyncTransforms();
+                Assert.IsTrue(TableTool.Footprint(tools.Blender.transform,out var blender));
+                Assert.IsFalse(Overlaps(board.bounds,blender));
+                var start=(Vector2)camera.WorldToScreenPoint(board.bounds.center);
+                var end=(Vector2)camera.WorldToScreenPoint(blender.center);
+                tools.HandlePointer(start,true,true,false,false);
+                for (int i=1;i<=30;i++)
+                {
+                    tools.HandlePointer(Vector2.Lerp(start,end,i/30f),false,true,false,false);
+                    Physics.SyncTransforms();
+                    Assert.IsFalse(Overlaps(board.bounds,blender),$"The board slid under the blender at step {i}.");
+                }
+                tools.HandlePointer(end,false,false,true,false);
+
+                // A knife put down on the board lands beside it.
+                var knife=tools.ShowTool(ToolType.Knife);
+                yield return null;
+                Physics.SyncTransforms();
+                tools.HandlePointer(camera.WorldToScreenPoint(board.bounds.center),false,false,false,false);
+                tools.ReleaseTool();
+                yield return new WaitForSeconds(.6f);
+                Physics.SyncTransforms();
+                Assert.IsTrue(TableTool.Footprint(knife.transform,out var blade));
+                Assert.IsFalse(Overlaps(board.bounds,blade),"A knife dropped on the board must land beside it.");
+
+                // A knife that already lies partly on the board cannot let the board slide further under it.
+                float Area(Bounds a,Bounds b) => Mathf.Max(0f,Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x))*Mathf.Max(0f,Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z));
+                knife.SetRest(new Vector3(board.bounds.max.x+.3f,knife.RestPosition.y,board.bounds.center.z));
+                yield return null;
+                Physics.SyncTransforms();
+                TableTool.Footprint(knife.transform,out blade);
+                float covered=Area(board.bounds,blade);
+                Assert.Greater(covered,0f);
+                start=camera.WorldToScreenPoint(board.bounds.center);
+                end=camera.WorldToScreenPoint(blade.center+(blade.center-board.bounds.center));
+                tools.HandlePointer(start,true,true,false,false);
+                for (int i=1;i<=30;i++)
+                {
+                    tools.HandlePointer(Vector2.Lerp(start,end,i/30f),false,true,false,false);
+                    Physics.SyncTransforms();
+                    Assert.LessOrEqual(Area(board.bounds,blade),covered+1e-4f,$"The board slid further under the knife at step {i}.");
+                }
+                tools.HandlePointer(end,false,false,true,false);
+            }
+            finally
+            {
+                Progress.TutorialDone=tutorialDone;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator WorldClipboardOpensPeriodicTable()
         {
             bool tutorialDone=Progress.TutorialDone;
@@ -104,7 +171,9 @@ namespace Urai.Tests
                 Assert.IsTrue(board && panel);
                 Assert.IsFalse(panel.overlay.gameObject.activeSelf);
                 Assert.AreEqual(18,panel.tiles.Length);
-                Assert.IsNotNull(panel.card.Find("Orthographic clipboard").GetComponent<UnityEngine.UI.RawImage>().texture);
+                Assert.IsNotNull(panel.card.Find("Panel").GetComponent<UnityEngine.UI.Image>().sprite,"The board uses panel_bg.png.");
+                Assert.IsNull(panel.close,"The board has no close button. A click outside it closes the panel.");
+                Assert.IsTrue(panel.tiles.All(t => t.background.sprite && t.background.sprite.name=="cell"));
                 Assert.Less(board.bounds.size.y,.2f,"The physical clipboard must lie flat on the workbench.");
 
                 Physics.SyncTransforms();
@@ -132,7 +201,22 @@ namespace Urai.Tests
                 Assert.IsTrue(session.cards.Showing);
                 session.cards.close.onClick.Invoke();
                 Assert.IsTrue(tools.Locked,"Closing an element card should return to the open clipboard.");
-                panel.Close();
+                yield return new WaitForSeconds(.4f);
+                var events=UnityEngine.EventSystems.EventSystem.current;
+                UnityEngine.EventSystems.PointerEventData ClickAt(Vector2 at)
+                {
+                    var data=new UnityEngine.EventSystems.PointerEventData(events) { position=at };
+                    var hits=new List<UnityEngine.EventSystems.RaycastResult>();
+                    events.RaycastAll(data,hits);
+                    data.pointerPressRaycast=hits.FirstOrDefault();
+                    UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(data.pointerPressRaycast.gameObject,data,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                    return data;
+                }
+                var onBoard=ClickAt(RectTransformUtility.WorldToScreenPoint(null,panel.card.TransformPoint(new Vector3(-400f,-200f))));
+                Assert.AreEqual("Panel",onBoard.pointerPressRaycast.gameObject.name);
+                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A click on the board must keep the panel open.");
+                var outside=ClickAt(new Vector2(8f,8f));
+                Assert.AreEqual(panel.gameObject,outside.pointerPressRaycast.gameObject);
                 Assert.IsFalse(tools.Locked);
                 Assert.IsFalse(panel.overlay.gameObject.activeSelf);
             }
@@ -157,15 +241,18 @@ namespace Urai.Tests
                 var camera=tools.gameCamera;
                 Assert.IsNotNull(tools.Trash);
                 tools.enabled=false; // Drive the pointer explicitly for this drag sequence.
-                var area=(RectTransform)tools.Trash.transform;
-                Vector2 drop=RectTransformUtility.WorldToScreenPoint(null,area.TransformPoint(area.rect.center));
-                var bin=camera.transform.Find("Workbench bin (placeholder)");
-                float stowedY=camera.WorldToScreenPoint(bin.position).y;
-                Assert.Less(stowedY,camera.pixelRect.yMin);
-                var lid=bin.Find("Lid hinge");
-                Assert.Greater(camera.WorldToScreenPoint(lid.Find("Lid").position).y,camera.pixelRect.yMin,
-                    "The closed lid must peek above the screen edge at rest.");
-                Assert.AreEqual(0,area.childCount,"The drop zone has no separate HUD icon.");
+                var bin=tools.Trash.transform;
+                Assert.AreEqual(session.hud.trash,tools.Trash);
+                Assert.AreNotEqual(camera.transform,bin.parent,"The bin stands on the desk, not on the camera.");
+                Assert.AreEqual(Vector3.one,bin.localScale);
+                Assert.IsFalse(TableItem.TableArea.Contains(new Vector2(bin.position.x,bin.position.z)),"The bin stands beside the cutting board.");
+                Vector2 drop=camera.WorldToScreenPoint(tools.Trash.Mouth);
+                camera.aspect=16f/9f;
+                var view=camera.WorldToViewportPoint(tools.Trash.Mouth);
+                camera.ResetAspect();
+                Assert.IsTrue(view.x>0f && view.x<1f && view.y>0f && view.y<1f,$"The bin must be on a 16:9 screen, not at {view}.");
+                var lid=tools.Trash.lid;
+                float LidAngle() => Mathf.DeltaAngle(0f,lid.localEulerAngles.x);
 
                 var item=session.interactions.Spawn("daging_pisang",new Vector3(-2f,0f,-1f));
                 yield return null;
@@ -174,15 +261,11 @@ namespace Urai.Tests
                 tools.HandlePointer(source,true,true,false,false);
                 tools.HandlePointer(source+Vector2.right*32f,false,true,false,false);
                 yield return new WaitForSecondsRealtime(.25f);
-                Assert.AreEqual(stowedY,camera.WorldToScreenPoint(bin.position).y,1f,
-                    "Dragging elsewhere leaves the bin at its idle position.");
+                Assert.Less(LidAngle(),5f,"Dragging elsewhere keeps the lid closed.");
                 Vector3 tablePosition=item.transform.position;
                 tools.HandlePointer(drop,false,true,false,false);
                 yield return new WaitForSecondsRealtime(.2f);
-                float raisedY=camera.WorldToScreenPoint(bin.position).y;
-                Assert.Greater(raisedY,stowedY,"The bin rises only when the item reaches its drop zone.");
-                Assert.Less(raisedY,camera.pixelRect.yMin,"The body stays partially below the edge.");
-                Assert.Greater(lid.localEulerAngles.x,40f);
+                Assert.Greater(LidAngle(),40f,"The lid opens when an item is over the bin.");
                 if (SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null) Shot("trash_hover");
                 tools.HandlePointer(source,false,false,true,false);
                 Assert.IsFalse(item.Leaving);
@@ -201,7 +284,7 @@ namespace Urai.Tests
                 Vector2 table=camera.WorldToScreenPoint(new Vector3(2f,0f,-1f));
                 tools.HandlePointer(table,false,false,false,false);
                 tools.ReleaseTool();
-                yield return WaitFor(() => knife.Resting && Mathf.Abs(camera.WorldToScreenPoint(bin.position).y-stowedY)<1f,3f);
+                yield return WaitFor(() => knife.Resting && Mathf.Abs(LidAngle())<1f,3f);
                 Physics.SyncTransforms();
                 var hitbox=knife.GetComponentsInChildren<Collider>().First(collider => collider.enabled);
                 Vector2 toolPoint=camera.WorldToScreenPoint(hitbox.bounds.center);
@@ -209,7 +292,7 @@ namespace Urai.Tests
                 Assert.IsTrue(tools.TableInteractionActive,"The tool is captured for dragging.");
                 tools.HandlePointer(drop,false,true,false,true);
                 yield return new WaitForSecondsRealtime(.2f);
-                Assert.AreEqual(stowedY,camera.WorldToScreenPoint(bin.position).y,1f);
+                Assert.Less(LidAngle(),5f,"Tools cannot be thrown away.");
                 tools.HandlePointer(drop,false,false,true,true);
                 Assert.IsTrue(knife);
             }
