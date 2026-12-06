@@ -260,12 +260,8 @@ public class GameSession : MonoBehaviour
         idleTime=0f;
         hintItem=null;
         if (hud) hud.HideHint();
-        var open=MissingElements();
-        int usable=ExperimentItems().Count(item => ExperimentTools.Any(tool =>
-            RecipeScore(item.Def,tool,Catalog.Rule(item.Def,tool),open)>0));
-        int newSupplies=DeliverySize-usable;
-        if (newSupplies<=0) return;
-        var contents=SelectSupplies(newSupplies);
+        var contents=SelectSupplies(DeliverySize);
+        if (contents.Length==0) return;
 
         deliveryPending=true;
         delivered.UnionWith(contents);
@@ -280,22 +276,13 @@ public class GameSession : MonoBehaviour
     string[] SelectSupplies(int count)
     {
         var missing=MissingElements();
-        var uncovered=new HashSet<string>(missing);
-        var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
-        var contents=new List<string>(count);
-        for (int i=0;i<count;i++)
-        {
-            // Prefer unused sources and cover different missing elements within a crate.
-            string id=pool.Where(source => !contents.Contains(source))
-                .OrderByDescending(source => Catalog.Reach(source).Overlaps(uncovered))
-                .ThenByDescending(source => Catalog.Reach(source).Overlaps(missing))
-                .ThenBy(source => delivered.Contains(source))
-                .ThenByDescending(source => Catalog.Reach(source).Count(uncovered.Contains))
-                .First();
-            contents.Add(id);
-            uncovered.ExceptWith(Catalog.Reach(id));
-        }
-        return contents.ToArray();
+        // Dispatch only when the bench is exhausted. A previously delivered source
+        // that still leads to a missing element gets another slot before new supplies.
+        return Catalog.Packages.SelectMany(batch => batch).Distinct()
+            .Where(source => Catalog.Reach(source).Overlaps(missing))
+            .OrderByDescending(source => delivered.Contains(source))
+            .Take(count)
+            .ToArray();
     }
 
     // ---------- Petunjuk ----------

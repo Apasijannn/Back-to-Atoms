@@ -142,7 +142,7 @@ namespace Urai.Tests
                 {
                     director.spotlight.Refresh();
                     Assert.Greater(director.spotlight.mask.material.GetVector("_FocusA").z,0f);
-                    StringAssert.Contains("Tools stay on the workbench",director.spotlight.body.text);
+                    Assert.AreEqual("Drag unwanted items into the bin to discard them.",director.spotlight.body.text);
                 }
                 Shot($"b_tour_{++tour:00}");
                 int before=director.Step;
