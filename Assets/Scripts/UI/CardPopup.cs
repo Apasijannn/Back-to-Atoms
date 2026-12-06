@@ -158,12 +158,7 @@ public class CardPopup : MonoBehaviour
 
     static void UseBodyFont(TMP_Text label)
     {
-        var bodyFont=TMP_Settings.defaultFontAsset;
-        if (bodyFont)
-        {
-            label.font=bodyFont;
-            label.fontSharedMaterial=bodyFont.material;
-        }
+        // Font tetap Grandstander dari scene. Badan teks hanya dibuat tidak tebal.
         label.fontStyle=FontStyles.Normal;
         label.fontWeight=FontWeight.Regular;
         label.characterSpacing=0f;

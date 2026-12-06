@@ -489,12 +489,11 @@ public static partial class GameBuilder
 
     static void StyleWorkbenchUi(Transform root)
     {
-        var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontPath);
+        // Semua teks memakai Grandstander tanpa outline, sama seperti menu utama.
         foreach (var label in root.GetComponentsInChildren<TMP_Text>(true))
         {
             if (label.name == "Judul") continue;
-            label.font = font;
-            label.fontSharedMaterial = font.material;
+            SetUiFont(label);
         }
     }
 

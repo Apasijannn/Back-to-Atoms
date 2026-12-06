@@ -339,3 +339,10 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - The main menu title, the first tutorial intro page, the WebGL loading text, `productName`, and the Windows build file (`BitsAndBonds.exe`) use the name Bits & Bonds. The `Tools → Back to Atoms` editor menus keep the old name.
 - The main menu title is built by hand in the scene: one large `Huruf B` shared by `its` and `onds`, plus `&`. `Huruf B` uses its own material, `Assets/Art/Fonts/Grandstander Huruf B.mat`, with the same underlay as the font, so its shadow can be tuned on its own. **Build Main Menu** would replace this with a single text, so do not run it.
 - PlayerPrefs are stored per product name, so saved progress on a machine from before the rename starts over.
+
+### All UI text uses Grandstander
+
+- The HUD toolbar labels, the hint text, and the pause menu buttons in Gameplay and Tutorial moved from LiberationSans to Grandstander with the `Grandstander Plain` material, like the rest of the UI. `StyleWorkbenchUi` now uses `SetUiFont`, so a rebuild keeps it.
+- `CardPopup.UseBodyFont` no longer switches the card group and found text to the TextMesh Pro default font. They stay Grandstander and only lose the bold style.
+- LiberationSans is still the fallback font of Grandstander for glyphs Grandstander lacks, such as "−" and "₂".
+- The WebGL template writes the page title as `Bits &amp; Bonds` directly, because Unity turns the `&` in the product name into `_`.
