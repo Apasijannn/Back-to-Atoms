@@ -45,6 +45,7 @@ public class ToolController : MonoBehaviour
     public bool TableInteractionActive => pressed || moving || torching || holdingLid || carryingBlender;
     public event System.Action TableStep;
     public bool KeepDraggingOverUi { get; set; }
+    public TrashDropZone Trash { get; set; }
     // Mode bebas: blender sedang dibawa dan belum ditaruh di meja.
     public bool CarryingBlender => carryingBlender;
 
@@ -115,6 +116,7 @@ public class ToolController : MonoBehaviour
         bool overUI=EventSystem.current && EventSystem.current.IsPointerOverGameObject();
         if (Locked)
         {
+            if (Trash) Trash.SetAiming(false);
             hoveringBoard=false;
             SetHovered(null);
             StopTorch();
@@ -311,6 +313,7 @@ public class ToolController : MonoBehaviour
 
     void CancelDrag()
     {
+        if (Trash) Trash.SetAiming(false);
         if (pressed) pressed.Lower();
         if (Blender) Blender.Contents.SetAiming(false);
         pressed=null;
@@ -353,13 +356,18 @@ public class ToolController : MonoBehaviour
         SetHovered(overUI || pressed || holdingLid ? null : item);
         if (down && !overUI && !(machine && Blender==machine && PressBlender(position,machine.PartOf(hit.collider),target)))
             Press(position,item,tool,target);
+        bool overTrash=CanTrashPressedItem() && Trash.Contains(position);
         bool capturedDrag=(periodicBoard && moving==periodicBoard.transform) ||
-            (KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand);
-        if (held && (!overUI || capturedDrag)) Hold(position,ray,item,target);
+            (KeepDraggingOverUi && pressed && ActiveType==ToolType.Hand) || overTrash;
+        if (held && (!overUI || capturedDrag)) Hold(position,ray,item,target,overTrash);
         else if (!held) StopTorch();
+        if (Trash) Trash.SetAiming(held && dragging && overTrash);
         if (ActiveTool) ActiveTool.Follow(target,gameCamera);
-        if (up) Release(overUI);
+        if (up) Release(overUI,overTrash);
     }
+
+    bool CanTrashPressedItem() => Trash && !Locked && ActiveType==ToolType.Hand &&
+        pressed && !pressed.Busy && pressed.Item && !pressed.Item.Leaving && pressed.Item.Def!=null;
 
     // Hasilnya true kalau klik sudah dipakai oleh blender.
     bool PressBlender(Vector2 position,BlenderMachine.Part part,Vector3 point)
@@ -452,7 +460,7 @@ public class ToolController : MonoBehaviour
         dragging=overBlender=false;
     }
 
-    void Hold(Vector2 position,Ray ray,TableItem item,Vector3 point)
+    void Hold(Vector2 position,Ray ray,TableItem item,Vector3 point,bool overTrash)
     {
         if (moving)
         {
@@ -489,16 +497,17 @@ public class ToolController : MonoBehaviour
             Blender.DragLid(lidStart+Vector3.Dot(moved,Blender.LidWorldDirection)/Blender.LidDistance);
             return;
         }
-        if (dragging) DragItem(ray);
+        if (dragging) DragItem(ray,overTrash);
     }
 
     // Barang yang bisa masuk melayang di atas blender. Barang lain tetap di meja.
-    void DragItem(Ray ray)
+    void DragItem(Ray ray,bool overTrash)
     {
-        overBlender=Blender && Blender.Contains(ray);
+        overBlender=!overTrash && Blender && Blender.Contains(ray);
         bool accepted=overBlender && Blender.Contents.RejectReason(pressed)==null;
         if (Blender) Blender.Contents.SetAiming(accepted);
-        if (accepted) pressed.Lift(Blender.Contents.HoverPoint);
+        if (overTrash) pressed.Lift(Trash.Mouth);
+        else if (accepted) pressed.Lift(Blender.Contents.HoverPoint);
         else pressed.MoveTo(PointAtHeight(ray,pressPoint.y)+dragOffset);
     }
 
@@ -516,7 +525,7 @@ public class ToolController : MonoBehaviour
         ShowMessage(reason);
     }
 
-    void Release(bool overUI)
+    void Release(bool overUI,bool overTrash)
     {
         if (moving)
         {
@@ -556,12 +565,23 @@ public class ToolController : MonoBehaviour
             return;
         }
         var item=pressed;
-        bool clicked=item && !dragging && !item.Busy;
+        bool clicked=item && !dragging && !overTrash && !item.Busy;
         bool dropped=item && dragging && !item.Busy && overBlender && Blender;
+        bool discard=overTrash && dragging;
         pressed=null;
         dragging=overBlender=false;
+        if (discard)
+        {
+            if (Blender) Blender.Contents.SetAiming(false);
+            Trash.Drop(item.Item);
+            return;
+        }
         if (dropped) DropInBlender(item);
-        else if (item && Blender) Blender.Contents.SetAiming(false);
+        else if (item)
+        {
+            if (Blender) Blender.Contents.SetAiming(false);
+            item.Lower();
+        }
         if (!clicked) return;
         switch (ActiveType)
         {

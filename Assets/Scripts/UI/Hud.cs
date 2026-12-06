@@ -37,6 +37,15 @@ public class Hud : MonoBehaviour
         if (hintCard) hintCard.gameObject.SetActive(false);
     }
 
+    public void EnableTrash(ToolController tools)
+    {
+        if (tools.Trash) return;
+        var zone=new GameObject("Trash drop zone",typeof(RectTransform),typeof(TrashDropZone));
+        zone.transform.SetParent(transform,false);
+        tools.Trash=zone.GetComponent<TrashDropZone>();
+        tools.Trash.Initialize(tools.gameCamera);
+    }
+
     public bool ShowHint(string text)
     {
         if (!hintCard || !hintText) return false;

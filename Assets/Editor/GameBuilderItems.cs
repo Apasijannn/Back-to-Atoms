@@ -140,8 +140,8 @@ public static partial class GameBuilder
             case "karet_balon": return Deflated();
             // Akar file Pupuk.fbx juga bernama "Pupuk", jadi karung tertutup diambil per bagian.
             // Karung kosong memakai skala yang sama supaya ukurannya tidak berubah saat dibuka.
-            case "pupuk": return Fitted(SackClosed(),SackSize);
-            case "karung_kosong": return ScaledLike(TeamNode("Pupuk.fbx","Pupuk_KarungKosong"),SackClosed(),SackSize);
+            case "pupuk": return Fitted(FertilizerSack(false),SackSize);
+            case "karung_kosong": return ScaledLike(FertilizerSack(true),FertilizerSack(false),SackSize);
             case "zamrud": return Fitted(TeamNode("Emerald.fbx","Object_43"),.95f);
             case "lelehan_hijau": return Puddle(def,"04",.45f);
         }
@@ -617,7 +617,20 @@ public static partial class GameBuilder
     }
 
     const float SackSize=1.45f;
-    static GameObject SackClosed() => TeamNode("Pupuk.fbx","Pupuk_KarungTertutup","Pupuk_Daun");
+    static GameObject FertilizerSack(bool opened)
+    {
+        string bodyName=opened ? "Pupuk_KarungKosong" : "Pupuk_KarungTertutup";
+        string logoName=opened ? "Pupuk_KarungKosong_Daun" : "Pupuk_Daun";
+        // The open sack already carries its logo as a child in the source model.
+        var model=opened ? TeamNode("Pupuk.fbx",bodyName) : TeamNode("Pupuk.fbx",bodyName,logoName);
+        var body=FindDeep(model.transform,bodyName).GetComponent<MeshRenderer>();
+        var logo=FindDeep(model.transform,logoName).GetComponent<MeshRenderer>();
+        // The gameplay camera sees the sack from negative Z.
+        if (logo.bounds.center.z>body.bounds.center.z) FacingCamera(model);
+        // Clear the sack's curved surface at the shallow viewing angle, preserving the Blender art.
+        logo.transform.position+=Vector3.back*.006f;
+        return model;
+    }
 
     // Daging dan kulit ikut skala pisang utuh, supaya ukurannya nyambung setelah dikupas.
     // Posenya (rebahan di meja) sudah diatur di Pisang.fbx, jadi tidak dibaringkan lagi di sini.

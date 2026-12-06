@@ -53,7 +53,11 @@ public class GameSession : MonoBehaviour
         Item.Announced+=OnAnnounced;
         Item.Removed+=OnRemoved;
         tools.TableStep+=RecordStep;
-        if (hud) hud.Setup(this,found.Count,targets.Count);
+        if (hud)
+        {
+            hud.Setup(this,found.Count,targets.Count);
+            if (!sandbox && !tutorial) hud.EnableTrash(tools);
+        }
         if (guide) guide.enabled=tutorial;
         if (sandbox) SpawnSandbox();
         else if (tutorial) guide.Begin();
@@ -94,6 +98,7 @@ public class GameSession : MonoBehaviour
     {
         tutorial=false;
         Progress.TutorialDone=true;
+        if (hud) hud.EnableTrash(tools);
         if (found.Count==targets.Count) { StartCoroutine(Complete()); return; }
         var contents=Catalog.Packages[0];
         if (bananaDelivered && firstBox && !firstBox.GetComponent<Openable>().Started)
