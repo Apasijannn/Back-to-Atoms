@@ -190,7 +190,6 @@ public class TutorialDirector : MonoBehaviour
         yield return Show(Rect(tools.torchButton),"Blowtorch  ·  2","<b>Click and hold</b> to heat an item.");
         yield return Show(Rect(tools.blenderButton),"Blender  ·  3","<b>Drag</b> an item in, then press the button.");
         yield return Show(Rect(tools.batteryButton),"Battery  ·  4","Click a liquid to try <b>splitting</b> it.");
-        yield return Show(Rect(hud.cleanButton),"Clean up","Clear ash and other unusable leftovers.");
         yield return ShowFocus(() => World(tools.periodicBoard.bounds),"Periodic Table",
             "Drag the clipboard to move it. Click it to see all elements.");
 

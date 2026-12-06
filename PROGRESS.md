@@ -4,7 +4,7 @@
 
 Gameplay opens with three supplies and continues on the same workbench until the collection reaches 18 elements. Shipment selection has been removed from the main menu. The clipboard shows collection progress.
 
-After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. If nothing on the table can reveal a new element, the next crate arrives at the 20-second threshold. If the player has just discovered an element and nothing left on the table can reveal another one, the next crate drops as soon as the discovery card closes and the table is ready. The next crate always holds three new supplies, and the objects left on the table are cleared. They are not packed back into the crate. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
+After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. When no recipe can reveal a missing element, the next crate drops as soon as the discovery cards are closed and the table is ready, without waiting for the hint timer. Existing objects stay on the table. A crate adds only enough new supplies to fill the three-item allocation, excluding residue, temporary objects, and elements from that count. When all slots are occupied, the crate brings one new supply so players can continue without clearing the table. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
 
 
 ## Status
@@ -269,7 +269,7 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - `TableItem.TableArea` is now that area, and `ToolController.TableTop` uses `TableItem.TableArea`, so both limits are the same. All tool, blender, and board starting spots are inside it.
 - If the cutting board in Latar is moved or resized again, `TableItem.TableArea` has to be changed by hand to match.
 
-### Next crate only when the player is stuck, always with new supplies
+### Earlier shipment experiment (superseded by the current continuous discovery rules)
 
 - `945c4a7` packed up to three objects from the table back into the next crate. When those objects could not reveal anything new, the crate had no new supplies, and the same three objects came back in every crate. `DiscoverAllElements` got stuck at 9 of 18 elements, with crates 3 to 34 all holding the same matches, camera frame, and battery shell.
 - The next crate now comes only when nothing on the table can reveal an element that has not been found yet. It always holds three new supplies, and the old objects are cleared from the table.

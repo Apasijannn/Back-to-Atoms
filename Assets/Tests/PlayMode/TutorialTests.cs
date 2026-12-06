@@ -126,7 +126,7 @@ namespace Urai.Tests
                 // The periodic table preview is opened on purpose in the "Your periodic table" step.
                 Assert.AreEqual(director.Heading=="Your periodic table",director.collection.overlay.gameObject.activeSelf);
                 StringAssert.DoesNotContain("Check both clips",director.spotlight.body.text);
-                if (tour==6)
+                if (tour==5)
                 {
                     Assert.AreEqual("Periodic Table",director.Heading);
                     director.spotlight.Refresh();
@@ -137,13 +137,13 @@ namespace Urai.Tests
                     var projected=SpotlightOverlay.ScreenRect(director.gameCamera,tools.periodicBoard.bounds).Value;
                     Assert.IsTrue(projected.Contains(center));
                 }
-                if (tour==7) Assert.IsTrue(session.hud.periodic.overlay.gameObject.activeSelf);
+                if (tour==6) Assert.IsTrue(session.hud.periodic.overlay.gameObject.activeSelf);
                 Shot($"b_tour_{++tour:00}");
                 int before=director.Step;
                 director.spotlight.OnPointerClick(null);
                 yield return Wait(() => director.Step>before || director.Current!=TutorialDirector.Phase.Tour);
             }
-            Assert.AreEqual(11,tour,"Only the physical table and its real panel are shown");
+            Assert.AreEqual(10,tour,"Only the physical table and its real panel are shown");
             Assert.IsFalse(session.hud.periodic.overlay.gameObject.activeSelf);
 
             // 3. Banana demo.

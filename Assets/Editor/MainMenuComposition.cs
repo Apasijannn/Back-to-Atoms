@@ -38,8 +38,8 @@ public static partial class GameBuilder
         camera.sensorSize = new Vector2(36f, 20.25f);
         camera.gateFit = Camera.GateFitMode.Overscan;
         camera.focalLength = camera.sensorSize.y / (2f*Mathf.Tan(19.4f*Mathf.Deg2Rad));
-        camera.transform.position = new Vector3(-7.4f, 8.45f, -12.55f);
-        camera.transform.LookAt(new Vector3(.17f, -.56f, .65f));
+        camera.transform.SetPositionAndRotation(new Vector3(-5.1866508f, 9.36548f, -6.197926f),
+            new Quaternion(.36398453f, .26931247f, -.110799685f, .88470876f));
         camera.allowMSAA = true;
         camera.backgroundColor = Hex("#2C1933");
 
@@ -126,7 +126,7 @@ public static partial class GameBuilder
 
         var box = new GameObject("Kardus terbuka");
         box.transform.SetParent(room.transform, false);
-        box.transform.localPosition = new Vector3(1.96f, 0f, -2.6f);
+        box.transform.localPosition = new Vector3(1.75f, 0f, -.75f);
         box.transform.localRotation = Quaternion.Euler(0f, -5f, 0f);
         box.transform.localScale = Vector3.one*1.10f;
         const float halfWidth = 2.35f, halfDepth = 1.65f, height = 1.65f, thickness = .105f;
@@ -139,6 +139,7 @@ public static partial class GameBuilder
         Block(box, "Kiri", cardboard, -edgeX,height/2,0f,thickness,height,sideDepth);
         Block(box, "Kanan", cardboard, edgeX,height/2,0f,thickness,height,sideDepth);
         Block(box, "Klep belakang", cardboard, 0f,height+.46f,halfDepth+.45f,4.66f,.075f,1.30f,new Vector3(-45f,0f,0f));
+        Block(box, "Klep depan", cardboard, 0f,1.86f,-2.23f,4.66f,.075f,1.30f,new Vector3(20f,0f,0f));
         Block(box, "Klep kiri", cardboard, -halfWidth-.61f,height+.34f,0f,1.42f,.075f,3.26f,new Vector3(0f,0f,-28f));
         Block(box, "Klep kanan", cardboard, halfWidth+.46f,height+.5f,0f,1.36f,.075f,3.26f,new Vector3(0f,0f,47f));
 
@@ -156,21 +157,10 @@ public static partial class GameBuilder
         Part(box, PrimitiveType.Sphere, "Jeruk", new Vector3(-.36f,1.45f,-1.05f),
             Vector3.zero, new Vector3(1.16f,1.08f,1.12f), fruit);
 
-        var random = new System.Random(31);
-        float Range(float a, float b) => Mathf.Lerp(a, b, (float)random.NextDouble());
-        for (int i = 0; i < 7; i++)
-        {
-            float x = -1.78f+i*.59f;
-            var angle = new Vector3(Range(-30f,30f), Range(-26f,26f), Range(-29f,29f));
-            Block(box,"Lipatan kertas",paper,x,Range(.99f,1.25f),-1.10f,.72f,.07f,.61f,angle);
-            Block(box,"Lipatan kertas",paper,x,Range(1.05f,1.30f),1.10f,.69f,.08f,.63f,-angle);
-        }
-        for (int i = 0; i < 3; i++)
-        {
-            float z = -.76f+i*.70f;
-            Block(box,"Lipatan kertas",paper,-1.76f,1.2f,z,.58f,.08f,.73f,new Vector3(22f,0f,-31f));
-            Block(box,"Lipatan kertas",paper,1.76f,1.2f,z,.57f,.07f,.84f,new Vector3(-12f,13f,33f));
-        }
+        // Preserve the packing meshes and layout authored in the main-menu-sitti scene.
+        var packing = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Scenery/Sitti Box Packing.prefab");
+        if (!packing) throw new InvalidOperationException("Sitti Box Packing prefab is missing.");
+        PrefabUtility.InstantiatePrefab(packing, box.transform);
 
         string[] colors = { "#AD403C", "#C4773E", "#BF5538", "#AA9375", "#467088",
             "#4B415F", "#99403E", "#D05143", "#D38944", "#47734F" };
@@ -192,7 +182,8 @@ public static partial class GameBuilder
 
         var stack = new GameObject("Buku bertumpuk");
         stack.transform.SetParent(room.transform,false);
-        stack.transform.localPosition = new Vector3(1.44f,0f,8.44f);
+        stack.transform.localPosition = new Vector3(2.89f,-.29443f,8.94f);
+        stack.transform.localScale = Vector3.one*2.0331943f;
         stack.transform.localRotation = Quaternion.Euler(0f, -8f, 0f);
         for (int i = 0; i < 2; i++)
         {
@@ -259,10 +250,10 @@ public static partial class GameBuilder
         ui.sortingOrder = -1;
         var canvasRect = surfaceUI.GetComponent<RectTransform>();
         canvasRect.sizeDelta = new Vector2(650f, 700f);
-        canvasRect.position = new Vector3(-4.19f,1.05f,-.28f);
+        canvasRect.position = new Vector3(-3.22f,1.47f,2.09f);
         // Rotate around the table's long edge so horizontal baselines keep the same vanishing point.
-        canvasRect.rotation = Quaternion.Euler(63f,0f,0f);
-        canvasRect.localScale = new Vector3(.0088f,.00965f,.0088f);
+        canvasRect.rotation = Quaternion.Euler(80f,2f,0f);
+        canvasRect.localScale = new Vector3(.008267424f,.009065982f,.008267424f);
 
         var main = controller.mainPanel;
         main.SetParent(canvasRect, false);
@@ -277,21 +268,22 @@ public static partial class GameBuilder
         var oldShipmentButton = panel.Find("Pilih kiriman");
         if (oldShipmentButton) Object.DestroyImmediate(oldShipmentButton.gameObject);
         var title = panel.Find("Judul").GetComponent<TMP_Text>();
-        title.rectTransform.localRotation = Quaternion.identity;
+        title.rectTransform.localRotation = Quaternion.Euler(-1f,0f,0f);
         title.fontSize = 124f;
         title.rectTransform.anchoredPosition = new Vector2(0,180f);
         title.lineSpacing = -13f;
-        panel.Find("Atom").localPosition = new Vector3(450f,141f,0f);
+        panel.Find("Atom").localPosition = new Vector3(436f,117f,0f);
         panel.Find("Garis judul").localRotation = Quaternion.identity;
         var rule = (RectTransform)panel.Find("Garis judul");
-        rule.anchoredPosition = new Vector2(9f,58f);
+        rule.anchoredPosition = new Vector2(9f,46f);
         rule.sizeDelta = new Vector2(377f,8f);
         Button[] buttons = { controller.play, controller.collection, controller.settings, controller.quit };
+        float[] rowPositions = { -19f, -99f, -184f, -253f };
         for (int i = 0; i < buttons.Length; i++)
         {
             var button = buttons[i];
             var row = (RectTransform)button.transform;
-            row.anchoredPosition = new Vector2(0f,-4f-i*67f);
+            row.anchoredPosition = new Vector2(0f,rowPositions[i]);
             StyleTabletopOption(button);
         }
 

@@ -228,6 +228,79 @@ namespace Urai.Tests
         }
 
         [UnityTest]
+        public IEnumerator TrashDiscardsItemsAndKeepsTools()
+        {
+            bool tutorialDone=Progress.TutorialDone;
+            Progress.TutorialDone=true;
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var session=Object.FindFirstObjectByType<GameSession>();
+                var tools=session.tools;
+                var camera=tools.gameCamera;
+                Assert.IsNotNull(tools.Trash);
+                tools.enabled=false; // Drive the pointer explicitly for this drag sequence.
+                var area=(RectTransform)tools.Trash.transform;
+                Vector2 drop=RectTransformUtility.WorldToScreenPoint(null,area.TransformPoint(area.rect.center));
+                var bin=camera.transform.Find("Workbench bin (placeholder)");
+                float stowedY=camera.WorldToScreenPoint(bin.position).y;
+                Assert.Less(stowedY,camera.pixelRect.yMin);
+                var lid=bin.Find("Lid hinge");
+                Assert.Greater(camera.WorldToScreenPoint(lid.Find("Lid").position).y,camera.pixelRect.yMin,
+                    "The closed lid must peek above the screen edge at rest.");
+                Assert.AreEqual(0,area.childCount,"The drop zone has no separate HUD icon.");
+
+                var item=session.interactions.Spawn("daging_pisang",new Vector3(-2f,0f,-1f));
+                yield return null;
+                Physics.SyncTransforms();
+                Vector2 source=camera.WorldToScreenPoint(item.Table.MainBounds.center);
+                tools.HandlePointer(source,true,true,false,false);
+                tools.HandlePointer(source+Vector2.right*32f,false,true,false,false);
+                yield return new WaitForSecondsRealtime(.25f);
+                Assert.AreEqual(stowedY,camera.WorldToScreenPoint(bin.position).y,1f,
+                    "Dragging elsewhere leaves the bin at its idle position.");
+                Vector3 tablePosition=item.transform.position;
+                tools.HandlePointer(drop,false,true,false,false);
+                yield return new WaitForSecondsRealtime(.2f);
+                float raisedY=camera.WorldToScreenPoint(bin.position).y;
+                Assert.Greater(raisedY,stowedY,"The bin rises only when the item reaches its drop zone.");
+                Assert.Less(raisedY,camera.pixelRect.yMin,"The body stays partially below the edge.");
+                Assert.Greater(lid.localEulerAngles.x,40f);
+                if (SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null) Shot("trash_hover");
+                tools.HandlePointer(source,false,false,true,false);
+                Assert.IsFalse(item.Leaving);
+                Assert.AreEqual(tablePosition,item.transform.position);
+
+                Physics.SyncTransforms();
+                source=camera.WorldToScreenPoint(item.Table.MainBounds.center);
+                tools.HandlePointer(source,true,true,false,false);
+                tools.HandlePointer(drop,false,true,false,true);
+                tools.HandlePointer(drop,false,false,true,true);
+                yield return WaitFor(() => !item,2f);
+                Assert.IsFalse(item);
+
+                tools.ToggleTool(ToolType.Knife);
+                var knife=tools.ActiveTool;
+                Vector2 table=camera.WorldToScreenPoint(new Vector3(2f,0f,-1f));
+                tools.HandlePointer(table,false,false,false,false);
+                tools.ReleaseTool();
+                yield return WaitFor(() => knife.Resting && Mathf.Abs(camera.WorldToScreenPoint(bin.position).y-stowedY)<1f,3f);
+                Physics.SyncTransforms();
+                var hitbox=knife.GetComponentsInChildren<Collider>().First(collider => collider.enabled);
+                Vector2 toolPoint=camera.WorldToScreenPoint(hitbox.bounds.center);
+                tools.HandlePointer(toolPoint,true,true,false,false);
+                Assert.IsTrue(tools.TableInteractionActive,"The tool is captured for dragging.");
+                tools.HandlePointer(drop,false,true,false,true);
+                yield return new WaitForSecondsRealtime(.2f);
+                Assert.AreEqual(stowedY,camera.WorldToScreenPoint(bin.position).y,1f);
+                tools.HandlePointer(drop,false,false,true,true);
+                Assert.IsTrue(knife);
+            }
+            finally { Progress.TutorialDone=tutorialDone; }
+        }
+
+        [UnityTest]
         public IEnumerator MatchboxStripsLandFlat()
         {
             bool tutorialDone=Progress.TutorialDone;
@@ -328,7 +401,7 @@ namespace Urai.Tests
         }
 
         [UnityTest]
-        public IEnumerator IdleHintAndNextCrate()
+        public IEnumerator IdleHintAndCarryOver()
         {
             Progress.ResetAll();
             Progress.TutorialDone=true;
@@ -356,60 +429,41 @@ namespace Urai.Tests
             Assert.AreEqual(1,hints);
             Assert.AreEqual(1,session.ShipmentNumber,"A valid route should produce a hint instead of a new crate.");
 
-            // Nothing on the table can reveal a new element. After the full wait the next crate brings three new supplies,
-            // and the leftovers are cleared instead of being packed back into the crate.
             foreach (var item in session.ItemsOnTable()) item.Remove();
-            var leftovers=new[]
-            {
-                session.interactions.Spawn("batang_korek",new Vector3(-2f,0f,0f)),
-                session.interactions.Spawn("batang_korek",new Vector3(0f,0f,0f)),
-                session.interactions.Spawn("batang_korek",new Vector3(2f,0f,0f)),
-            };
+            var leftover=session.interactions.Spawn("batang_korek",new Vector3(-2f,0f,0f));
+            var secondLeftover=session.interactions.Spawn("batang_korek",new Vector3(2f,0f,0f));
             yield return null;
-            session.TickIdle(19f,true);
-            Assert.AreEqual(1,session.ShipmentNumber,"An exhausted workbench still gets the full wait.");
-            session.TickIdle(1f,true);
-            Assert.AreEqual(2,session.ShipmentNumber,"The next crate arrives at the idle threshold.");
-            foreach (var leftover in leftovers) Assert.IsTrue(!leftover || leftover.Leaving,"Leftovers that cannot reveal anything are cleared.");
+            var firstPosition=leftover.transform.position;
+            var secondPosition=secondLeftover.transform.position;
+            session.TickIdle(0f,false);
+            Assert.AreEqual(2,session.ShipmentNumber,"Dispatch immediately when no recipe remains.");
+            Assert.IsTrue(leftover && !leftover.Leaving);
             var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            Assert.AreEqual(3,next.GetComponent<Openable>().contents.Length,"The next crate always brings three new supplies.");
+            var opening=next.GetComponent<Openable>();
+            Assert.AreEqual(1,opening.contents.Length);
+            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover },session.ItemsOnTable());
+            Assert.AreEqual(firstPosition,leftover.transform.position);
+            Assert.AreEqual(secondPosition,secondLeftover.transform.position);
             yield return WaitFor(() => !next.Busy && next.CanOpen,5f);
             next.UseHand();
             yield return WaitFor(() => !next,7f);
-            Assert.AreEqual(3,session.ItemsOnTable().Count);
-            Progress.ResetAll();
-        }
+            Assert.Contains(leftover,session.ItemsOnTable());
+            Assert.Contains(secondLeftover,session.ItemsOnTable());
 
-        [UnityTest]
-        public IEnumerator CrateArrivesAfterTheLastReachableDiscovery()
-        {
-            Progress.ResetAll();
-            Progress.TutorialDone=true;
-            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
-            var session=Object.FindFirstObjectByType<GameSession>();
-            yield return WaitFor(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
-                .Any(box => box.Opener && !box.Busy && box.CanOpen),5f);
-            var first=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            first.UseHand();
-            yield return WaitFor(() => !first,7f);
-            foreach (var item in session.ItemsOnTable()) item.Remove();
+            foreach (var item in session.ItemsOnTable())
+                if (item!=leftover && item!=secondLeftover) item.Remove();
+            var thirdLeftover=session.interactions.Spawn("batang_korek",new Vector3(0f,0f,0f));
             yield return null;
-            // Charcoal powder reveals carbon and nothing else, so nothing on the table can reveal a new element afterwards.
-            session.interactions.Spawn("serbuk_arang",new Vector3(0f,0f,-1f));
-            yield return WaitFor(() => session.IsFound("C"),3f);
-            yield return WaitFor(() => session.ItemsOnTable().All(item => !item.Table.Busy),3f);
             session.TickIdle(0f,false);
-            Assert.AreEqual(1,session.ShipmentNumber,"The crate waits until the discovery card is closed.");
-            CloseCards(session);
-            session.TickIdle(0f,false);
-            Assert.AreEqual(2,session.ShipmentNumber,"The next crate arrives right after the last reachable discovery.");
-            var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            Assert.AreEqual(3,next.GetComponent<Openable>().contents.Length);
+            Assert.AreEqual(3,session.ShipmentNumber,"A full workbench still gets one new supply.");
+            var full=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            Assert.AreEqual(1,full.GetComponent<Openable>().contents.Length);
+            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },session.ItemsOnTable());
             Progress.ResetAll();
         }
 
         [UnityTest]
-        public IEnumerator SavedDiscoveriesDoNotCompleteNewShipmentOnClick()
+        public IEnumerator SavedDiscoveriesLeaveOriginalSuppliesOnTable()
         {
             Progress.ResetAll();
             Progress.TutorialDone=true;
@@ -425,12 +479,9 @@ namespace Urai.Tests
             var salt=session.ItemsOnTable().Single(item => item.id=="garam");
             session.interactions.Hand(salt,salt.Table.Bounds.center);
             session.TickIdle(0f,false);
-            Assert.AreEqual(1,session.ShipmentNumber);
-            Assert.IsFalse(salt.Leaving);
-            session.TickIdle(19f,true);
-            Assert.AreEqual(1,session.ShipmentNumber);
-            session.TickIdle(1f,true);
             Assert.AreEqual(2,session.ShipmentNumber);
+            Assert.IsFalse(salt.Leaving);
+            Assert.Contains(salt,session.ItemsOnTable());
             Progress.ResetAll();
         }
 
@@ -452,6 +503,7 @@ namespace Urai.Tests
             session.TickIdle(0f,false);
             Assert.AreEqual(1,session.ShipmentNumber);
 
+            session.ItemsOnTable().Single(item => item.id=="pisang").Remove();
             var product=Catalog.All.First(def => def.element==lastElement);
             var item=session.interactions.Spawn(product.id,new Vector3(-2f,0f,0f));
             item.Announce();

@@ -234,18 +234,11 @@ public static partial class GameBuilder
         hud.pauseButton=HudButton(root,"Menu","icon_menu",new Vector2(-32f,-32f));
 
         // Bawah: toolbar alat dengan bingkai kayu.
-        var bar=Framed(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(900f,164f),new Vector2(.5f,0f),FrameEdge,Frame,6f);
-        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-340f);
-        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-184f);
-        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",-28f);
-        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",128f);
-        var divider=Rect(bar,"Garis",new Vector2(.5f,.5f),new Vector2(228f,0f),new Vector2(4f,104f),new Vector2(.5f,.5f));
-        divider.gameObject.AddComponent<Image>().color=Hex("#C1A687");
-        var clean=ToolSlot(bar,"Bersihkan","Clear table","icon_clean","",330f);
-        clean.ring.enabled=false;
-        clean.dot.enabled=false;
-        hud.cleanButton=clean.button;
-        Object.DestroyImmediate(clean);
+        var bar=Framed(root,"Toolbar",new Vector2(.5f,0f),new Vector2(0f,22f),new Vector2(660f,164f),new Vector2(.5f,0f),FrameEdge,Frame,6f);
+        controller.knifeButton=ToolSlot(bar,"Pisau","Knife","icon_knife","1",-234f);
+        controller.torchButton=ToolSlot(bar,"Blowtorch","Blowtorch","icon_torch","2",-78f);
+        controller.blenderButton=ToolSlot(bar,"Blender","Blender","icon_blender","3",78f);
+        controller.batteryButton=ToolSlot(bar,"Setrum","Battery","icon_battery","4",234f);
 
         // Kiri atas: kartu petunjuk, muncul saat tombol ? ditekan. Tidak menghalangi klik ke meja.
         var hintCard=Framed(root,"Kartu petunjuk",new Vector2(0f,1f),new Vector2(36f,-32f),new Vector2(360f,200f),new Vector2(0f,1f),Hex("#B8A481"),Cream,3f);
@@ -484,7 +477,7 @@ public static partial class GameBuilder
 
     static PausePanel BuildPause(Transform canvas,SettingsPanel settings,ToolController controller)
     {
-        var (overlay,card)=Overlay(canvas,"Jeda",new Vector2(500f,560f));
+        var (overlay,card)=Overlay(canvas,"Jeda",new Vector2(500f,470f));
         var panel=overlay.gameObject.AddComponent<PausePanel>();
         panel.overlay=overlay;
         panel.card=card;
@@ -492,9 +485,8 @@ public static partial class GameBuilder
         panel.tools=controller;
         Text(card,"Judul","Paused",52f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-40f),new Vector2(420f,64f),new Vector2(.5f,1f));
         panel.resume=Button(card,"Lanjutkan","Continue",new Vector2(.5f,1f),new Vector2(0f,-150f),new Vector2(360f,72f),true).Item1;
-        panel.restart=Button(card,"Ulangi","Restart workbench",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
-        panel.settings=Button(card,"Pengaturan","Settings",new Vector2(.5f,1f),new Vector2(0f,-330f),new Vector2(360f,72f),false).Item1;
-        panel.menu=Button(card,"Menu","Main menu",new Vector2(.5f,1f),new Vector2(0f,-420f),new Vector2(360f,72f),false).Item1;
+        panel.settings=Button(card,"Pengaturan","Settings",new Vector2(.5f,1f),new Vector2(0f,-240f),new Vector2(360f,72f),false).Item1;
+        panel.menu=Button(card,"Menu","Main menu",new Vector2(.5f,1f),new Vector2(0f,-330f),new Vector2(360f,72f),false).Item1;
         return panel;
     }
 
