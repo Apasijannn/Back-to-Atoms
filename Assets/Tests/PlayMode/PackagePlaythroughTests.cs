@@ -484,6 +484,7 @@ namespace Urai.Tests
             var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
             var opening=next.GetComponent<Openable>();
             Assert.AreEqual(3,opening.contents.Length,"Spent objects do not use new supply slots.");
+            CollectionAssert.AreEqual(Catalog.Packages[0],opening.contents,"Undiscovered sources retry before new supplies.");
             CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover },session.ItemsOnTable());
             Assert.AreEqual(firstPosition,leftover.transform.position);
             Assert.AreEqual(secondPosition,secondLeftover.transform.position);
@@ -529,6 +530,22 @@ namespace Urai.Tests
             Assert.IsTrue(contents.All(id => Catalog.Reach(id).Any(symbol => !session.IsFound(symbol))),
                 "Each supply should have a path to an undiscovered element.");
             CollectionAssert.DoesNotContain(contents,"garam");
+            Progress.ResetAll();
+        }
+
+        [UnityTest]
+        public IEnumerator LastShipmentContainsOnlyTheRemainingSource()
+        {
+            Progress.ResetAll();
+            Progress.TutorialDone=true;
+            foreach (var element in Elements.All)
+                if (element.symbol!="Ar") Progress.Add(element.symbol);
+
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+            yield return WaitFor(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
+                .Any(box => box.Opener && !box.Busy && box.CanOpen),5f);
+            var box=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(item => item.Opener);
+            CollectionAssert.AreEqual(new[] { "bohlam" },box.GetComponent<Openable>().contents);
             Progress.ResetAll();
         }
 

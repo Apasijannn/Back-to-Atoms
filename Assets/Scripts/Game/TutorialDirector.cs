@@ -198,7 +198,7 @@ public class TutorialDirector : MonoBehaviour
 
         if (hud.trash)
             yield return ShowFocus(() => World(hud.trash.VisualBounds()),"Trash bin",
-                "Drag an unwanted item to the bin in the lower left. Release it when the lid opens. Tools stay on the workbench.");
+                "Drag unwanted items into the bin to discard them.");
 
         yield return Show(null,"Hints",$"Keep exploring. A clue appears after {GameSession.HintDelay:0} seconds of active searching without a new step.");
         yield return Show(Rect(hud.pauseButton),"Menu","Pause or adjust sound.");
