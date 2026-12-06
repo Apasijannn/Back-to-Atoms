@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -410,24 +411,20 @@ public static partial class GameBuilder
 
     static CompletePanel BuildComplete(Transform canvas,ToolController controller)
     {
-        var (overlay,card)=Overlay(canvas,"Kiriman selesai",new Vector2(900f,645f));
+        var center=new Vector2(.5f,.5f);
+        var (overlay,card)=Overlay(canvas,"Kiriman selesai",PanelSize);
         var panel=overlay.gameObject.AddComponent<CompletePanel>();
         panel.overlay=overlay;
         panel.card=card;
         panel.tools=controller;
-        var logo=Rect(card,"Logo",new Vector2(.5f,1f),new Vector2(0f,-28f),new Vector2(90f,90f),new Vector2(.5f,1f)).gameObject.AddComponent<Image>();
-        logo.sprite=LoadSprite("logo_atom");
-        logo.color=Terra;
-        panel.title=Text(card,"Judul","Collection complete!",54f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,new Vector2(.5f,1f),new Vector2(0f,-124f),new Vector2(740f,66f),new Vector2(.5f,1f));
-        panel.subtitle=Text(card,"Subjudul","You discovered all 18 elements.",26f,Muted,TextAlignmentOptions.Center,FontStyles.Normal,new Vector2(.5f,1f),new Vector2(0f,-192f),new Vector2(740f,40f),new Vector2(.5f,1f));
-        var tiles=new ElementTile[18];
-        for (int i=0;i<tiles.Length;i++)
-            tiles[i]=Tile(card,new Vector2(.5f,1f),new Vector2((i%6-2.5f)*103f,-245f-i/6*84f),new Vector2(78f,74f),false,false,new Vector2(.5f,1f));
-        panel.tiles=tiles;
-        var (next,nextLabel)=Button(card,"Lanjut","Main menu",new Vector2(.5f,0f),new Vector2(150f,40f),new Vector2(330f,72f),true);
+        panel.title=Text(card,"Judul","Collection complete!",46f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,center,Vector2.zero,new Vector2(700f,64f),center);
+        panel.subtitle=Text(card,"Subjudul","You discovered all 18 elements.",25f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,center,Vector2.zero,new Vector2(550f,35f),center);
+        panel.tiles=Elements.All.Select(_ => Tile(card,center,Vector2.zero,Vector2.one*CellSize,false,false,center)).ToArray();
+        var (next,nextLabel)=Button(card,"Lanjut","Main menu",new Vector2(.5f,0f),new Vector2(150f,0f),new Vector2(330f,72f),true);
         panel.next=next;
         panel.nextLabel=nextLabel;
-        panel.stay=Button(card,"Tetap","Stay at the table",new Vector2(.5f,0f),new Vector2(-200f,40f),new Vector2(250f,72f),false).Item1;
+        panel.stay=Button(card,"Tetap","Stay at the table",new Vector2(.5f,0f),new Vector2(-200f,0f),new Vector2(250f,72f),false).Item1;
+        DressCompletePanel(panel);
         return panel;
     }
 

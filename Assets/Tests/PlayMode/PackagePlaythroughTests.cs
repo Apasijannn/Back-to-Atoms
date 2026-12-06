@@ -596,6 +596,9 @@ namespace Urai.Tests
             yield return new WaitForSeconds(1.5f);
             Shot($"campaign_complete");
             Assert.IsTrue(session.complete.overlay.gameObject.activeSelf,"The shipment completion panel should appear");
+            var completeArt=session.complete.card.Find("Panel");
+            Assert.IsTrue(completeArt && completeArt.GetComponent<UnityEngine.UI.Image>().sprite.name=="panel_bg","The completion panel should use the periodic table board");
+            Assert.IsTrue(session.complete.tiles.All(t => t.background.sprite && t.background.sprite.name=="cell"),"Completion cells should use cell.png");
         }
 
         static int cardShots;

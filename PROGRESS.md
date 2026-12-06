@@ -309,3 +309,10 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - The body uses `Assets/Art/Materials/zamrud.mat` and the lid uses `team_logam.mat`. Both materials are shared with other objects (the scenery and the light bulb), so changing their color changes those too.
 - The shipment box was 0.02 below the top of the cutting board. Its model and label are raised by `BoxLift` (0.03) in the builder and in `kardus.prefab`.
 - `TrashDiscardsItemsAndKeepsTools` checks the desk bin: on a 16:9 screen, lid closed when dragging elsewhere, open over the bin, item removed, knife kept. EditMode 5/5 and PlayMode 21/21 pass.
+
+### Collection complete panel uses the periodic table board
+
+- The "Collection complete!" panel (`Kiriman selesai`) in Gameplay and Tutorial now uses the same board as the periodic table panel: `panel_bg.png` at 1180 wide, the title where "Periodic Table" sits, the subtitle where the count sits, and all 18 elements in `cell.png` cells at their periodic table spots, colored by group. The old logo, cream card, and 6×3 tile grid are gone.
+- The "Stay at the table" and "Main menu" buttons sit 24 below the board. The board is raised by 60 so the board and buttons stay above the toolbar. "Stay at the table" is 300 wide so its text fits on one line. Everything can be moved in the scene.
+- `GameBuilderPeriodic.PeriodicBoard` holds the shared board layout. `DressPeriodicPanel` and the new `DressCompletePanel` both use it, and `BuildComplete` builds the panel this way.
+- `DiscoverAllElements` also checks that the completion panel uses `panel_bg` and `cell` sprites. EditMode 5/5 and PlayMode 21/21 pass.
