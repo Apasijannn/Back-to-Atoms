@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TMPro;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -47,8 +48,9 @@ public static partial class GameBuilder
         RenderSettings.ambientLight = Hex("#8F839E");
         light.color = Hex("#FFF2DC");
         light.intensity = .89f;
-        light.shadows = LightShadows.Soft;
-        light.shadowStrength = .75f;
+        // Bayangan sama dengan Gameplay: tegas dan penuh.
+        light.shadows = LightShadows.Hard;
+        light.shadowStrength = 1f;
         light.transform.rotation = Quaternion.Euler(48f, -37f, 0f);
 
         var lamp = new GameObject("Lampu kardus", typeof(Light)).GetComponent<Light>();
@@ -80,12 +82,12 @@ public static partial class GameBuilder
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!material)
             {
-                material = new Material(Shader.Find("Universal Render Pipeline/Simple Lit"));
+                material = new Material(Shader.Find(ToonShaderName));
                 AssetDatabase.CreateAsset(material, path);
             }
+            // Main menu memakai shader toon yang sama dengan Gameplay.
+            if (material.shader.name != ToonShaderName) ToMenuToon(material);
             material.SetColor("_BaseColor", Hex(color));
-            material.SetColor("_SpecColor", Color.black);
-            material.SetFloat("_Smoothness", 0f);
             EditorUtility.SetDirty(material);
             return material;
         }
@@ -104,6 +106,8 @@ public static partial class GameBuilder
         var wall = Solid("Dinding plum", "#3A2546");
         var cardboard = Solid("Karton", "#C29C7A");
         var paper = Solid("Kertas", "#E2D9C8");
+        // Halaman buku memakai kertas yang sama dengan buku di Gameplay.
+        var bookPaper = Toon("menu_notebook_paper", "#EACFA2");
 
         const float floorY = -8.60f;
         const float tableBaseY = -.49f;
@@ -153,6 +157,7 @@ public static partial class GameBuilder
         Prop("Kaleng soda", ItemFolder+"kaleng_soda.prefab", new Vector3(-1.00f,.79f,-.40f), 1.47f, 32f);
         Prop("Baterai", ToolFolder+"baterai.prefab", new Vector3(1.31f,.87f,.13f), 1.52f, 7f);
         Prop("Korek", ItemFolder+"korek.prefab", new Vector3(.82f,1.24f,-1.02f), 1.25f, 13f);
+        MenuKnife(room, box.transform, camera.transform.position);
         var fruit = Solid("Jeruk", "#F68C36");
         Part(box, PrimitiveType.Sphere, "Jeruk", new Vector3(-.36f,1.45f,-1.05f),
             Vector3.zero, new Vector3(1.16f,1.08f,1.12f), fruit);
@@ -174,10 +179,7 @@ public static partial class GameBuilder
             book.transform.localPosition = new Vector3(-5.63f+i*.61f+(i>=6?.23f:0f), .03f, 9.79f);
             book.transform.localRotation = Quaternion.Euler(0f,0f,leans[i]);
             var h = heights[i]+.68f;
-            Block(book,"Halaman",paper,0f,h/2,0f,.36f,h-.10f,.76f);
-            Block(book,"Punggung",cover,0f,h/2,-.42f,.47f,h,.11f);
-            Block(book,"Sampul kiri",cover,-.205f,h/2,.015f,.060f,h,.87f);
-            Block(book,"Sampul kanan",cover,.205f,h/2,.015f,.060f,h,.87f);
+            UprightBook(book.transform, cover, bookPaper, h);
         }
 
         var stack = new GameObject("Buku bertumpuk");
@@ -189,10 +191,7 @@ public static partial class GameBuilder
         {
             var y = .06f+i*.25f;
             var cover = Solid(i==0 ? "Sampul jingga" : "Sampul hijau", i==0 ? "#B76242" : "#4D754F");
-            Block(stack,"Halaman",paper,0f,y+.09f,0f,1.62f,.17f,1.04f);
-            Block(stack,"Sampul",cover,0f,y,0f,1.70f,.05f,1.11f);
-            Block(stack,"Sampul",cover,0f,y+.20f,0f,1.70f,.05f,1.11f);
-            Block(stack,"Punggung",cover,0f,y+.1f,.51f,1.70f,.20f,.12f);
+            LyingBook(stack.transform, i==0 ? "Buku bawah" : "Buku atas", cover, bookPaper, y);
         }
 
         var board = new GameObject("Papan catatan");
@@ -334,4 +333,135 @@ public static partial class GameBuilder
         hover.highlightedColor = yellow;
     }
 
+
+    const string BookModelPath = "Assets/Art/Scenery/book.fbx";
+
+    // Buku berdiri di rak: alas di y 0, punggung menghadap kamera (-Z), sebesar balok buku lama.
+    public static GameObject UprightBook(Transform parent, Material cover, Material paper, float height) =>
+        BookModel(parent, "Model", cover, paper, new Vector3(0f, height/2f, -.0125f),
+            Quaternion.Euler(0f, 180f, 0f), .47f, height, .925f);
+
+    // Buku tidur di tumpukan: punggung di +Z, alas di y-.025, sebesar balok buku lama.
+    public static GameObject LyingBook(Transform parent, string name, Material cover, Material paper, float y) =>
+        BookModel(parent, name, cover, paper, new Vector3(0f, y+.1f, .0075f),
+            Quaternion.Euler(0f, 0f, -90f), .25f, 1.70f, 1.125f);
+
+    // book.fbx berdiri: tebal di X, tinggi di Y, punggung di +Z. Ukurannya diubah supaya pas dengan
+    // kotak yang diminta (tebal, tinggi, dalam), lalu digeser supaya tengahnya tepat di center.
+    static GameObject BookModel(Transform parent, string name, Material cover, Material paper,
+        Vector3 center, Quaternion rotation, float thickness, float height, float depth)
+    {
+        var source = AssetDatabase.LoadAssetAtPath<GameObject>(BookModelPath);
+        if (!source) throw new InvalidOperationException("Missing " + BookModelPath);
+        var book = (GameObject)PrefabUtility.InstantiatePrefab(source, parent);
+        book.name = name;
+        var renderer = book.GetComponentInChildren<MeshRenderer>();
+        var bounds = renderer.GetComponent<MeshFilter>().sharedMesh.bounds;
+        var scale = new Vector3(thickness/bounds.size.x, height/bounds.size.y, depth/bounds.size.z);
+        book.transform.localRotation = rotation;
+        book.transform.localScale = scale;
+        book.transform.localPosition = center - rotation*Vector3.Scale(scale, bounds.center);
+        var slots = renderer.sharedMaterials;
+        for (int i = 0; i < slots.Length; i++)
+            slots[i] = slots[i] && slots[i].name.ToLowerInvariant().Contains("paper") ? paper : cover;
+        renderer.sharedMaterials = slots;
+        return book;
+    }
+
+    const string ToonShaderName = "Urai/Item Toon";
+
+    // Mengganti shader material lama ke toon tanpa mengubah warna dan teksturnya.
+    public static void ToMenuToon(Material material)
+    {
+        var color = material.GetColor("_BaseColor");
+        var texture = material.HasProperty("_BaseMap") ? material.GetTexture("_BaseMap") : null;
+        var scale = texture ? material.GetTextureScale("_BaseMap") : Vector2.one;
+        var offset = texture ? material.GetTextureOffset("_BaseMap") : Vector2.zero;
+        material.shader = Shader.Find(ToonShaderName);
+        material.shaderKeywords = new string[0];
+        material.SetColor("_BaseColor", color);
+        material.SetTexture("_BaseMap", texture);
+        material.SetTextureScale("_BaseMap", scale);
+        material.SetTextureOffset("_BaseMap", offset);
+        EditorUtility.SetDirty(material);
+    }
+
+    // Pisau di kardus, di kiri blender: gagang tertancap di kertas packing, bilah ke atas
+    // dan bersandar ke blender, sisi lebar bilah menghadap kamera. Posisi dalam ruang kardus.
+    static readonly Vector3 MenuKnifeFoot = new Vector3(-1.75f, 1.2f, .62f);
+    const float MenuKnifeSize = 2.2f;
+    // Kemiringan pisau saat bersandar. Gagang digeser dari MenuKnifeFoot ke arah blender
+    // sampai pisau menyentuh blender pada kemiringan ini atau kurang.
+    const float MenuKnifeLean = 15f;
+
+    public static GameObject MenuKnife(GameObject room, Transform box, Vector3 cameraPosition)
+    {
+        var knife = MenuProp(room, "Pisau", ToolFolder+"pisau.prefab", Vector3.zero, MenuKnifeSize*box.localScale.x, 0f);
+        Renderer Piece(string name) => knife.GetComponentsInChildren<Renderer>().First(r => r.name == name);
+        // Model berbaring: arah ujung bilah dari gagang ke bilah, dan sisi lebar bilah menghadap ke atas.
+        var tip = Piece("Pisau_Bilah").bounds.center-Piece("Pisau_Gagang").bounds.center;
+        tip.y = 0f;
+        var lying = knife.transform.rotation;
+        var footLocal = MenuKnifeFoot;
+        var foot = box.TransformPoint(footLocal);
+
+        void Lean(float angle)
+        {
+            var up = box.rotation*Quaternion.AngleAxis(-angle, Vector3.forward)*Vector3.up;
+            var stand = Quaternion.FromToRotation(tip.normalized, up);
+            var face = stand*Vector3.up;
+            var view = Vector3.ProjectOnPlane(cameraPosition-foot, up);
+            var spin = Quaternion.AngleAxis(Vector3.SignedAngle(Vector3.ProjectOnPlane(face, up), view, up), up);
+            knife.transform.rotation = spin*stand*lying;
+            var bounds = MenuBounds(knife);
+            knife.transform.position += foot-new Vector3(bounds.center.x, bounds.min.y, bounds.center.z);
+        }
+
+        // Pisau dianggap menyentuh blender begitu titik mesh salah satunya masuk ke kotak mesh yang lain.
+        // Dicek dua arah, supaya tepi tutup blender yang memotong bilah tipis juga terhitung.
+        var blender = box.Find("Blender tim");
+        (Transform transform, Vector3[] points, Bounds bounds)[] Shapes(Transform root) => root
+            .GetComponentsInChildren<MeshFilter>().Select(f => (f.transform, f.sharedMesh.vertices, f.sharedMesh.bounds)).ToArray();
+        var knifeShapes = Shapes(knife.transform);
+        var blenderShapes = blender ? Shapes(blender) : new (Transform, Vector3[], Bounds)[0];
+        bool Enters((Transform transform, Vector3[] points, Bounds bounds)[] from, (Transform transform, Vector3[] points, Bounds bounds)[] into) =>
+            from.Any(part => part.points.Any(v =>
+            {
+                var point = part.transform.TransformPoint(v);
+                return into.Any(block => block.bounds.Contains(block.transform.InverseTransformPoint(point)));
+            }));
+        bool Touches() => Enters(knifeShapes, blenderShapes) || Enters(blenderShapes, knifeShapes);
+
+        // Sudut pertama saat pisau menyentuh blender, atau -1 kalau belum menyentuh sampai MenuKnifeLean.
+        float Contact()
+        {
+            for (float angle = 0f; angle <= MenuKnifeLean; angle += .25f)
+            {
+                Lean(angle);
+                if (Touches()) return Mathf.Max(0f, angle-.25f);
+            }
+            return -1f;
+        }
+        float lean = MenuKnifeLean;
+        for (float step = 0f; step <= 1.5f; step += .02f)
+        {
+            footLocal = MenuKnifeFoot+Vector3.right*step;
+            foot = box.TransformPoint(footLocal);
+            float contact = Contact();
+            if (contact < 0f) continue;
+            lean = contact;
+            break;
+        }
+        Lean(lean);
+        knife.transform.SetParent(box, true);
+        return knife;
+    }
+
+    static Bounds MenuBounds(GameObject prop)
+    {
+        var renderers = prop.GetComponentsInChildren<Renderer>();
+        var bounds = renderers[0].bounds;
+        foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
+        return bounds;
+    }
 }

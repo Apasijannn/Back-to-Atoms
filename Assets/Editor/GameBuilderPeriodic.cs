@@ -125,18 +125,20 @@ public static partial class GameBuilder
         return bounds;
     }
 
-    const string PanelArt=PeriodicAssets+"panel_bg.png";
+    // Kertas tabel periodik dari Figma (@2x). Tata letaknya dihitung dalam ukuran 1x, 1107 x 688.
+    const string PanelArt=PeriodicAssets+"Frame 3.png";
     const string CellArt=PeriodicAssets+"cell.png";
-    // Ukuran panel_bg.png dan letak grid abu-abunya (piksel, dari kiri atas gambar).
-    static readonly Vector2 ArtSize=new Vector2(1247f,698f);
-    // Panel tampil selebar panel lama (1180) dengan rasio gambar yang sama.
+    // Ukuran kertas dan letak grid abu-abunya (piksel 1x, dari kiri atas gambar).
+    // Ukuran kertas 1x. Versi lama panel_bg.png lebarnya 1247, kertas baru lebih sempit 70 px di tiap sisi.
+    static readonly Vector2 ArtSize=new Vector2(1107f,688f);
+    // Skala sama seperti sebelum gambar dipotong (lebar 1247 tampil 1180), jadi kotak unsur tetap seukuran.
     const float PanelScale=1180f/1247f;
     static readonly Vector2 PanelSize=ArtSize*PanelScale;
-    const float CellSize=48.3f*PanelScale;
-    const float GridLeft=171f;
+    const float CellSize=48f*PanelScale;
+    const float GridLeft=101f;
     const float GridColumn=50.41f;
-    const float PeriodFourTop=311f;
-    const float GridRow=50.67f;
+    const float PeriodFourTop=306.5f;
+    const float GridRow=50.33f;
 
     static CollectionPanel BuildPeriodicPanel(Transform canvas,CardPopup card,ToolController controller)
     {
@@ -157,7 +159,7 @@ public static partial class GameBuilder
         return panel;
     }
 
-    // Memasang panel_bg.png dan cell.png ke panel yang sudah ada. Posisi awalnya mengikuti grid di gambar,
+    // Memasang Frame 3.png dan cell.png ke panel yang sudah ada. Posisi awalnya mengikuti grid di gambar,
     // setelah itu semuanya bisa digeser langsung di Canvas.
     public static void DressPeriodicPanel(CollectionPanel panel)
     {
@@ -185,38 +187,39 @@ public static partial class GameBuilder
             var part=board.Find(name);
             if (part) UnityEngine.Object.DestroyImmediate(part.gameObject);
         }
-        PeriodicBoard(board,panel.tiles,panel.title,panel.subtitle);
+        float rim=PeriodicBoard(board,panel.tiles,panel.title,panel.subtitle);
         panel.title.fontSize=46f;
         panel.subtitle.fontSize=25f;
         panel.subtitle.color=Ink;
         // Papan dinaikkan supaya papan dan tombol di bawahnya berada di tengah layar, di atas toolbar.
         board.anchoredPosition=new Vector2(0f,60f);
-        PlaceBelowBoard(panel.stay,-175f,300f);
-        PlaceBelowBoard(panel.next,175f,330f);
+        PlaceBelowBoard(panel.stay,-175f,300f,rim);
+        PlaceBelowBoard(panel.next,175f,330f,rim);
     }
 
-    // Bagian atas tombol 24 di bawah tepi bawah papan.
-    static void PlaceBelowBoard(Button button,float x,float width)
+    // Bagian atas tombol 24 di bawah tepi bawah papan kayu.
+    static void PlaceBelowBoard(Button button,float x,float width,float rim)
     {
         var rect=(RectTransform)button.transform;
         rect.anchorMin=rect.anchorMax=new Vector2(.5f,0f);
         rect.pivot=new Vector2(.5f,1f);
-        rect.anchoredPosition=new Vector2(x,-24f);
+        rect.anchoredPosition=new Vector2(x,-24f-rim);
         rect.sizeDelta=new Vector2(width,rect.sizeDelta.y);
         var label=button.GetComponentInChildren<TMP_Text>();
         if (label) ((RectTransform)label.transform).sizeDelta=rect.sizeDelta-new Vector2(24f,8f);
         rect.SetAsLastSibling();
     }
 
-    // Memasang panel_bg.png dan cell.png ke papan. Posisi awalnya mengikuti grid di gambar,
+    // Memasang Frame 3.png dan cell.png ke papan. Posisi awalnya mengikuti grid di gambar,
     // setelah itu semuanya bisa digeser langsung di Canvas.
-    static void PeriodicBoard(RectTransform board,ElementTile[] tiles,TMP_Text title,TMP_Text counter)
+    // Mengembalikan tebal tepi bawah papan kayu di bawah kertas (0 kalau gambar papan belum dirender).
+    static float PeriodicBoard(RectTransform board,ElementTile[] tiles,TMP_Text title,TMP_Text counter)
     {
         ImportUiSprite(PanelArt,Vector4.zero);
         ImportUiSprite(CellArt,new Vector4(10f,10f,10f,10f));
         var panelSprite=AssetDatabase.LoadAssetAtPath<Sprite>(PanelArt);
         var cellSprite=AssetDatabase.LoadAssetAtPath<Sprite>(CellArt);
-        if (!panelSprite || !cellSprite) throw new InvalidOperationException("panel_bg.png and cell.png must be in "+PeriodicAssets);
+        if (!panelSprite || !cellSprite) throw new InvalidOperationException("Frame 3.png and cell.png must be in "+PeriodicAssets);
         var center=new Vector2(.5f,.5f);
         board.sizeDelta=PanelSize;
 
@@ -231,6 +234,7 @@ public static partial class GameBuilder
         // Menahan klik di atas papan supaya hanya klik di luar papan yang menutup panel.
         image.raycastTarget=true;
         ((RectTransform)art).sizeDelta=PanelSize;
+        float rim=AddPeriodicBoardArt(board);
 
         var titleRect=(RectTransform)title.transform;
         titleRect.anchorMin=titleRect.anchorMax=titleRect.pivot=center;
@@ -266,6 +270,7 @@ public static partial class GameBuilder
             tile.symbol.fontSize=21f;
             if (tile.button) tile.button.targetGraphic=tile.background;
         }
+        return rim;
     }
 
     static Vector2 FromArt(float x,float y) => new Vector2(x-ArtSize.x/2f,ArtSize.y/2f-y)*PanelScale;
@@ -283,13 +288,15 @@ public static partial class GameBuilder
     {
         var importer=AssetImporter.GetAtPath(path) as TextureImporter;
         if (!importer) return;
-        if (importer.textureType==TextureImporterType.Sprite && importer.spriteBorder==border) return;
+        // Gambar @2x dari Figma lebih lebar dari 2048, jadi batas ukurannya dinaikkan supaya tidak diperkecil.
+        if (importer.textureType==TextureImporterType.Sprite && importer.spriteBorder==border && importer.maxTextureSize>=4096) return;
         importer.textureType=TextureImporterType.Sprite;
         importer.spriteImportMode=SpriteImportMode.Single;
         importer.alphaIsTransparency=true;
         importer.mipmapEnabled=false;
         importer.textureCompression=TextureImporterCompression.Uncompressed;
         importer.spriteBorder=border;
+        importer.maxTextureSize=4096;
         importer.SaveAndReimport();
     }
 }
