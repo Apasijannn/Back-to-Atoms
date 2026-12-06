@@ -333,3 +333,9 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - The completion panel buttons moved down by the wood rim (about 23) so they stay 24 below the board.
 - EditMode 5/5 and PlayMode 22/22 pass.
 - **New paper from Figma.** The periodic table paper is now `Assets/Art/Models/Team/Periodic/Frame 3.png` (2214 × 1376, made @2x from a 1107 × 688 frame), 140 px narrower than `panel_bg.png` with larger rounded corners. `panel_bg.png` is unchanged and no longer used. `PanelArt`, `ArtSize`, `GridLeft`, `PeriodFourTop` (306.5), `GridRow` (50.33), and `CellSize` (48) in `GameBuilderPeriodic` match the new paper. The paper, board, and card are 9.46 shorter than with the 1396-tall version, and the cells, title, and counter were refitted in all five panels. The grid, title, and cells keep their size. In all five panels the paper, board, and card are 132.5 narrower and the clip moved in with the left edge, and the wood rim keeps its thickness. UI sprites now import up to 4096 px so the @2x image is not scaled down.
+
+### Game title is Bits & Bonds
+
+- The main menu title, the first tutorial intro page, the WebGL loading text, `productName`, and the Windows build file (`BitsAndBonds.exe`) use the name Bits & Bonds. The `Tools → Back to Atoms` editor menus keep the old name.
+- The main menu title is built by hand in the scene: one large `Huruf B` shared by `its` and `onds`, plus `&`. `Huruf B` uses its own material, `Assets/Art/Fonts/Grandstander Huruf B.mat`, with the same underlay as the font, so its shadow can be tuned on its own. **Build Main Menu** would replace this with a single text, so do not run it.
+- PlayerPrefs are stored per product name, so saved progress on a machine from before the rename starts over.
