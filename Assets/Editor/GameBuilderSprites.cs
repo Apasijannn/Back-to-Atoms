@@ -122,6 +122,7 @@ public static partial class GameBuilder
                 pixels[y*size+x]=opaque ? new Color(1f-a,1f-a,1f-a,1f) : new Color(1f,1f,1f,a);
             }
         texture.SetPixels32(pixels);
+        texture.Apply();
         File.WriteAllBytes(SpriteFolder+name+".png",texture.EncodeToPNG());
         Object.DestroyImmediate(texture);
         string path=SpriteFolder+name+".png";
@@ -145,17 +146,29 @@ public static partial class GameBuilder
         importer.SaveAndReimport();
     }
 
-    // ---------- Ikon alat dari model 3D ----------
-    static void RenderToolIcons(ToolSet tools)
+    // ---------- Ikon dari model 3D ----------
+    [MenuItem("Tools/Back to Atoms/Render Front Tool Icons")]
+    public static void RenderOrthographicToolIcons() => RenderOrthographicToolIcons(LoadTools());
+
+    static void RenderOrthographicToolIcons(ToolSet tools)
     {
-        RenderIcon("icon_knife",tools.knife.gameObject,Quaternion.Euler(0f,0f,-35f));
-        RenderIcon("icon_torch",tools.torch.gameObject,Quaternion.Euler(0f,-20f,0f));
-        RenderIcon("icon_battery",tools.battery.gameObject,Quaternion.Euler(0f,-25f,0f));
-        RenderIcon("icon_blender",tools.blender.gameObject,Quaternion.Euler(0f,-20f,0f));
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Exit Play Mode before rendering tool icons.");
+        if (!tools.knife || !tools.torch || !tools.blender || !tools.battery)
+            throw new InvalidOperationException("The four tool prefabs are required to render the icons.");
+
+        RenderIcon("icon_knife",tools.knife.gameObject,Quaternion.identity,512,0f);
+        RenderIcon("icon_torch",tools.torch.gameObject,Quaternion.identity,512,0f);
+        RenderIcon("icon_blender",tools.blender.gameObject,Quaternion.identity,512,0f);
+        RenderIcon("icon_battery",tools.battery.gameObject,Quaternion.identity,512,0f);
+    }
+
+    static void RenderBoxIcon()
+    {
         RenderIcon("icon_box",AssetDatabase.LoadAssetAtPath<GameObject>(ToolFolder+"kardus.prefab"),Quaternion.Euler(0f,-25f,0f));
     }
 
-    public static void RenderIcon(string name,GameObject prefab,Quaternion turn,int size=256)
+    public static void RenderIcon(string name,GameObject prefab,Quaternion turn,int size=256,float pitch=22f)
     {
         var holder=new GameObject("ikon");
         holder.transform.position=new Vector3(500f,0f,500f);
@@ -170,7 +183,7 @@ public static partial class GameBuilder
         camera.transform.SetParent(holder.transform,false);
         camera.orthographic=true;
         camera.orthographicSize=Mathf.Max(bounds.extents.x,bounds.extents.y,bounds.extents.z)*1.15f;
-        camera.transform.rotation=Quaternion.Euler(22f,0f,0f);
+        camera.transform.rotation=Quaternion.Euler(pitch,0f,0f);
         camera.transform.position=bounds.center-camera.transform.forward*20f;
         camera.clearFlags=CameraClearFlags.SolidColor;
         camera.backgroundColor=new Color(0f,0f,0f,0f);
@@ -183,19 +196,23 @@ public static partial class GameBuilder
         light.transform.rotation=Quaternion.Euler(45f,-30f,0f);
 
         var target=new RenderTexture(size,size,24,RenderTextureFormat.ARGB32);
-        target.antiAliasing=8;
+        target.antiAliasing=1;
         camera.targetTexture=target;
         camera.Render();
+        var previousTarget=RenderTexture.active;
         RenderTexture.active=target;
         var texture=new Texture2D(size,size,TextureFormat.RGBA32,false);
         texture.ReadPixels(new Rect(0,0,size,size),0,0);
         texture.Apply();
-        RenderTexture.active=null;
+        RenderTexture.active=previousTarget;
         camera.targetTexture=null;
-        File.WriteAllBytes(SpriteFolder+name+".png",texture.EncodeToPNG());
+        var pixels=texture.GetPixels32();
+        bool visible=Array.Exists(pixels,pixel => pixel.a!=0);
+        if (visible) File.WriteAllBytes(SpriteFolder+name+".png",texture.EncodeToPNG());
         Object.DestroyImmediate(texture);
         Object.DestroyImmediate(target);
         Object.DestroyImmediate(holder);
+        if (!visible) throw new InvalidOperationException($"The render of {name} was empty.");
 
         string path=SpriteFolder+name+".png";
         AssetDatabase.ImportAsset(path);

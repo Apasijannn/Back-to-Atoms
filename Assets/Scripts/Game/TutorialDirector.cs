@@ -199,7 +199,7 @@ public class TutorialDirector : MonoBehaviour
         hud.periodic.EndTutorialPreview();
 
         yield return Show(null,"Hints",$"Keep exploring. A clue appears after {GameSession.HintDelay:0} seconds of active searching without a new step.");
-        yield return Show(Rect(hud.pauseButton),"Menu","Pause, restart, or adjust sound.");
+        yield return Show(Rect(hud.pauseButton),"Menu","Pause or adjust sound.");
         yield return Show(Rect(tools.knifeButton.transform.parent),"Put a tool down","Right-click or press Escape to return to your hand.");
         spotlight.Hide();
     }

@@ -292,3 +292,11 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - When the board is dragged, it stops at resting tools and the blender and slides along their sides. The move is split into small steps, so a fast drag cannot jump over a thin tool. If the board already overlaps a tool, it may only move in ways that shrink that overlap, so it can be pulled out but never pushed further under.
 - A tool that is dragged, put down, or brought out from its button onto the board, or a blender put down on it, moves to the nearest side of the board that is still on the cutting board.
 - `PeriodicBoardIsSolidForToolsAndBlender` drags the board through the blender, drops a knife on the board, and drags the board into a knife that already lies partly on it. On the old code it failed ("The board slid under the blender at step 23"). EditMode 5/5 and PlayMode 21/21 pass. A separate check placed the knife, blowtorch, and battery on the table and dragged the board into each and each into the board; nothing overlapped.
+
+### Merged main (trash bin, shipment flow) and ui-s (HUD and pause polish)
+
+- `origin/main` and `origin/ui-s` are merged into prototype-gameplay. The shipment flow on main replaces the "next crate only when stuck" change above: the crate comes as soon as nothing on the table can reveal a new element, leftovers stay on the table, and the Clean button is replaced by a trash bin.
+- Gameplay and Tutorial use the ui-s scenes. MainMenu uses main's scene, because the ui-s MainMenu was an older copy without the restyled Warning and Settings dialogs.
+- The periodic table panel art and the edited element card layout were applied again on top of those scenes in all three scenes, and the old card notes were removed. The card's rounded images use the ui-s pixels-per-unit of 3.
+- `GameBuilderScenes` takes the ui-s toolbar, hint card, and pause layout.
+- EditMode 5/5 and PlayMode 21/21 pass.
