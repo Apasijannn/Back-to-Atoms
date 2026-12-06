@@ -9,7 +9,6 @@ public class Hud : MonoBehaviour
     public TMP_Text title;
     public TMP_Text counter;
     public Button pauseButton;
-    public Button cleanButton;
     public PausePanel pause;
     public CollectionPanel periodic;
     public CanvasGroup hintCard;
@@ -28,7 +27,6 @@ public class Hud : MonoBehaviour
         foundCount=alreadyFound;
         counter.text=$"{foundCount}/{targetCount} elements";
         pauseButton.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); pause.Open(session); });
-        cleanButton.onClick.AddListener(session.Clean);
         HideHint();
     }
 

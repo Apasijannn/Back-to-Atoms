@@ -7,7 +7,6 @@ public class PausePanel : MonoBehaviour
     public CanvasGroup overlay;
     public RectTransform card;
     public Button resume;
-    public Button restart;
     public Button settings;
     public Button menu;
     public SettingsPanel settingsPanel;
@@ -19,7 +18,6 @@ public class PausePanel : MonoBehaviour
     {
         // Panel ada di objek overlay yang awalnya mati, jadi Awake baru jalan saat panel pertama dibuka.
         resume.onClick.AddListener(Close);
-        restart.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); session.Restart(); });
         settings.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); settingsPanel.Open(); });
         menu.onClick.AddListener(() => { Sfx.Play(Sfx.Kind.Click); session.ToMenu(); });
     }

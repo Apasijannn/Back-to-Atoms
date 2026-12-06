@@ -54,7 +54,8 @@ public static partial class GameBuilder
         EditorUtility.SetDirty(library);
         AssetDatabase.SaveAssets();
         var tools=LoadTools();
-        RenderToolIcons(tools);
+        RenderOrthographicToolIcons(tools);
+        RenderBoxIcon();
         BuildScenes(library,tools);
         AssetDatabase.SaveAssets();
         Debug.Log("GameBuilder: selesai.");
