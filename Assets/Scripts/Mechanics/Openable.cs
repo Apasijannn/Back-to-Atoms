@@ -27,7 +27,8 @@ public class Openable : MonoBehaviour
     bool started;
 
     public bool Started => started;
-    public bool CanOpen => !started && contents.Length>0;
+    public Item[] CarriedItems { get; set; }=Array.Empty<Item>();
+    public bool CanOpen => !started && (contents.Length>0 || CarriedItems.Length>0);
     public event Action<Item> Spawned;
     public event Action Finished;
 
@@ -85,15 +86,21 @@ public class Openable : MonoBehaviour
         var interactions=Interactions.Instance;
         int landed=0;
         int spawned=0;
-        for (int i=0;i<ids.Length;i++)
+        int count=ids.Length+CarriedItems.Length;
+        for (int i=0;i<count;i++)
         {
             // Kardus mengeluarkan isi ke depan. Barang lain menyebarkan bagiannya ke sekeliling.
-            float angle=keepContainer ? Mathf.Lerp(-55f,55f,ids.Length==1 ? .5f : i/(ids.Length-1f)) : 360f*i/ids.Length+90f;
+            float angle=keepContainer ? Mathf.Lerp(-55f,55f,count==1 ? .5f : i/(count-1f)) : 360f*i/count+90f;
             var offset=Quaternion.Euler(0f,angle,0f)*Vector3.back*spread;
-            var result=interactions.Spawn(ids[i],from,item.Item);
+            var result=i<ids.Length ? interactions.Spawn(ids[i],from,item.Item) : CarriedItems[i-ids.Length];
             if (!result) continue;
             spawned++;
             result.transform.SetParent(parent,true);
+            if (i>=ids.Length)
+            {
+                result.transform.position=from;
+                result.gameObject.SetActive(true);
+            }
             var destination=result.Table.FreeSpot(origin+offset);
             result.Table.HopTo(from,destination,keepContainer ? .3f : .6f,keepContainer ? 1.1f : .35f,() => landed++);
             Spawned?.Invoke(result);

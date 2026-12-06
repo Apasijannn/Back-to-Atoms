@@ -22,7 +22,6 @@ public class GameSession : MonoBehaviour
     public int ShipmentNumber => shipmentNumber;
 
     public const float HintDelay=20f;
-    const float ExhaustedHintDelay=5f;
     const int DeliverySize=3;
     readonly HashSet<string> found=new HashSet<string>();
     readonly HashSet<string> delivered=new HashSet<string>();
@@ -37,7 +36,7 @@ public class GameSession : MonoBehaviour
     float lastCursorMove=float.NegativeInfinity;
     Vector3 lastCursor;
     bool attemptedStep;
-    bool exhaustedHint;
+    bool discoveredFromShipment;
     Item hintItem;
     string hintItemId;
     ToolType hintTool;
@@ -109,12 +108,21 @@ public class GameSession : MonoBehaviour
         StartCoroutine(FirstDelivery(contents));
     }
 
-    public TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen)
+    public TableItem Deliver(string[] contents,Vector3 spot,float scale,bool autoOpen,Item[] carriedItems=null)
     {
         var box=Instantiate(library.box,spot+Vector3.up*6f,Quaternion.Euler(0f,Random.Range(-8f,8f),0f),interactions.itemsRoot);
         box.transform.localScale*=scale;
         var openable=box.GetComponent<Openable>();
         openable.contents=contents;
+        if (carriedItems!=null)
+        {
+            openable.CarriedItems=carriedItems;
+            foreach (var item in carriedItems)
+            {
+                item.gameObject.SetActive(false);
+                item.transform.SetParent(box.transform,true);
+            }
+        }
         openable.Finished+=() => StartCoroutine(RemoveBox(box));
         StartCoroutine(DropBox(box,spot,autoOpen));
         return box;
@@ -181,7 +189,7 @@ public class GameSession : MonoBehaviour
         bool target=targets.Contains(symbol) && found.Add(symbol);
         if (target)
         {
-            exhaustedHint=false;
+            discoveredFromShipment|=shipmentElements.Contains(symbol);
             RecordStep();
             if (hud) hud.MarkFound();
         }
@@ -213,13 +221,11 @@ public class GameSession : MonoBehaviour
     void RecordStep()
     {
         attemptedStep=true;
-        if (exhaustedHint) return;
         idleTime=0f;
         hintItem=null;
         if (hud) hud.HideHint();
     }
 
-    // Activity is only required before a clue, not while a confirmed delivery is on its way.
     public void TickIdle(float seconds,bool cursorActive)
     {
         if (sandbox || tutorial || completed || deliveryPending || !attemptedStep ||
@@ -228,46 +234,34 @@ public class GameSession : MonoBehaviour
         foreach (Transform child in interactions.itemsRoot)
             if (child.TryGetComponent<Item>(out var item) && !item.Leaving && item.Table.Busy) return;
         if (tools.Blender && tools.Blender.Running) return;
-        if (!firstBox && (!tools.Blender || tools.Blender.Contents.IsEmpty) && shipmentElements.IsSubsetOf(found))
+        if (!firstBox && discoveredFromShipment && shipmentElements.IsSubsetOf(found) &&
+            (!tools.Blender || tools.Blender.Contents.IsEmpty))
         {
             Dispatch();
             return;
         }
-        if (!cursorActive && !exhaustedHint) return;
+        if (!cursorActive) return;
         idleTime+=seconds;
-        if (idleTime<(exhaustedHint ? ExhaustedHintDelay : HintDelay)) return;
+        if (idleTime<HintDelay) return;
         idleTime=0f;
 
         string hint=Hint();
-        if (hint!=null)
-        {
-            exhaustedHint=false;
-            ShowHint(hint);
-        }
-        else if (!exhaustedHint)
-        {
-            exhaustedHint=true;
-            ShowHint("Hint: Nothing here can reveal a new element. A new shipment arrives in 5 seconds.");
-        }
-        else
-        {
-            Dispatch();
-        }
+        if (hint!=null) ShowHint(hint);
+        else Dispatch();
     }
 
     void Dispatch()
     {
-        exhaustedHint=false;
         RecordStep();
         var present=ItemsOnTable();
         var keep=present.Where(item => item.Def!=null && !item.Def.fleeting &&
                 item.Def.kind!=Kind.Sisa && item.Def.element==null)
             .OrderByDescending(item => Catalog.Packages.Any(batch => batch.Contains(item.id)))
-            .Take(DeliverySize-1).ToHashSet();
+            .Take(DeliverySize).ToArray();
         var open=targets.Where(symbol => !found.Contains(symbol)).ToHashSet();
         var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
         var contents=new List<string>();
-        for (int i=keep.Count;i<DeliverySize;i++)
+        for (int i=keep.Length;i<DeliverySize;i++)
         {
             // Prefer unused sources and cover different missing elements within a crate.
             string id=pool.Where(source => !contents.Contains(source))
@@ -284,15 +278,16 @@ public class GameSession : MonoBehaviour
             if (!keep.Contains(item)) item.Remove();
         delivered.UnionWith(contents);
         SetShipmentElements(contents.Concat(keep.Select(item => item.id)));
-        firstBox=Deliver(contents.ToArray(),new Vector3(0f,0f,.4f),1f,false);
+        firstBox=Deliver(contents.ToArray(),new Vector3(0f,0f,.4f),1f,false,keep);
         shipmentNumber++;
         deliveryPending=false;
-        tools.ShowMessage(keep.Count==0 ? "New shipment: 3 items." :
-            $"New shipment: {keep.Count} carried over, {contents.Count} new.");
+        tools.ShowMessage(keep.Length==0 ? "New shipment: 3 items." :
+            $"New shipment: {keep.Length} carried over, {contents.Count} new.");
     }
 
     void SetShipmentElements(IEnumerable<string> sources)
     {
+        discoveredFromShipment=false;
         shipmentElements.Clear();
         foreach (var source in sources) shipmentElements.UnionWith(Catalog.Reach(source));
     }

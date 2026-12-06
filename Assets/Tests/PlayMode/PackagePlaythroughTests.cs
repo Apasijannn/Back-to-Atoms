@@ -274,17 +274,65 @@ namespace Urai.Tests
 
             foreach (var item in session.ItemsOnTable()) item.Remove();
             var leftover=session.interactions.Spawn("batang_korek",new Vector3(-2f,0f,0f));
+            var secondLeftover=session.interactions.Spawn("batang_korek",new Vector3(2f,0f,0f));
             yield return null;
-            session.TickIdle(20f,true);
-            Assert.AreEqual(2,hints);
-            Assert.AreEqual(1,session.ShipmentNumber,"Show the exhausted-workbench hint before the crate.");
-            session.TickIdle(4f,false);
-            Assert.AreEqual(1,session.ShipmentNumber);
-            session.TickIdle(1f,false);
-            Assert.AreEqual(2,session.ShipmentNumber,"The announced crate arrives even if the cursor stops moving.");
+            session.TickIdle(19f,true);
+            Assert.AreEqual(1,session.ShipmentNumber,"An exhausted workbench still gets the full wait.");
+            session.TickIdle(1f,true);
+            Assert.AreEqual(2,session.ShipmentNumber,"The next crate arrives at the idle threshold.");
             Assert.IsTrue(leftover && !leftover.Leaving);
             var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            Assert.AreEqual(2,next.GetComponent<Openable>().contents.Length);
+            var opening=next.GetComponent<Openable>();
+            Assert.AreEqual(1,opening.contents.Length);
+            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover },opening.CarriedItems);
+            Assert.IsFalse(leftover.gameObject.activeSelf);
+            yield return WaitFor(() => !next.Busy && next.CanOpen,5f);
+            next.UseHand();
+            yield return WaitFor(() => !next,7f);
+            Assert.Contains(leftover,session.ItemsOnTable());
+            Assert.Contains(secondLeftover,session.ItemsOnTable());
+
+            foreach (var item in session.ItemsOnTable())
+                if (item!=leftover && item!=secondLeftover) item.Remove();
+            var thirdLeftover=session.interactions.Spawn("batang_korek",new Vector3(0f,0f,0f));
+            yield return null;
+            session.TickIdle(20f,true);
+            Assert.AreEqual(3,session.ShipmentNumber);
+            var full=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            var fullOpening=full.GetComponent<Openable>();
+            Assert.IsEmpty(fullOpening.contents);
+            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },fullOpening.CarriedItems);
+            yield return WaitFor(() => !full.Busy && full.CanOpen,5f);
+            Assert.IsTrue(full.CanOpen);
+            full.UseHand();
+            yield return WaitFor(() => !full,7f);
+            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },session.ItemsOnTable());
+            Progress.ResetAll();
+        }
+
+        [UnityTest]
+        public IEnumerator SavedDiscoveriesDoNotCompleteNewShipmentOnClick()
+        {
+            Progress.ResetAll();
+            Progress.TutorialDone=true;
+            foreach (var symbol in Catalog.Packages[0].SelectMany(Catalog.Reach).Distinct())
+                Progress.Add(symbol);
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+            var session=Object.FindFirstObjectByType<GameSession>();
+            yield return WaitFor(() => Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None)
+                .Any(box => box.Opener && !box.Busy && box.CanOpen),5f);
+            var first=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            first.UseHand();
+            yield return WaitFor(() => !first,7f);
+            var salt=session.ItemsOnTable().Single(item => item.id=="garam");
+            session.interactions.Hand(salt,salt.Table.Bounds.center);
+            session.TickIdle(0f,false);
+            Assert.AreEqual(1,session.ShipmentNumber);
+            Assert.IsFalse(salt.Leaving);
+            session.TickIdle(19f,true);
+            Assert.AreEqual(1,session.ShipmentNumber);
+            session.TickIdle(1f,true);
+            Assert.AreEqual(2,session.ShipmentNumber);
             Progress.ResetAll();
         }
 

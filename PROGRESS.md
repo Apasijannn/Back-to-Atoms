@@ -4,7 +4,7 @@
 
 Gameplay opens with three supplies and continues on the same workbench until the collection reaches 18 elements. Shipment selection has been removed from the main menu. The clipboard shows collection progress.
 
-After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. If the table is exhausted, a hint announces the next crate, which arrives after five more seconds, even if the player stops moving the cursor. If every element obtainable from the current batch has been found, the next crate drops as soon as the discovery card closes and the table is ready. Up to two leftover usable objects carry over as part of the next three-item batch. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
+After at least one table action, the game accumulates 20 seconds of active pointer movement without another table action or discovery. Paused UI, dragging, and processing do not count. If a recipe is still reachable, an automatic hint suggests it. If the table is exhausted, the next crate arrives at the 20-second threshold. If a new discovery completes the set obtainable from the current batch, the next crate drops as soon as the discovery card closes and the table is ready. The next crate repacks up to three remaining objects (excluding residue, temporary objects, and elements) and fills any free slots with new supplies. The tutorial uses one banana from the starting shipment and the remaining supplies follow afterward.
 
 
 ## Status
