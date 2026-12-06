@@ -83,6 +83,7 @@ namespace Urai.Tests
             Assert.IsTrue(popup.Showing);
             Assert.AreEqual("Hydrogen",popup.elementName.text);
             Assert.AreEqual(hydrogen.found,popup.found.text);
+            Assert.IsFalse(popup.badge.transform.parent.gameObject.activeSelf,"A collection card has no empty NEW ELEMENT ribbon.");
             Assert.IsNull(popup.card.Find("Catatan"));
             Assert.IsFalse(popup.card.GetComponentsInChildren<TMPro.TMP_Text>(true).Any(label => label.text.StartsWith("Note:")));
         }
