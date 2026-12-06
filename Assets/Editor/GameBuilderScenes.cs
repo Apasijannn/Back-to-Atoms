@@ -165,6 +165,7 @@ public static partial class GameBuilder
         controller.itemsRoot=interactions.itemsRoot;
 
         var hud=BuildHud(canvas,controller,sandbox);
+        hud.trash=PlaceTrash(systems.transform);
         FreeToolTable(controller);
         var card=BuildCard(canvas,controller);
         hud.periodic=BuildPeriodicPanel(canvas,card,controller);

@@ -13,6 +13,8 @@ public class Hud : MonoBehaviour
     public CollectionPanel periodic;
     public CanvasGroup hintCard;
     public TMP_Text hintText;
+    [Tooltip("Tempat sampah di meja. Mulai bisa dipakai saat EnableTrash dipanggil, misalnya setelah tutorial.")]
+    public TrashDropZone trash;
 
     GameSession session;
     int targetCount;
@@ -39,11 +41,9 @@ public class Hud : MonoBehaviour
 
     public void EnableTrash(ToolController tools)
     {
-        if (tools.Trash) return;
-        var zone=new GameObject("Trash drop zone",typeof(RectTransform),typeof(TrashDropZone));
-        zone.transform.SetParent(transform,false);
-        tools.Trash=zone.GetComponent<TrashDropZone>();
-        tools.Trash.Initialize(tools.gameCamera);
+        if (tools.Trash || !trash) return;
+        tools.Trash=trash;
+        trash.Initialize(tools.gameCamera);
     }
 
     public bool ShowHint(string text)

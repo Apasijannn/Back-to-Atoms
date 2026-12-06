@@ -300,3 +300,12 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - The periodic table panel art and the edited element card layout were applied again on top of those scenes in all three scenes, and the old card notes were removed. The card's rounded images use the ui-s pixels-per-unit of 3.
 - `GameBuilderScenes` takes the ui-s toolbar, hint card, and pause layout.
 - EditMode 5/5 and PlayMode 21/21 pass.
+
+### Trash bin on the desk with a hinged lid, and the box sits on the cutting board
+
+- The trash bin is now the team model `Assets/Art/Models/Team/Alat/trash.fbx`, standing on the desk in front of the left side of the cutting board (`Sistem/Tempat sampah`, x -3.4, z -5.6, turned -18°, scale 1) in Gameplay and Tutorial, so it shows in the bottom-left corner of the screen and its body peeks from the bottom edge. It replaces the placeholder that was attached to the camera. Its position, size, and materials can be changed in the scene.
+- An item is thrown away when it is dragged so the cursor is over the bin or the space just above its mouth (`TrashDropZone.dropHeight`). Tools still cannot be thrown away. `Hud.trash` points to the bin, and it starts working when the trash is enabled (right away in Gameplay, after the tutorial in Tutorial).
+- The lid part (material slot `lid`) sits under `Engsel tutup`, a hinge at the lid's Blender pivot, turned so the hinge is at the back. The lid opens up to 75° (`lidAngle`) on a spring while an item is over the bin, then shuts with a small bounce and a soft sound.
+- The body uses `Assets/Art/Materials/zamrud.mat` and the lid uses `team_logam.mat`. Both materials are shared with other objects (the scenery and the light bulb), so changing their color changes those too.
+- The shipment box was 0.02 below the top of the cutting board. Its model and label are raised by `BoxLift` (0.03) in the builder and in `kardus.prefab`.
+- `TrashDiscardsItemsAndKeepsTools` checks the desk bin: on a 16:9 screen, lid closed when dragging elsewhere, open over the bin, item removed, knife kept. EditMode 5/5 and PlayMode 21/21 pass.
