@@ -23,6 +23,7 @@ public class GameSession : MonoBehaviour
 
     public const float HintDelay=20f;
     const int DeliverySize=3;
+    static readonly ToolType[] ExperimentTools={ ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
     readonly HashSet<string> found=new HashSet<string>();
     readonly HashSet<string> delivered=new HashSet<string>();
     readonly List<string> targets=new List<string>();
@@ -255,10 +256,11 @@ public class GameSession : MonoBehaviour
         idleTime=0f;
         hintItem=null;
         if (hud) hud.HideHint();
-        var remaining=ItemsOnTable().Where(item => item.Def!=null && !item.Def.fleeting &&
-                item.Def.kind!=Kind.Sisa && item.Def.element==null).ToArray();
-        int newSupplies = Mathf.Max(1,DeliverySize-remaining.Length);
         var open=targets.Where(symbol => !found.Contains(symbol)).ToHashSet();
+        int usable=ExperimentItems().Count(item => ExperimentTools.Any(tool =>
+            RecipeScore(item.Def,tool,Catalog.Rule(item.Def,tool),open)>0));
+        int newSupplies=DeliverySize-usable;
+        if (newSupplies<=0) return;
         var pool=Catalog.Packages.SelectMany(batch => batch).Distinct().ToArray();
         var contents=new List<string>();
         for (int i=0;i<newSupplies;i++)
@@ -282,12 +284,21 @@ public class GameSession : MonoBehaviour
     }
 
     // ---------- Petunjuk ----------
+    IEnumerable<Item> ExperimentItems() => ItemsOnTable().Where(item =>
+        item.Def!=null && !item.Def.fleeting && !item.Table.Busy && item.transform.parent==interactions.itemsRoot);
+
+    static int RecipeScore(ItemDef def,ToolType tool,Outcome rule,HashSet<string> open)
+    {
+        if (!rule.Transforms || (tool==ToolType.Blender && def.big)) return 0;
+        return rule.Products().SelectMany(Catalog.Reach).Distinct().Count(open.Contains);
+    }
+
     // Return null only when no remaining element is reachable from the current items.
     public string Hint(bool checkOnly=false)
     {
         if (firstBox && firstBox.GetComponent<Openable>().CanOpen)
             return "Hint: Click the box to open it.";
-        var open=targets.FindAll(t => !found.Contains(t));
+        var open=targets.Where(t => !found.Contains(t)).ToHashSet();
         if (open.Count==0) return null;
         if (tools.Blender && !tools.Blender.Contents.IsEmpty)
             return tools.Blender.Contents.CanTakeOut
@@ -297,18 +308,13 @@ public class GameSession : MonoBehaviour
         var bestTool=ToolType.Hand;
         Outcome bestOutcome=null;
         int bestScore=0;
-        var order=new[] { ToolType.Hand,ToolType.Knife,ToolType.Torch,ToolType.Blender,ToolType.Battery };
-        foreach (var item in ItemsOnTable())
+        foreach (var item in ExperimentItems())
         {
             var def=item.Def;
-            if (def==null || def.fleeting || item.Table.Busy || item.transform.parent!=interactions.itemsRoot) continue;
-            foreach (var tool in order)
+            foreach (var tool in ExperimentTools)
             {
                 var rule=Catalog.Rule(def,tool);
-                if (!rule.Transforms || (tool==ToolType.Blender && def.big)) continue;
-                var reach=new HashSet<string>();
-                foreach (var product in rule.Products()) reach.UnionWith(Catalog.Reach(product));
-                int score=open.FindAll(reach.Contains).Count;
+                int score=RecipeScore(def,tool,rule,open);
                 bool previousTarget=item==hintItem && item.id==hintItemId && tool==hintTool;
                 if (score==0 || score<bestScore || (score==bestScore && !previousTarget)) continue;
                 bestScore=score;

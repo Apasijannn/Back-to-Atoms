@@ -162,7 +162,13 @@ public class ToolController : MonoBehaviour
         var tool=Instantiate(prefab,spot+Vector3.up*1.5f,rotation);
         // Bagian bawah pisau dan blowtorch menempel di meja, di mana pun pivot modelnya.
         if (type!=ToolType.Battery) spot.y=tool.transform.position.y-BoundsOf(tool.transform).min.y;
-        spot=OffBoard(tool.transform,spot);
+        if (!TryFindToolSpot(tool.transform,spot,out spot))
+        {
+            tool.gameObject.SetActive(false);
+            Destroy(tool.gameObject);
+            ShowMessage("Move an item or store a tool to make room");
+            return null;
+        }
         tool.SetRest(spot);
         StartCoroutine(Drop(tool.transform,spot));
         tools[type]=tool;
@@ -208,7 +214,8 @@ public class ToolController : MonoBehaviour
                 return;
             }
             if (!Blender) ShowBlender();
-            else if (MoveRefusal(Blender.transform) is string reason)
+            if (!Blender) return;
+            if (MoveRefusal(Blender.transform) is string reason)
             {
                 ShowMessage(reason);
                 return;
@@ -233,6 +240,13 @@ public class ToolController : MonoBehaviour
         var rotation=place ? place.transform.rotation : blenderPrefab.transform.rotation;
         blenderFloor=position.y;
         Blender=Instantiate(blenderPrefab,position,rotation);
+        if (!TryFindToolSpot(Blender.transform,position,out var spot))
+        {
+            StoreBlender();
+            ShowMessage("Move an item or store a tool to make room");
+            return;
+        }
+        Blender.MoveBy(spot-position);
         Sfx.Play(Sfx.Kind.Whoosh,.6f);
         ShowMessage("Drag an item into the Blender and press its button");
         RefreshButtons();
@@ -262,11 +276,19 @@ public class ToolController : MonoBehaviour
 
     void SelectTool(TableTool tool)
     {
-        if (tool && carryingBlender) DropBlender();
+        if (tool && carryingBlender)
+        {
+            DropBlender();
+            if (carryingBlender) return;
+        }
         // Di mode bebas, alat yang diganti turun kembali ke tempat terakhirnya di meja.
         if (ActiveTool)
         {
-            if (freeTools && !ActiveTool.Battery) ActiveTool.Land(ActiveTool.RestPosition);
+            if (freeTools && !ActiveTool.Battery)
+            {
+                var previous=ActiveTool;
+                if (!DropTool(previous,previous.RestPosition,true)) StoreTool(previous);
+            }
             else ActiveTool.PutDown();
         }
         ActiveTool=tool;
@@ -303,8 +325,8 @@ public class ToolController : MonoBehaviour
         if (freeTools && !ActiveTool.Battery)
         {
             var tool=ActiveTool;
+            if (!DropTool(tool,pointer)) return;
             ActiveTool=null;
-            DropTool(tool,pointer);
             UpdateStatus();
             RefreshButtons();
             return;
@@ -644,26 +666,22 @@ public class ToolController : MonoBehaviour
     {
         var tool=target.GetComponent<TableTool>();
         wanted.y=tool ? tool.RestPosition.y : target.position.y;
-        var position=OnTable(target,wanted);
+        var position=SlidePastTools(target,OnTable(target,wanted));
         if (periodicBoard && target==periodicBoard.transform)
         {
-            target.position=BoardStep(target.position,position);
+            target.position=position;
             return;
         }
-        position=OffBoard(target,position);
         if (tool) tool.SetRest(position);
         else Blender.MoveBy(position-target.position);
     }
 
-    // ---------- Papan tabel periodik sebagai benda padat ----------
-    // Papan yang digeser berhenti di depan alat dan blender, lalu meluncur di sepanjang sisinya.
-    // Langkahnya dipecah kecil supaya papan tidak melompati alat saat kursor bergerak cepat.
-    // Kalau papan sudah menindih sesuatu, papan hanya boleh bergerak keluar, tidak makin masuk.
-    Vector3 BoardStep(Vector3 from,Vector3 to)
+    // Sweep short steps so dragged equipment slides along obstacles and cannot jump through them.
+    Vector3 SlidePastTools(Transform target,Vector3 to)
     {
-        var blocks=Obstacles();
-        blocks.RemoveAt(0);
-        var start=periodicBoard.bounds;
+        var from=target.position;
+        var blocks=ToolPlacementObstacles(target);
+        var start=EquipmentBounds(target);
         var delta=to-from;
         delta.y=0f;
         int steps=Mathf.Max(1,Mathf.CeilToInt(delta.magnitude/.05f));
@@ -698,41 +716,61 @@ public class ToolController : MonoBehaviour
     static float FlatOverlap(Bounds a,Bounds b) =>
         Mathf.Max(0f,Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x))*Mathf.Max(0f,Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z));
 
-    // Alat atau blender yang mendarat di atas papan digeser ke sisi papan terdekat yang masih di meja.
-    Vector3 OffBoard(Transform target,Vector3 position)
+    List<Bounds> ToolPlacementObstacles(Transform target)
     {
-        if (!periodicBoard) return position;
-        var box=BoundsOf(target);
-        box.center+=position-target.position;
-        var board=periodicBoard.bounds;
-        if (!OverlapFlat(box,board)) return position;
-        const float gap=.03f;
-        var moves=new[]
+        var blocks=new List<Bounds>();
+        if (periodicBoard && periodicBoard.transform!=target) blocks.Add(periodicBoard.bounds);
+        foreach (var tool in tools.Values)
         {
-            new Vector3(board.min.x-box.max.x-gap,0f,0f),
-            new Vector3(board.max.x-box.min.x+gap,0f,0f),
-            new Vector3(0f,0f,board.min.z-box.max.z-gap),
-            new Vector3(0f,0f,board.max.z-box.min.z+gap),
-        };
-        var best=position;
-        float shortest=float.PositiveInfinity;
-        foreach (var move in moves)
-        {
-            var moved=box;
-            moved.center+=move;
-            bool onTable=moved.min.x>=TableTop.xMin && moved.max.x<=TableTop.xMax && moved.min.z>=TableTop.yMin && moved.max.z<=TableTop.yMax;
-            if (!onTable || move.sqrMagnitude>=shortest) continue;
-            shortest=move.sqrMagnitude;
-            best=position+move;
+            if (!tool || tool.transform==target || (tool.Held && !tool.Battery)) continue;
+            var bounds=EquipmentBounds(tool.transform);
+            bounds.center+=tool.RestPosition-tool.transform.position;
+            blocks.Add(bounds);
         }
-        return best;
+        if (Blender && Blender.transform!=target) blocks.Add(EquipmentBounds(Blender.transform));
+        return blocks;
+    }
+
+    Bounds EquipmentBounds(Transform target) => periodicBoard && target==periodicBoard.transform
+        ? periodicBoard.bounds : BoundsOf(target);
+
+    bool TryFindToolSpot(Transform target,Vector3 wanted,out Vector3 position)
+    {
+        var bounds=EquipmentBounds(target);
+        var offset=bounds.center-target.position;
+        var blocks=ToolPlacementObstacles(target);
+        position=OnTable(target,wanted);
+        bool Free(Vector3 spot)
+        {
+            var candidate=bounds;
+            candidate.center=spot+offset;
+            return !blocks.Exists(block => OverlapFlat(candidate,block));
+        }
+        if (Free(position)) return true;
+
+        var preferred=position;
+        float shortest=float.PositiveInfinity;
+        const int steps=48;
+        for (int x=0;x<=steps;x++)
+        for (int z=0;z<=steps;z++)
+        {
+            var candidate=new Vector3(
+                Mathf.Lerp(TableTop.xMin+bounds.extents.x,TableTop.xMax-bounds.extents.x,x/(float)steps)-offset.x,
+                preferred.y,
+                Mathf.Lerp(TableTop.yMin+bounds.extents.z,TableTop.yMax-bounds.extents.z,z/(float)steps)-offset.z);
+            float distance=(candidate-preferred).sqrMagnitude;
+            if (distance>=shortest || !Free(candidate)) continue;
+            shortest=distance;
+            position=candidate;
+        }
+        return !float.IsInfinity(shortest);
     }
 
     static bool OverlapFlat(Bounds a,Bounds b) =>
         a.min.x<b.max.x && a.max.x>b.min.x && a.min.z<b.max.z && a.max.z>b.min.z;
 
     // Alat yang dipegang turun ke meja di bawah kursor. Seluruh badannya tetap di dalam tepi meja.
-    void DropTool(TableTool tool,Vector3 point)
+    bool DropTool(TableTool tool,Vector3 point,bool useRestPivot=false)
     {
         var heldPosition=tool.transform.position;
         var heldRotation=tool.transform.rotation;
@@ -744,12 +782,18 @@ public class ToolController : MonoBehaviour
         var bounds=BoundsOf(tool.transform);
         var center=bounds.center-tool.transform.position;
         float height=tool.transform.position.y-bounds.min.y;
-        var rest=OnTable(tool.transform,new Vector3(point.x-center.x,height,point.z-center.z));
-        rest=OffBoard(tool.transform,rest);
+        var wanted=useRestPivot ? point : new Vector3(point.x-center.x,height,point.z-center.z);
+        bool placed=TryFindToolSpot(tool.transform,wanted,out var rest);
         tool.transform.SetPositionAndRotation(heldPosition,heldRotation);
         tool.transform.localScale=heldScale;
+        if (!placed)
+        {
+            ShowMessage("Move or store a tool to make room");
+            return false;
+        }
         tool.Land(rest);
         Sfx.Play(Sfx.Kind.Soft,.5f);
+        return true;
     }
 
     void StartCarry()
@@ -772,14 +816,19 @@ public class ToolController : MonoBehaviour
     void CarryTo(Vector3 point,float follow)
     {
         var target=OnTable(Blender.transform,new Vector3(point.x,blenderFloor+CarryHeight,point.z));
+        target=SlidePastTools(Blender.transform,target);
         Blender.MoveBy((target-Blender.transform.position)*follow);
     }
 
     void DropBlender()
     {
+        if (!Blender) { carryingBlender=false; return; }
+        if (!TryFindToolSpot(Blender.transform,Blender.transform.position,out var floor))
+        {
+            ShowMessage("Move or store a tool to make room");
+            return;
+        }
         carryingBlender=false;
-        if (!Blender) return;
-        var floor=OffBoard(Blender.transform,Blender.transform.position);
         Blender.MoveBy(new Vector3(floor.x-Blender.transform.position.x,0f,floor.z-Blender.transform.position.z));
         blenderFall=StartCoroutine(BlenderFall(Blender));
         RefreshButtons();

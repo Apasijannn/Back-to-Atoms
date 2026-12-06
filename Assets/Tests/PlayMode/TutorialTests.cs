@@ -138,12 +138,18 @@ namespace Urai.Tests
                     Assert.IsTrue(projected.Contains(center));
                 }
                 if (tour==6) Assert.IsTrue(session.hud.periodic.overlay.gameObject.activeSelf);
+                if (director.Heading=="Trash bin")
+                {
+                    director.spotlight.Refresh();
+                    Assert.Greater(director.spotlight.mask.material.GetVector("_FocusA").z,0f);
+                    StringAssert.Contains("Tools stay on the workbench",director.spotlight.body.text);
+                }
                 Shot($"b_tour_{++tour:00}");
                 int before=director.Step;
                 director.spotlight.OnPointerClick(null);
                 yield return Wait(() => director.Step>before || director.Current!=TutorialDirector.Phase.Tour);
             }
-            Assert.AreEqual(10,tour,"Only the physical table and its real panel are shown");
+            Assert.AreEqual(11,tour,"The tour includes the trash bin spotlight.");
             Assert.IsFalse(session.hud.periodic.overlay.gameObject.activeSelf);
 
             // 3. Banana demo.

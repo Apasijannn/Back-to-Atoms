@@ -384,7 +384,7 @@ public static partial class GameBuilder
         popup.overlay=overlay;
         popup.card=card;
         popup.tools=controller;
-        var header=Rect(card,"Kepala",new Vector2(.5f,1f),new Vector2(0f,-14f),new Vector2(512f,300f),new Vector2(.5f,1f));
+        var header=Rect(card,"Kepala",new Vector2(.5f,1f),new Vector2(0f,-30f),new Vector2(512f,300f),new Vector2(.5f,1f));
         popup.header=header.gameObject.AddComponent<Image>();
         popup.header.sprite=RoundSprite;
         popup.header.type=Image.Type.Sliced;

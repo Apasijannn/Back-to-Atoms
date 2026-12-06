@@ -129,6 +129,23 @@ namespace Urai.Tests
                 Assert.IsTrue(TableTool.Footprint(knife.transform,out var blade));
                 Assert.IsFalse(Overlaps(board.bounds,blade),"A knife dropped on the board must land beside it.");
 
+                // Equipment put down over the blender finds a free position rather than entering the jar.
+                tools.ToggleTool(ToolType.Knife);
+                tools.HandlePointer(camera.WorldToScreenPoint(blender.center),false,false,false,false);
+                tools.ReleaseTool();
+                yield return WaitFor(() => knife.Resting,3f);
+                Physics.SyncTransforms();
+                Assert.IsTrue(TableTool.Footprint(knife.transform,out blade));
+                Assert.IsFalse(Overlaps(blender,blade),"The knife must land outside the blender footprint.");
+
+                var torch=tools.ShowTool(ToolType.Torch);
+                tools.HandlePointer(camera.WorldToScreenPoint(blade.center),false,false,false,false);
+                tools.ReleaseTool();
+                yield return WaitFor(() => torch.Resting,3f);
+                Physics.SyncTransforms();
+                Assert.IsTrue(TableTool.Footprint(torch.transform,out var torchBounds));
+                Assert.IsFalse(Overlaps(blade,torchBounds),"The blowtorch must land beside the knife.");
+
                 // A knife that already lies partly on the board cannot let the board slide further under it.
                 float Area(Bounds a,Bounds b) => Mathf.Max(0f,Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x))*Mathf.Max(0f,Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z));
                 knife.SetRest(new Vector3(board.bounds.max.x+.3f,knife.RestPosition.y,board.bounds.center.z));
@@ -252,6 +269,8 @@ namespace Urai.Tests
                 camera.ResetAspect();
                 Assert.IsTrue(view.x>0f && view.x<1f && view.y>0f && view.y<1f,$"The bin must be on a 16:9 screen, not at {view}.");
                 var lid=tools.Trash.lid;
+                Assert.Less(lid.position.x,bin.position.x,"The hinge should sit on the outer side of the workbench.");
+                Assert.Less(lid.position.z,bin.position.z,"The lid should swing away from the cutting mat.");
                 float LidAngle() => Mathf.DeltaAngle(0f,lid.localEulerAngles.x);
 
                 var item=session.interactions.Spawn("daging_pisang",new Vector3(-2f,0f,-1f));
@@ -264,7 +283,7 @@ namespace Urai.Tests
                 Assert.Less(LidAngle(),5f,"Dragging elsewhere keeps the lid closed.");
                 Vector3 tablePosition=item.transform.position;
                 tools.HandlePointer(drop,false,true,false,false);
-                yield return new WaitForSecondsRealtime(.2f);
+                yield return WaitFor(() => LidAngle()>40f,2f);
                 Assert.Greater(LidAngle(),40f,"The lid opens when an item is over the bin.");
                 if (SystemInfo.graphicsDeviceType!=UnityEngine.Rendering.GraphicsDeviceType.Null) Shot("trash_hover");
                 tools.HandlePointer(source,false,false,true,false);
@@ -295,6 +314,30 @@ namespace Urai.Tests
                 Assert.Less(LidAngle(),5f,"Tools cannot be thrown away.");
                 tools.HandlePointer(drop,false,false,true,true);
                 Assert.IsTrue(knife);
+            }
+            finally { Progress.TutorialDone=tutorialDone; }
+        }
+
+        [UnityTest]
+        public IEnumerator SeparatedMatchboxPartsRestOnMat()
+        {
+            bool tutorialDone=Progress.TutorialDone;
+            Progress.TutorialDone=true;
+            try
+            {
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var interactions=Interactions.Instance;
+                var matches=interactions.Spawn("korek",new Vector3(0f,0f,-1.5f));
+                interactions.Hand(matches,matches.Table.Bounds.center);
+                yield return new WaitForSeconds(.9f);
+                var mat=GameObject.Find("Alas potong").GetComponent<Renderer>().bounds.max.y;
+                foreach (string id in new[] { "bungkus_korek", "batang_korek" })
+                {
+                    var part=interactions.itemsRoot.GetComponentsInChildren<Item>().Single(item => item.id==id);
+                    Assert.IsFalse(part.Table.Busy);
+                    Assert.AreEqual(mat,part.Table.Bounds.min.y,.006f,id);
+                }
             }
             finally { Progress.TutorialDone=tutorialDone; }
         }
@@ -439,7 +482,7 @@ namespace Urai.Tests
             Assert.IsTrue(leftover && !leftover.Leaving);
             var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
             var opening=next.GetComponent<Openable>();
-            Assert.AreEqual(1,opening.contents.Length);
+            Assert.AreEqual(3,opening.contents.Length,"Spent objects do not use new supply slots.");
             CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover },session.ItemsOnTable());
             Assert.AreEqual(firstPosition,leftover.transform.position);
             Assert.AreEqual(secondPosition,secondLeftover.transform.position);
@@ -454,9 +497,9 @@ namespace Urai.Tests
             var thirdLeftover=session.interactions.Spawn("batang_korek",new Vector3(0f,0f,0f));
             yield return null;
             session.TickIdle(0f,false);
-            Assert.AreEqual(3,session.ShipmentNumber,"A full workbench still gets one new supply.");
+            Assert.AreEqual(3,session.ShipmentNumber,"Spent objects do not block the next crate.");
             var full=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            Assert.AreEqual(1,full.GetComponent<Openable>().contents.Length);
+            Assert.AreEqual(3,full.GetComponent<Openable>().contents.Length);
             CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },session.ItemsOnTable());
             Progress.ResetAll();
         }
@@ -481,6 +524,9 @@ namespace Urai.Tests
             Assert.AreEqual(2,session.ShipmentNumber);
             Assert.IsFalse(salt.Leaving);
             Assert.Contains(salt,session.ItemsOnTable());
+            var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
+            Assert.AreEqual(3,next.GetComponent<Openable>().contents.Length,
+                "Objects that could only repeat saved discoveries must not reduce the next crate.");
             Progress.ResetAll();
         }
 

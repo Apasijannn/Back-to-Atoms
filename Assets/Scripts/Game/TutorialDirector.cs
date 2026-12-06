@@ -24,7 +24,6 @@ public class TutorialDirector : MonoBehaviour
     [Header("Introduction panel")]
     public CanvasGroup intro;
     public TMP_Text introBody;
-    public TMP_Text introPage;
     public Button introNext;
     public TMP_Text introNextLabel;
 
@@ -171,7 +170,6 @@ public class TutorialDirector : MonoBehaviour
             Step++;
             Heading=IntroPages[i].title;
             introBody.text=$"<size=135%><b>{IntroPages[i].title}</b></size>\n{IntroPages[i].body}";
-            introPage.text=$"{i+1} / {IntroPages.Length}";
             introNextLabel.text=i==IntroPages.Length-1 ? "Start tour · Click / Space / Enter" : "Click / Space / Enter";
             clicked=false;
             RevealLine(introBody);
@@ -197,6 +195,10 @@ public class TutorialDirector : MonoBehaviour
         yield return Show(hud.periodic.card,"Your periodic table",
             "Each element you discover lights up here. Select a colored tile later to read its card.");
         hud.periodic.EndTutorialPreview();
+
+        if (hud.trash)
+            yield return ShowFocus(() => World(hud.trash.VisualBounds()),"Trash bin",
+                "Drag an unwanted item to the bin in the lower left. Release it when the lid opens. Tools stay on the workbench.");
 
         yield return Show(null,"Hints",$"Keep exploring. A clue appears after {GameSession.HintDelay:0} seconds of active searching without a new step.");
         yield return Show(Rect(hud.pauseButton),"Menu","Pause or adjust sound.");

@@ -36,8 +36,6 @@ public static partial class GameBuilder
         logo.preserveAspect=true;
         logo.raycastTarget=false;
         director.introBody=TutorialNarration(intro,"Narasi pembuka",new Vector2(0f,86f),new Vector2(760f,172f));
-        director.introPage=Text(intro,"Halaman","1 / 3",19f,Mint,TextAlignmentOptions.Center,FontStyles.Bold,
-            TutorialCenter,new Vector2(0f,-94f),new Vector2(210f,26f),TutorialCenter);
         director.introNextLabel=Text(intro,"Lanjut","",20f,Butter,TextAlignmentOptions.Center,FontStyles.Bold,
             TutorialCenter,new Vector2(0f,-128f),new Vector2(540f,30f),TutorialCenter);
 

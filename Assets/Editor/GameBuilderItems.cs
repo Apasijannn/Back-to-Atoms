@@ -108,8 +108,8 @@ public static partial class GameBuilder
             case "kuning_telur": return Fitted(TeamNode("egg.fbx","yellow"),.42f);
             case "cangkang": return Fitted(TeamNode("egg.fbx","shell"),.75f);
             case "korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong","Korek_Laci"),.95f);
-            case "bungkus_korek": return Fitted(TeamNode("Korek.fbx","Korek_Selongsong"),.9f);
-            case "batang_korek": return Fitted(TeamNode("Korek.fbx","Korek_Laci"),.85f);
+            case "bungkus_korek": return MatchboxOnMat(TeamNode("Korek.fbx","Korek_Selongsong"),.9f);
+            case "batang_korek": return MatchboxOnMat(TeamNode("Korek.fbx","Korek_Laci"),.85f);
             case "kertas_gosok": return StrikerStrips();
             case "kertas_bungkus": return Wrapper();
             case "kembang_api": return Laid(TeamNode("kembang_api.fbx","kembang_api"),1.6f);
@@ -499,7 +499,14 @@ public static partial class GameBuilder
         var model=TeamNode("Korek.fbx","Korek_Selongsong");
         var gosok=FindDeep(model.transform,"Korek_KertasGosok");
         if (gosok) Object.DestroyImmediate(gosok.gameObject);
-        Fit(model,.85f);
+        return MatchboxOnMat(model,.85f);
+    }
+
+    static GameObject MatchboxOnMat(GameObject model,float size)
+    {
+        Fit(model,size);
+        // The top of the cutting mat is above the gameplay plane.
+        model.transform.position+=Vector3.up*.025f;
         return model;
     }
 

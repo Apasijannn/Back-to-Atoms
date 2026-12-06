@@ -29,15 +29,16 @@ public sealed class TrashDropZone : MonoBehaviour
     {
         view=camera;
         if (!lid) lid=transform.Find(HingeName);
-        // Area membuang barang: badan tempat sampah dan ruang di atas mulutnya.
-        bool first=true;
-        foreach (var part in GetComponentsInChildren<Renderer>())
-        {
-            if (first) area=part.bounds;
-            else area.Encapsulate(part.bounds);
-            first=false;
-        }
+        area=VisualBounds();
         area.Encapsulate(area.max+Vector3.up*dropHeight);
+    }
+
+    public Bounds VisualBounds()
+    {
+        var bounds=new Bounds(transform.position,Vector3.zero);
+        foreach (var part in GetComponentsInChildren<Renderer>())
+            bounds.Encapsulate(part.bounds);
+        return bounds;
     }
 
     public bool Contains(Vector2 pointer) => view && !receiving && area.IntersectRay(view.ScreenPointToRay(pointer));

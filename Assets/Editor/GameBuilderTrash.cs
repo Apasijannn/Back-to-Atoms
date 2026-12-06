@@ -11,7 +11,7 @@ public static partial class GameBuilder
     const string TrashLidMaterial=GeneratedMaterials+"team_logam.mat";
     // Di meja, di depan kiri talenan, sehingga terlihat di pojok kiri bawah layar.
     static readonly Vector3 TrashSpot=new Vector3(-3.4f,0f,-5.6f);
-    const float TrashYaw=-18f;
+    const float TrashYaw=-138f;
 
     // Tempat sampah dari model tim. Slot "body" jadi badan, slot "lid" jadi tutup.
     // Setelah dibuat, posisi dan materialnya bisa diatur langsung di scene.

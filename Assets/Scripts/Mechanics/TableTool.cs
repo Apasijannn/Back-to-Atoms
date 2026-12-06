@@ -79,16 +79,15 @@ public class TableTool : MonoBehaviour
 
     IEnumerator LandRoutine()
     {
-        var fromPosition=transform.position;
-        var fromRotation=transform.rotation;
-        var fromScale=transform.localScale;
+        var fromPosition=restPosition+Vector3.up*1.5f;
+        transform.SetPositionAndRotation(fromPosition,restRotation);
+        transform.localScale=restScale;
         for (float t=0f;t<1f;)
         {
             t=Mathf.Min(1f,t+Time.deltaTime/.25f);
             // Makin cepat menjelang meja, seperti jatuh.
             float fall=t*t;
-            transform.SetPositionAndRotation(Vector3.Lerp(fromPosition,restPosition,fall),Quaternion.Slerp(fromRotation,restRotation,fall));
-            transform.localScale=Vector3.Lerp(fromScale,restScale,fall);
+            transform.position=Vector3.Lerp(fromPosition,restPosition,fall);
             yield return null;
         }
         landing=null;
