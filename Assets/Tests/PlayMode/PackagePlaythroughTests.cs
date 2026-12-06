@@ -276,16 +276,17 @@ namespace Urai.Tests
             var leftover=session.interactions.Spawn("batang_korek",new Vector3(-2f,0f,0f));
             var secondLeftover=session.interactions.Spawn("batang_korek",new Vector3(2f,0f,0f));
             yield return null;
-            session.TickIdle(19f,true);
-            Assert.AreEqual(1,session.ShipmentNumber,"An exhausted workbench still gets the full wait.");
-            session.TickIdle(1f,true);
-            Assert.AreEqual(2,session.ShipmentNumber,"The next crate arrives at the idle threshold.");
+            var firstPosition=leftover.transform.position;
+            var secondPosition=secondLeftover.transform.position;
+            session.TickIdle(0f,false);
+            Assert.AreEqual(2,session.ShipmentNumber,"Dispatch immediately when no recipe remains.");
             Assert.IsTrue(leftover && !leftover.Leaving);
             var next=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
             var opening=next.GetComponent<Openable>();
             Assert.AreEqual(1,opening.contents.Length);
-            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover },opening.CarriedItems);
-            Assert.IsFalse(leftover.gameObject.activeSelf);
+            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover },session.ItemsOnTable());
+            Assert.AreEqual(firstPosition,leftover.transform.position);
+            Assert.AreEqual(secondPosition,secondLeftover.transform.position);
             yield return WaitFor(() => !next.Busy && next.CanOpen,5f);
             next.UseHand();
             yield return WaitFor(() => !next,7f);
@@ -296,22 +297,16 @@ namespace Urai.Tests
                 if (item!=leftover && item!=secondLeftover) item.Remove();
             var thirdLeftover=session.interactions.Spawn("batang_korek",new Vector3(0f,0f,0f));
             yield return null;
-            session.TickIdle(20f,true);
-            Assert.AreEqual(3,session.ShipmentNumber);
+            session.TickIdle(0f,false);
+            Assert.AreEqual(3,session.ShipmentNumber,"A full workbench still gets one new supply.");
             var full=Object.FindObjectsByType<TableItem>(FindObjectsSortMode.None).Single(box => box.Opener);
-            var fullOpening=full.GetComponent<Openable>();
-            Assert.IsEmpty(fullOpening.contents);
-            CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },fullOpening.CarriedItems);
-            yield return WaitFor(() => !full.Busy && full.CanOpen,5f);
-            Assert.IsTrue(full.CanOpen);
-            full.UseHand();
-            yield return WaitFor(() => !full,7f);
+            Assert.AreEqual(1,full.GetComponent<Openable>().contents.Length);
             CollectionAssert.AreEquivalent(new[] { leftover,secondLeftover,thirdLeftover },session.ItemsOnTable());
             Progress.ResetAll();
         }
 
         [UnityTest]
-        public IEnumerator SavedDiscoveriesDoNotCompleteNewShipmentOnClick()
+        public IEnumerator SavedDiscoveriesLeaveOriginalSuppliesOnTable()
         {
             Progress.ResetAll();
             Progress.TutorialDone=true;
@@ -327,12 +322,9 @@ namespace Urai.Tests
             var salt=session.ItemsOnTable().Single(item => item.id=="garam");
             session.interactions.Hand(salt,salt.Table.Bounds.center);
             session.TickIdle(0f,false);
-            Assert.AreEqual(1,session.ShipmentNumber);
-            Assert.IsFalse(salt.Leaving);
-            session.TickIdle(19f,true);
-            Assert.AreEqual(1,session.ShipmentNumber);
-            session.TickIdle(1f,true);
             Assert.AreEqual(2,session.ShipmentNumber);
+            Assert.IsFalse(salt.Leaving);
+            Assert.Contains(salt,session.ItemsOnTable());
             Progress.ResetAll();
         }
 
@@ -354,6 +346,7 @@ namespace Urai.Tests
             session.TickIdle(0f,false);
             Assert.AreEqual(1,session.ShipmentNumber);
 
+            session.ItemsOnTable().Single(item => item.id=="pisang").Remove();
             var product=Catalog.All.First(def => def.element==lastElement);
             var item=session.interactions.Spawn(product.id,new Vector3(-2f,0f,0f));
             item.Announce();
