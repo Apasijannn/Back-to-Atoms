@@ -276,3 +276,19 @@ This started in MechanicTest. That scene has since been removed, and Gameplay an
 - "Can still reveal a new element" uses the same search as the hints (`GameSession.BestStep`), so a hint and a crate never disagree. The crate drops right after a discovery if nothing else is left, and otherwise after the 20-second idle wait.
 - `Openable` no longer has carried items. `IdleHintAndCarryOver` became `IdleHintAndNextCrate`, and `CrateArrivesAfterTheLastReachableDiscovery` was added.
 - `TutorialTests` allows the periodic table panel to be open in the "Your periodic table" tour step, which opens it on purpose.
+
+### Periodic table panel uses the team's panel art
+
+- The panel that opens from the board now uses `panel_bg.png` and `cell.png` from `Assets/Art/Models/Team/Periodic/`, replacing the orthographic clipboard render. The image is 1247 × 698 and is shown at the old panel width, 1180 × 660.5 (scale 1180/1247), so the gray grid and the cells keep their places. Both are imported as UI sprites; `cell.png` has a 10 px 9-slice border.
+- In the Gameplay, Tutorial, and MainMenu scenes the panel was edited in place. `Kartu` holds `Panel` (the background), `Title` ("Periodic Table"), `Count`, and 18 cells named `Cell H`, `Cell He`, and so on. The cells start on rows 1 to 3 of the gray grid at 48.3 px in image scale (45.7 on the Canvas) and can be moved, resized, or restyled in the Canvas. The cell image (`Isi`) and the symbol stretch to the size of their cell.
+- The X button is gone. A click on the dark area outside the board closes the panel; a click on the board or a cell does not. Escape still closes it. `CollectionPanel` has `emptyCell` and `emptySymbol` colors in the Inspector for elements that have not been found; found elements use their group color.
+- `GameBuilder.DressPeriodicPanel` applies the same setup when scenes are built.
+- The board is wider than before, so in the "Your periodic table" tutorial step the explanation box overlaps the board's right edge.
+- EditMode 5/5 and PlayMode 20/20 pass. `WorldClipboardOpensPeriodicTable` now clicks the board (stays open) and the dark area (closes).
+
+### The periodic table board is solid for tools and the blender
+
+- Items already hopped off the board, but the knife, blowtorch, battery, and blender were never checked against it. The board could be dragged under the blender or a tool, and a tool could be put down on top of the board.
+- When the board is dragged, it stops at resting tools and the blender and slides along their sides. The move is split into small steps, so a fast drag cannot jump over a thin tool. If the board already overlaps a tool, it may only move in ways that shrink that overlap, so it can be pulled out but never pushed further under.
+- A tool that is dragged, put down, or brought out from its button onto the board, or a blender put down on it, moves to the nearest side of the board that is still on the cutting board.
+- `PeriodicBoardIsSolidForToolsAndBlender` drags the board through the blender, drops a knife on the board, and drags the board into a knife that already lies partly on it. On the old code it failed ("The board slid under the blender at step 23"). EditMode 5/5 and PlayMode 21/21 pass. A separate check placed the knife, blowtorch, and battery on the table and dragged the board into each and each into the board; nothing overlapped.

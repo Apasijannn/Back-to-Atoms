@@ -88,6 +88,73 @@ namespace Urai.Tests
         }
 
         [UnityTest]
+        public IEnumerator PeriodicBoardIsSolidForToolsAndBlender()
+        {
+            bool tutorialDone=Progress.TutorialDone;
+            try
+            {
+                Progress.TutorialDone=true;
+                yield return EditorSceneManager.LoadSceneAsyncInPlayMode(GameScene,new LoadSceneParameters(LoadSceneMode.Single));
+                yield return null;
+                var tools=Object.FindFirstObjectByType<GameSession>().tools;
+                var board=tools.periodicBoard;
+                var camera=tools.gameCamera;
+                bool Overlaps(Bounds a,Bounds b) => a.min.x<b.max.x && a.max.x>b.min.x && a.min.z<b.max.z && a.max.z>b.min.z;
+
+                // The board is dragged straight through the blender and stops at its side.
+                tools.ShowBlender();
+                yield return null;
+                Physics.SyncTransforms();
+                Assert.IsTrue(TableTool.Footprint(tools.Blender.transform,out var blender));
+                Assert.IsFalse(Overlaps(board.bounds,blender));
+                var start=(Vector2)camera.WorldToScreenPoint(board.bounds.center);
+                var end=(Vector2)camera.WorldToScreenPoint(blender.center);
+                tools.HandlePointer(start,true,true,false,false);
+                for (int i=1;i<=30;i++)
+                {
+                    tools.HandlePointer(Vector2.Lerp(start,end,i/30f),false,true,false,false);
+                    Physics.SyncTransforms();
+                    Assert.IsFalse(Overlaps(board.bounds,blender),$"The board slid under the blender at step {i}.");
+                }
+                tools.HandlePointer(end,false,false,true,false);
+
+                // A knife put down on the board lands beside it.
+                var knife=tools.ShowTool(ToolType.Knife);
+                yield return null;
+                Physics.SyncTransforms();
+                tools.HandlePointer(camera.WorldToScreenPoint(board.bounds.center),false,false,false,false);
+                tools.ReleaseTool();
+                yield return new WaitForSeconds(.6f);
+                Physics.SyncTransforms();
+                Assert.IsTrue(TableTool.Footprint(knife.transform,out var blade));
+                Assert.IsFalse(Overlaps(board.bounds,blade),"A knife dropped on the board must land beside it.");
+
+                // A knife that already lies partly on the board cannot let the board slide further under it.
+                float Area(Bounds a,Bounds b) => Mathf.Max(0f,Mathf.Min(a.max.x,b.max.x)-Mathf.Max(a.min.x,b.min.x))*Mathf.Max(0f,Mathf.Min(a.max.z,b.max.z)-Mathf.Max(a.min.z,b.min.z));
+                knife.SetRest(new Vector3(board.bounds.max.x+.3f,knife.RestPosition.y,board.bounds.center.z));
+                yield return null;
+                Physics.SyncTransforms();
+                TableTool.Footprint(knife.transform,out blade);
+                float covered=Area(board.bounds,blade);
+                Assert.Greater(covered,0f);
+                start=camera.WorldToScreenPoint(board.bounds.center);
+                end=camera.WorldToScreenPoint(blade.center+(blade.center-board.bounds.center));
+                tools.HandlePointer(start,true,true,false,false);
+                for (int i=1;i<=30;i++)
+                {
+                    tools.HandlePointer(Vector2.Lerp(start,end,i/30f),false,true,false,false);
+                    Physics.SyncTransforms();
+                    Assert.LessOrEqual(Area(board.bounds,blade),covered+1e-4f,$"The board slid further under the knife at step {i}.");
+                }
+                tools.HandlePointer(end,false,false,true,false);
+            }
+            finally
+            {
+                Progress.TutorialDone=tutorialDone;
+            }
+        }
+
+        [UnityTest]
         public IEnumerator WorldClipboardOpensPeriodicTable()
         {
             bool tutorialDone=Progress.TutorialDone;
@@ -104,7 +171,9 @@ namespace Urai.Tests
                 Assert.IsTrue(board && panel);
                 Assert.IsFalse(panel.overlay.gameObject.activeSelf);
                 Assert.AreEqual(18,panel.tiles.Length);
-                Assert.IsNotNull(panel.card.Find("Orthographic clipboard").GetComponent<UnityEngine.UI.RawImage>().texture);
+                Assert.IsNotNull(panel.card.Find("Panel").GetComponent<UnityEngine.UI.Image>().sprite,"The board uses panel_bg.png.");
+                Assert.IsNull(panel.close,"The board has no close button. A click outside it closes the panel.");
+                Assert.IsTrue(panel.tiles.All(t => t.background.sprite && t.background.sprite.name=="cell"));
                 Assert.Less(board.bounds.size.y,.2f,"The physical clipboard must lie flat on the workbench.");
 
                 Physics.SyncTransforms();
@@ -132,7 +201,22 @@ namespace Urai.Tests
                 Assert.IsTrue(session.cards.Showing);
                 session.cards.close.onClick.Invoke();
                 Assert.IsTrue(tools.Locked,"Closing an element card should return to the open clipboard.");
-                panel.Close();
+                yield return new WaitForSeconds(.4f);
+                var events=UnityEngine.EventSystems.EventSystem.current;
+                UnityEngine.EventSystems.PointerEventData ClickAt(Vector2 at)
+                {
+                    var data=new UnityEngine.EventSystems.PointerEventData(events) { position=at };
+                    var hits=new List<UnityEngine.EventSystems.RaycastResult>();
+                    events.RaycastAll(data,hits);
+                    data.pointerPressRaycast=hits.FirstOrDefault();
+                    UnityEngine.EventSystems.ExecuteEvents.ExecuteHierarchy(data.pointerPressRaycast.gameObject,data,UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+                    return data;
+                }
+                var onBoard=ClickAt(RectTransformUtility.WorldToScreenPoint(null,panel.card.TransformPoint(new Vector3(-400f,-200f))));
+                Assert.AreEqual("Panel",onBoard.pointerPressRaycast.gameObject.name);
+                Assert.IsTrue(panel.overlay.gameObject.activeSelf,"A click on the board must keep the panel open.");
+                var outside=ClickAt(new Vector2(8f,8f));
+                Assert.AreEqual(panel.gameObject,outside.pointerPressRaycast.gameObject);
                 Assert.IsFalse(tools.Locked);
                 Assert.IsFalse(panel.overlay.gameObject.activeSelf);
             }

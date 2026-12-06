@@ -125,19 +125,25 @@ public static partial class GameBuilder
         return bounds;
     }
 
+    const string PanelArt=PeriodicAssets+"panel_bg.png";
+    const string CellArt=PeriodicAssets+"cell.png";
+    // Ukuran panel_bg.png dan letak grid abu-abunya (piksel, dari kiri atas gambar).
+    static readonly Vector2 ArtSize=new Vector2(1247f,698f);
+    // Panel tampil selebar panel lama (1180) dengan rasio gambar yang sama.
+    const float PanelScale=1180f/1247f;
+    static readonly Vector2 PanelSize=ArtSize*PanelScale;
+    const float CellSize=48.3f*PanelScale;
+    const float GridLeft=171f;
+    const float GridColumn=50.41f;
+    const float PeriodFourTop=311f;
+    const float GridRow=50.67f;
+
     static CollectionPanel BuildPeriodicPanel(Transform canvas,CardPopup card,ToolController controller)
     {
-        var front=AssetDatabase.LoadAssetAtPath<Texture2D>(PeriodicAssets+"PeriodicClipboardFront.png");
-        if (!front) throw new InvalidOperationException("Import the orthographic clipboard render before building.");
         var center=new Vector2(.5f,.5f);
-        const float width=1180f;
-        const float height=width*900f/1440f;
-        var (overlay,board)=Overlay(canvas,"Periodic Table Panel",new Vector2(width,height));
+        var (overlay,board)=Overlay(canvas,"Periodic Table Panel",PanelSize);
         UnityEngine.Object.DestroyImmediate(board.Find("Isi").gameObject);
         UnityEngine.Object.DestroyImmediate(board.Find("Bayangan").gameObject);
-        var artwork=Rect(board,"Orthographic clipboard",center,Vector2.zero,new Vector2(width,height),center).gameObject.AddComponent<RawImage>();
-        artwork.texture=front;
-        artwork.raycastTarget=false;
 
         var panel=overlay.gameObject.AddComponent<CollectionPanel>();
         panel.overlay=overlay;
@@ -145,28 +151,101 @@ public static partial class GameBuilder
         panel.cardPopup=card;
         panel.tools=controller;
         panel.periodicLayout=true;
-        panel.counter=Text(board,"Count","0/18 discovered",25f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,center,new Vector2(30f,178f),new Vector2(550f,35f),center);
-        panel.close=IconButton(board,"Close","icon_close",new Vector2(1f,1f),new Vector2(36f,11f),Cream,BrownInk);
+        panel.counter=Text(board,"Count","0/18 discovered",25f,Ink,TextAlignmentOptions.Center,FontStyles.Normal,center,Vector2.zero,new Vector2(550f,35f),center);
+        panel.tiles=Elements.All.Select(_ => Tile(board,center,Vector2.zero,Vector2.one*CellSize,false,true,center)).ToArray();
+        DressPeriodicPanel(panel);
+        return panel;
+    }
 
-        // These hit areas follow the original print UVs through the Blender orthographic camera.
-        const float worldToCanvas=width/.4f;
-        var cellSize=new Vector2(.317f*.85f*84f/1800f,.198f*92f/1140f)*worldToCanvas;
-        panel.tiles=Elements.All.Select(info =>
+    // Memasang panel_bg.png dan cell.png ke panel yang sudah ada. Posisi awalnya mengikuti grid di gambar,
+    // setelah itu semuanya bisa digeser langsung di Canvas.
+    public static void DressPeriodicPanel(CollectionPanel panel)
+    {
+        ImportUiSprite(PanelArt,Vector4.zero);
+        ImportUiSprite(CellArt,new Vector4(10f,10f,10f,10f));
+        var panelSprite=AssetDatabase.LoadAssetAtPath<Sprite>(PanelArt);
+        var cellSprite=AssetDatabase.LoadAssetAtPath<Sprite>(CellArt);
+        if (!panelSprite || !cellSprite) throw new InvalidOperationException("panel_bg.png and cell.png must be in "+PeriodicAssets);
+        var center=new Vector2(.5f,.5f);
+        var board=panel.card;
+        board.sizeDelta=PanelSize;
+
+        var old=board.Find("Orthographic clipboard");
+        if (old) UnityEngine.Object.DestroyImmediate(old.gameObject);
+        if (panel.close)
         {
+            UnityEngine.Object.DestroyImmediate(panel.close.gameObject);
+            panel.close=null;
+        }
+
+        var art=board.Find("Panel");
+        if (!art) art=Rect(board,"Panel",center,Vector2.zero,PanelSize,center);
+        art.SetAsFirstSibling();
+        var image=art.GetComponent<Image>();
+        if (!image) image=art.gameObject.AddComponent<Image>();
+        image.sprite=panelSprite;
+        image.type=Image.Type.Simple;
+        image.color=Color.white;
+        // Menahan klik di atas papan supaya hanya klik di luar papan yang menutup panel.
+        image.raycastTarget=true;
+        ((RectTransform)art).sizeDelta=PanelSize;
+
+        var title=board.Find("Title");
+        if (!title) title=Text(board,"Title","Periodic Table",46f,Ink,TextAlignmentOptions.Center,FontStyles.Bold,center,Vector2.zero,new Vector2(700f,64f),center).transform;
+        ((RectTransform)title).anchoredPosition=FromArt(ArtSize.x/2f,62f);
+        var counter=(RectTransform)panel.counter.transform;
+        counter.anchoredPosition=FromArt(ArtSize.x/2f,112f);
+        counter.sizeDelta=new Vector2(550f,35f);
+
+        for (int i=0;i<panel.tiles.Length && i<Elements.All.Length;i++)
+        {
+            var info=Elements.All[i];
+            var tile=panel.tiles[i];
             int n=info.number;
             int row=n<=2 ? 0 : n<=10 ? 1 : 2;
             int col=n switch {1=>0,2=>17,<=4=>n-3,<=10=>n+7,<=12=>n-11,_=>n-1};
-            float u=(144f+(col+.5f)*84f)/1800f;
-            float v=(230f+(row+.5f)*92f)/1140f;
-            var position=new Vector2(-.1565f+.317f*(.075f+.85f*u)+.008f,.099f-.198f*v)*worldToCanvas;
-            var cell=Tile(board,center,position,cellSize-Vector2.one*2f,false,true,center);
-            cell.border.sprite=null;
-            cell.border.type=Image.Type.Simple;
-            cell.background.sprite=null;
-            cell.background.type=Image.Type.Simple;
-            cell.symbol.fontSize=21f;
-            return cell;
-        }).ToArray();
-        return panel;
+            float top=PeriodFourTop-(3-row)*GridRow;
+            var rect=(RectTransform)tile.transform;
+            rect.name="Cell "+info.symbol;
+            rect.anchorMin=rect.anchorMax=rect.pivot=center;
+            rect.anchoredPosition=FromArt(GridLeft+col*GridColumn+24f,top+24f);
+            rect.sizeDelta=Vector2.one*CellSize;
+            // Kotak induk hanya area klik. Gambar sel ada di anak "Isi" dan ikut ukuran induknya.
+            tile.border.sprite=null;
+            tile.border.type=Image.Type.Simple;
+            tile.border.color=Color.clear;
+            tile.background.sprite=cellSprite;
+            tile.background.type=Image.Type.Sliced;
+            tile.background.pixelsPerUnitMultiplier=1f;
+            Fill((RectTransform)tile.background.transform);
+            Fill((RectTransform)tile.symbol.transform);
+            tile.symbol.fontSize=21f;
+            if (tile.button) tile.button.targetGraphic=tile.background;
+        }
+    }
+
+    static Vector2 FromArt(float x,float y) => new Vector2(x-ArtSize.x/2f,ArtSize.y/2f-y)*PanelScale;
+
+    static void Fill(RectTransform rect)
+    {
+        rect.anchorMin=Vector2.zero;
+        rect.anchorMax=Vector2.one;
+        rect.pivot=new Vector2(.5f,.5f);
+        rect.anchoredPosition=Vector2.zero;
+        rect.sizeDelta=Vector2.zero;
+    }
+
+    static void ImportUiSprite(string path,Vector4 border)
+    {
+        var importer=AssetImporter.GetAtPath(path) as TextureImporter;
+        if (!importer) return;
+        if (importer.textureType==TextureImporterType.Sprite && importer.spriteBorder==border) return;
+        importer.textureType=TextureImporterType.Sprite;
+        importer.spriteImportMode=SpriteImportMode.Single;
+        importer.alphaIsTransparency=true;
+        importer.mipmapEnabled=false;
+        importer.textureCompression=TextureImporterCompression.Uncompressed;
+        importer.spriteBorder=border;
+        importer.SaveAndReimport();
     }
 }
